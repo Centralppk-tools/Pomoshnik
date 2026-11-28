@@ -31,6 +31,10 @@
     let boundCardsCache = { cards: [], demo: false, can_unbind: false, has_bound_card: false };
     /** @type {'idle'|'loading'|'ok'|'error'} */
     let meFetchState = 'idle';
+    let meRefreshInflight = null;
+    let meLastFetchAt = 0;
+    let meLastData = null;
+    const ME_REFRESH_MIN_INTERVAL_MS = 15000;
 
     function cfg() {
         return global.APP_CONFIG?.crewApi || {};
@@ -226,29 +230,45 @@
         return apiFetch('/api/v1/payments/create', opts);
     }
 
-    async function refreshMe() {
+    async function refreshMe(options) {
+        const force = options && options.force === true;
         if (!global.DaAuthSession?.getJwt?.()) {
             meFetchState = 'idle';
             return null;
         }
-        meFetchState = 'loading';
-        try {
-            const data = await apiFetch('/api/v1/me');
-            if (data.user) {
-                global.isHydratingFromServer = true;
-                try {
-                    global.DaAuthSession.persistSession(null, data.user);
-                } finally {
-                    global.isHydratingFromServer = false;
-                }
-            }
-            if (data.referrals) referralsCache = data.referrals;
-            meFetchState = 'ok';
-            return data;
-        } catch (_) {
-            meFetchState = 'error';
-            return null;
+        if (meRefreshInflight) {
+            return meRefreshInflight;
         }
+        const now = Date.now();
+        if (!force && meLastFetchAt && now - meLastFetchAt < ME_REFRESH_MIN_INTERVAL_MS && meLastData) {
+            return meLastData;
+        }
+        meFetchState = 'loading';
+        meRefreshInflight = (async () => {
+            try {
+                const data = await apiFetch('/api/v1/me');
+                if (data.user) {
+                    global.isHydratingFromServer = true;
+                    try {
+                        global.DaAuthSession.persistSession(null, data.user);
+                    } finally {
+                        global.isHydratingFromServer = false;
+                    }
+                }
+                if (data.referrals) referralsCache = data.referrals;
+                meLastData = data;
+                meLastFetchAt = Date.now();
+                meFetchState = 'ok';
+                global.confirmNetworkOnline?.();
+                return data;
+            } catch (_) {
+                meFetchState = 'error';
+                return meLastData;
+            } finally {
+                meRefreshInflight = null;
+            }
+        })();
+        return meRefreshInflight;
     }
 
     function updateHeaderPills() {
@@ -1518,14 +1538,25 @@
         document.getElementById('subResultOkBtn')?.addEventListener('click', () => closeModal('subResultModal'));
     }
 
+    function scheduleSubscriptionIdle(fn) {
+        const run = () => fn();
+        if (typeof global.requestIdleCallback === 'function') {
+            global.requestIdleCallback(run, { timeout: 12000 });
+        } else {
+            global.setTimeout(run, 1500);
+        }
+    }
+
     function init() {
         captureReferralFromUrl();
         bindUi();
         updateHeaderPills();
-        void refreshMe().then(() => {
-            updateHeaderPills();
-            void handlePaymentReturn();
-            void handlePendingPaymentOnResume();
+        scheduleSubscriptionIdle(() => {
+            void refreshMe().then(() => {
+                updateHeaderPills();
+                void handlePaymentReturn();
+                void handlePendingPaymentOnResume();
+            });
         });
         global.addEventListener('storage', () => updateHeaderPills());
         global.document?.addEventListener('visibilitychange', () => {

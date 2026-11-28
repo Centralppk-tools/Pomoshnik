@@ -134,7 +134,7 @@
 
         let refHtml = '';
         if (d.reference?.sfrSick > 0) {
-            refHtml += `<aside class="payroll-ref payroll-ref--sfr">Выплата от СФР (больничный, с 4-го дня): ${money(d.reference.sfrSick)}</aside>`;
+            refHtml += `<aside class="payroll-ref payroll-ref--sfr">Выплата СФР (справочно): ${money(d.reference.sfrSick)}</aside>`;
         }
         if (d.reference?.vacationPay > 0) {
             refHtml += `<aside class="payroll-ref payroll-ref--vac">Отпускные (справочно): ${money(d.reference.vacationPay)}</aside>`;
@@ -215,6 +215,7 @@
         } else if (typeof global.switchMainScreen === 'function') {
             global.switchMainScreen('payroll', { animate: true, direction: 'forward' });
         }
+        void global.runProfileTabDataReconcile?.();
         renderPayrollScreen();
     }
 

@@ -176,7 +176,11 @@
                 tab: hooks.getTabNumber?.() || '',
                 createdAt: Date.now()
             });
-            tx.oncomplete = () => { db.close(); resolve(); };
+            tx.oncomplete = () => {
+                db.close();
+                global.setNetworkStatus?.('offline');
+                resolve();
+            };
             tx.onerror = () => { db.close(); reject(tx.error); };
         });
     }
@@ -580,11 +584,19 @@
     async function crewFetch(url, init, timeoutMs) {
         const ms = Number(timeoutMs) > 0 ? Number(timeoutMs) : CREW_FETCH_TIMEOUT_MS;
         const ac = new AbortController();
-        const timer = global.setTimeout(() => ac.abort(), ms);
+        const externalSignal = init?.signal;
+        let timedOut = false;
+        const forwardAbort = () => ac.abort(externalSignal?.reason);
+        if (externalSignal?.aborted) forwardAbort();
+        else externalSignal?.addEventListener?.('abort', forwardAbort, { once: true });
+        const timer = global.setTimeout(() => {
+            timedOut = true;
+            ac.abort();
+        }, ms);
         try {
             return await fetch(url, { ...init, signal: ac.signal });
         } catch (err) {
-            if (err && err.name === 'AbortError') {
+            if (err && err.name === 'AbortError' && timedOut) {
                 const timeoutErr = new Error('request_timeout');
                 timeoutErr.code = 'TIMEOUT';
                 throw timeoutErr;
@@ -592,6 +604,7 @@
             throw err;
         } finally {
             global.clearTimeout(timer);
+            externalSignal?.removeEventListener?.('abort', forwardAbort);
         }
     }
 
@@ -616,7 +629,8 @@
         const init = {
             method: options.method || 'GET',
             headers: { ...headers(), ...(options.headers || {}) },
-            cache: 'no-store'
+            cache: 'no-store',
+            signal: options.signal,
         };
         if (options.body != null) {
             init.body = typeof options.body === 'string' ? options.body : JSON.stringify(options.body);
@@ -653,7 +667,7 @@
         const opts = options && typeof options === 'object' ? { ...options } : {};
         const qs = new URLSearchParams({ month: m });
         qs.set('include_wall', opts.includeWall === true ? '1' : '0');
-        const data = await apiFetch(`/api/v1/sync?${qs.toString()}`);
+        const data = await apiFetch(`/api/v1/sync?${qs.toString()}`, { signal: opts.signal });
         await idbPutMetaScoped('last_sync_month', m);
         await idbPutMetaScoped('last_sync_at', Date.now());
         const serverShifts = Array.isArray(data?.shifts) ? data.shifts : [];
@@ -667,6 +681,7 @@
             hooks.applySyncPayload(data, { ...opts, syncMonth: m });
         }
         await markCrewSessionFresh();
+        global.confirmNetworkOnline?.();
         return data;
     }
 
@@ -797,7 +812,8 @@
         try {
             const data = await apiFetch('/api/v1/shifts/save', {
                 method: 'POST',
-                body: buildShiftSaveEnvelope(clean)
+                body: buildShiftSaveEnvelope(clean),
+                timeoutMs: 5000,
             });
             handleShiftSaveSuccess(data, clean);
             return data;
@@ -1074,9 +1090,46 @@
                 handleShiftSaveSuccess(data, savePayloads);
             }
             await deleteQueueIds(mine.map((r) => r.id));
+            global.confirmNetworkOnline?.();
         } catch (e) {
             console.warn('[crew-api] shift queue flush', e);
         }
+    }
+
+    async function hasPendingChanges() {
+        try {
+            const [rows, pendingProfile] = await Promise.all([
+                readShiftQueue(),
+                idbGetMetaScoped('profile_pending'),
+            ]);
+            return rows.length > 0 || Boolean(pendingProfile);
+        } catch (_) {
+            return false;
+        }
+    }
+
+    function seedShiftPushHashesFromMap(calendarShifts) {
+        const syncUserId = hooks.getSyncUserId?.() || '';
+        if (!syncUserId || typeof hooks.buildShiftPayload !== 'function') return 0;
+        const map = calendarShifts && typeof calendarShifts === 'object' ? calendarShifts : {};
+        let count = 0;
+        Object.keys(map).forEach((dateKey) => {
+            const raw = map[dateKey];
+            let list = typeof global.normalizeDayShiftsRecord === 'function'
+                ? global.normalizeDayShiftsRecord(raw)
+                : (Array.isArray(raw) ? raw : raw ? [raw] : []);
+            if (typeof global.sortDayShiftsForDisplay === 'function') {
+                list = global.sortDayShiftsForDisplay(list);
+            }
+            list.forEach((shift, index) => {
+                const p = hooks.buildShiftPayload(dateKey, shift, index);
+                if (!p) return;
+                const hashKey = shiftPushHashKey(syncUserId, p);
+                lastPushedHash[hashKey] = JSON.stringify(p);
+                count += 1;
+            });
+        });
+        return count;
     }
 
     function buildPendingShiftPushPayloads(calendarShifts) {
@@ -1237,6 +1290,9 @@
         Object.assign(hooks, nextHooks || {});
         bindCrewBackgroundVisibilityGuard();
         void bootstrapCrewSessionAnchor();
+        void hasPendingChanges().then((pending) => {
+            if (pending) global.setNetworkStatus?.('offline');
+        });
     }
 
     global.DaCrewApi = {
@@ -1257,8 +1313,10 @@
         postWallHammer,
         postWallLike,
         flushOfflineQueue,
+        hasPendingChanges,
         flushScheduledPushShifts,
         schedulePushShifts,
+        seedShiftPushHashesFromMap,
         scheduleProfileUpdate,
         flushProfileUpdate,
         onTabNumberChanged,

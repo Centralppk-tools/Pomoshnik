@@ -2084,6 +2084,17 @@
     text-overflow: ellipsis;
 }
 
+@keyframes profile-money-pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.55; }
+}
+
+#screen-profile #profileEarnedFact.is-loading,
+#screen-profile #profileSchedulePay.is-loading {
+    animation: profile-money-pulse 1.1s ease-in-out infinite;
+    will-change: opacity;
+}
+
 #screen-profile .profile-subtle-divider {
     width: 100%;
     height: 1px;

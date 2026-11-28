@@ -1,6 +1,6 @@
 /* === Global user auth === */
-/* Ранний unlock до initUserAuth — не показывать форму входа до lock/unlock */
-html.da-auth-early-unlock #screen-auth {
+/* Пока initUserAuth не решил сессию — форма входа скрыта, крутится #daLoadShell */
+html.da-auth-booting #screen-auth {
     display: none !important;
     visibility: hidden !important;
     pointer-events: none !important;

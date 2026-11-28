@@ -149,8 +149,8 @@
     }
 
     #screen-instructions .instructions-app-wrap {
-        min-height: 100dvh;
-        max-height: 100dvh;
+        min-height: calc(100dvh - var(--global-header-h, 64px));
+        max-height: calc(100dvh - var(--global-header-h, 64px));
         overflow: hidden;
     }
 
@@ -165,7 +165,7 @@
     #screen-schedule .route-sticky-header-wrap {
         padding-left: 0 !important;
         padding-right: 0 !important;
-        padding-top: calc(10px + env(safe-area-inset-top, 0px)) !important;
+        padding-top: 0 !important;
     }
 
     #screen-schedule .route-sticky-header-wrap .app-screen-header {

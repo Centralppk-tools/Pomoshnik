@@ -1,107 +1,10 @@
-// Service Worker v5.5.1 da_v5_5_1 (network-first shell + query-aware cache)
-const CACHE_NAME = 'da_v5_5_1';
+// Service Worker v5.5.3 da_v5_5_3 (lazy cache on fetch, no install precache)
+const CACHE_NAME = 'da_v5_5_3';
 const NAVIGATE_NETWORK_TIMEOUT_MS = 2800;
 const CRITICAL_MODULE_NETWORK_TIMEOUT_MS = 3000;
 const APP_SHELL_NETWORK_TIMEOUT_MS = 1200;
 const SHEDULE_MAX_NETWORK_TIMEOUT_MS = 3000;
-const PRECACHE_BUDGET_MS = 4500;
-const ASSET_CACHE_BUST = '5.5.1';
 const NOTIFICATION_ICON = './assets/app-icon.png';
-
-const PRECACHE_ASSETS = [
-    './',
-    './index.html',
-    './manifest.json',
-    `./styles/tokens.css?v=${ASSET_CACHE_BUST}`,
-    `./styles/base.css?v=${ASSET_CACHE_BUST}`,
-    `./styles/routes.css?v=${ASSET_CACHE_BUST}`,
-    `./styles/schedule.css?v=${ASSET_CACHE_BUST}`,
-    `./styles/calendar.css?v=${ASSET_CACHE_BUST}`,
-    `./styles/profile.css?v=${ASSET_CACHE_BUST}`,
-    `./styles/responsive.css?v=${ASSET_CACHE_BUST}`,
-    `./styles/auth.css?v=${ASSET_CACHE_BUST}`,
-    `./styles/community.css?v=${ASSET_CACHE_BUST}`,
-    `./styles/instructions.css?v=${ASSET_CACHE_BUST}`,
-    `./styles/da-loading.css?v=${ASSET_CACHE_BUST}`,
-    `./styles/subscription.css?v=${ASSET_CACHE_BUST}`,
-    `./styles/flight-map.css?v=${ASSET_CACHE_BUST}`,
-    `./styles/legal-consent.css?v=${ASSET_CACHE_BUST}`,
-    './data/trains-uids.json',
-    './data/release-notes.json',
-    `./js/app-config.js?v=${ASSET_CACHE_BUST}`,
-    `./js/sync-user-id.js?v=${ASSET_CACHE_BUST}`,
-    `./js/da-auth-session.js?v=${ASSET_CACHE_BUST}`,
-    `./js/da-loading.js?v=${ASSET_CACHE_BUST}`,
-    `./js/da-reference-cache.js?v=${ASSET_CACHE_BUST}`,
-    `./js/crew-api-client.js?v=${ASSET_CACHE_BUST}`,
-    `./js/da-legal-consent.js?v=${ASSET_CACHE_BUST}`,
-    `./js/da-auth-terms-gate.js?v=${ASSET_CACHE_BUST}`,
-    `./js/da-subscription.js?v=${ASSET_CACHE_BUST}`,
-    `./js/flight-speed/speed-limits-by-branch.js?v=${ASSET_CACHE_BUST}`,
-    `./js/flight-speed/speed-route.js?v=${ASSET_CACHE_BUST}`,
-    `./js/da-flight-map.js?v=${ASSET_CACHE_BUST}`,
-    './offer.html',
-    './privacy.html',
-    `./js/schedule-maintenance.js?v=${ASSET_CACHE_BUST}`,
-    `./js/hard-reset-app.js?v=${ASSET_CACHE_BUST}`,
-    `./js/app-data-source.js?v=${ASSET_CACHE_BUST}`,
-    `./js/shedule-max-source.js?v=${ASSET_CACHE_BUST}`,
-    `./js/info-chip.js?v=${ASSET_CACHE_BUST}`,
-    `./js/train-motion-timer.js?v=${ASSET_CACHE_BUST}`,
-    `./js/instructions.js?v=${ASSET_CACHE_BUST}`,
-    `./js/profile-compliance.js?v=${ASSET_CACHE_BUST}`,
-    `./js/da-payroll-rules.js?v=${ASSET_CACHE_BUST}`,
-    `./js/da-payroll-profile.js?v=${ASSET_CACHE_BUST}`,
-    `./js/da-payroll-profile-ui.js?v=${ASSET_CACHE_BUST}`,
-    `./js/da-payroll-engine.js?v=${ASSET_CACHE_BUST}`,
-    `./js/da-payroll-screen.js?v=${ASSET_CACHE_BUST}`,
-    './vendor/pdfjs/pdf.min.mjs',
-    './vendor/pdfjs/pdf.worker.min.mjs',
-    './vendor/pdfjs/pdf.worker.mjs',
-    './assets/brand-logo.png',
-    './assets/app-icon.png',
-    './assets/wall-icons/doc.svg',
-    './assets/wall-icons/hammer.svg',
-    './assets/wall-icons/delete.svg',
-    './.nojekyll'
-];
-
-function assetPathnameKey(assetUrl) {
-    const raw = String(assetUrl || '').replace(/^\.\//, '');
-    const q = raw.indexOf('?');
-    return q >= 0 ? raw.slice(0, q) : raw;
-}
-
-function isPrecachePath(pathname) {
-    return PRECACHE_ASSETS.some((asset) => {
-        const cleanAsset = assetPathnameKey(asset);
-        return pathname.endsWith(cleanAsset) || (cleanAsset === 'index.html' && pathname.endsWith('/'));
-    });
-}
-
-function precacheOne(cache, url, timeoutMs = 2500) {
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), timeoutMs);
-    return fetch(url, { signal: controller.signal })
-        .then((response) => {
-            clearTimeout(timer);
-            if (response && response.ok) {
-                return cache.put(url, response);
-            }
-            return null;
-        })
-        .catch((err) => {
-            clearTimeout(timer);
-            console.warn(`[sw] пропуск прекэша ${url}:`, err);
-            return null;
-        });
-}
-
-async function precacheAssets(cache) {
-    await Promise.allSettled(
-        PRECACHE_ASSETS.map((url) => precacheOne(cache, url))
-    );
-}
 
 async function matchNavigationFallback(cache) {
     return cache.match('./index.html')
@@ -215,6 +118,18 @@ function isRoutesModuleRequest(pathname) {
         || pathname.endsWith('routes.css');
 }
 
+function isVersionedStaticRequest(url) {
+    if (url.origin !== self.location.origin) return false;
+    const v = url.searchParams.get('v');
+    return typeof v === 'string' && v.length > 0;
+}
+
+function isSameOriginStaticAsset(pathname) {
+    const path = String(pathname || '');
+    if (path.endsWith('/manifest.json') || path.endsWith('manifest.json')) return true;
+    return /\.(?:js|css|png|jpe?g|webp|svg|json|mjs|woff2?|html|txt)$/i.test(path);
+}
+
 async function networkFirst(request) {
     const cache = await caches.open(CACHE_NAME);
 
@@ -290,12 +205,14 @@ function isAppShellModuleRequest(pathname) {
         || isSyncUserIdModuleRequest(pathname);
 }
 
-async function cacheFirst(request) {
+async function cacheFirst(request, { revalidateOnHit = false } = {}) {
     const cache = await caches.open(CACHE_NAME);
     const cached = await cache.match(request);
 
     if (cached) {
-        revalidateInBackground(cache, request);
+        if (revalidateOnHit) {
+            revalidateInBackground(cache, request);
+        }
         return cached;
     }
 
@@ -312,14 +229,8 @@ async function cacheFirst(request) {
     }
 }
 
-self.addEventListener('install', (event) => {
+self.addEventListener('install', () => {
     self.skipWaiting();
-    event.waitUntil(
-        Promise.race([
-            caches.open(CACHE_NAME).then((cache) => precacheAssets(cache)),
-            new Promise((resolve) => setTimeout(resolve, PRECACHE_BUDGET_MS)),
-        ]).catch((err) => console.warn('[sw] прекэш отклонён:', err))
-    );
 });
 
 self.addEventListener('activate', (event) => {
@@ -503,7 +414,12 @@ self.addEventListener('fetch', (event) => {
         return;
     }
 
-    if (isPrecachePath(url.pathname)) {
-        event.respondWith(cacheFirst(request));
+    if (isVersionedStaticRequest(url)) {
+        event.respondWith(cacheFirst(request, { revalidateOnHit: false }));
+        return;
+    }
+
+    if (isSameOriginStaticAsset(url.pathname)) {
+        event.respondWith(staleWhileRevalidate(request));
     }
 });

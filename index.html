@@ -12,19 +12,26 @@
         document.head.appendChild(base);
     })();
     </script>
-    <link rel="preload" href="styles/tokens.css?v=5.3.6i" as="style">
-    <link rel="preload" href="styles/base.css?v=5.3.6i" as="style">
-    <link rel="preload" href="styles/auth.css?v=5.3.6i" as="style">
-    <link rel="preload" href="styles/da-loading.css?v=5.3.6i" as="style">
-    <link rel="preload" href="js/app-config.js?v=5.3.6i" as="script">
-    <link rel="preload" href="js/da-auth-session.js?v=5.3.6i" as="script">
-    <link rel="preload" href="js/crew-api-client.js?v=5.3.6i" as="script">
     <style id="da-shell-critical">
     html, body { margin: 0; background: #0b0e14; color: #e2e8f0; }
     .screen.hidden { display: none !important; }
     body.auth-locked .bottom-tabbar,
     body.auth-locked .screen:not(#screen-auth) { visibility: hidden; pointer-events: none; }
+    html.da-auth-booting #screen-auth { display: none !important; visibility: hidden !important; pointer-events: none !important; }
+    html.da-auth-booting #daLoadShell.da-load-shell { display: flex !important; visibility: visible !important; pointer-events: auto !important; z-index: 5100; }
     </style>
+    <script>
+    (function () {
+        try {
+            var jwt = (localStorage.getItem('da_auth_jwt') || '').trim();
+            var tab = (localStorage.getItem('currentUserTab') || '').trim();
+            var legacy = (localStorage.getItem('rzd_auth_session') || '').trim();
+            if (jwt || tab || legacy) {
+                document.documentElement.classList.add('da-auth-booting');
+            }
+        } catch (_) { /* private mode */ }
+    })();
+    </script>
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
     <meta http-equiv="Pragma" content="no-cache">
     <script>
@@ -106,9 +113,9 @@
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self' 'unsafe-inline' https://mc.yandex.ru; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https://mc.yandex.ru; connect-src 'self' https://api.digipom.ru https://mc.yandex.ru https://mdd.yandex.net wss://mc.yandex.ru https://api.cloudtips.ru http://127.0.0.1:* http://localhost:*; frame-src 'self' https://mc.yandex.ru https://mdd.yandex.net https://pay.cloudtips.ru; worker-src 'self' blob:; manifest-src 'self'; form-action 'self'">
-    <link rel="stylesheet" href="styles/tokens.css?v=5.3.4">
-    <link rel="stylesheet" href="styles/base.css?v=5.4.0h">
-    <link rel="stylesheet" href="styles/routes.css?v=5.3.4">
+    <link rel="stylesheet" href="styles/tokens.css?v=5.5.3">
+    <link rel="stylesheet" href="styles/base.css?v=5.5.3">
+    <link rel="stylesheet" href="styles/routes.css?v=5.5.3">
     <style id="da-route-pending-critical">
     .route-card.is-pending-stops{border:1px solid rgba(245,158,11,.45);background:linear-gradient(180deg,rgba(245,158,11,.03) 0%,rgba(20,24,33,.6) 100%)}
     .route-card.is-pending-stops .route-card-bottom[hidden],.route-card.is-pending-stops .route-pending-expand[hidden]{display:none!important}
@@ -117,17 +124,17 @@
     .route-pending-icon,.route-pending-mark__icon{color:#38bdf8;flex-shrink:0;width:14px;height:14px}
     .route-pending-mark__icon{color:#f59e0b}
     </style>
-    <link rel="stylesheet" href="styles/schedule.css?v=5.3.4">
-    <link rel="stylesheet" href="styles/calendar.css?v=5.5.1">
-    <link rel="stylesheet" href="styles/profile.css?v=5.3.11">
-    <link rel="stylesheet" href="styles/responsive.css?v=5.3.4">
-    <link rel="stylesheet" href="styles/auth.css?v=5.3.6k">
-    <link rel="stylesheet" href="styles/legal-consent.css?v=5.3.23">
-    <link rel="stylesheet" href="styles/community.css?v=5.3.7">
-    <link rel="stylesheet" href="styles/instructions.css?v=5.3.4">
-    <link rel="stylesheet" href="styles/da-loading.css?v=5.3.4">
-    <link rel="stylesheet" href="styles/subscription.css?v=5.4.0h">
-    <link rel="stylesheet" href="styles/flight-map.css?v=5.4.0">
+    <link rel="stylesheet" href="styles/schedule.css?v=5.5.3">
+    <link rel="stylesheet" href="styles/calendar.css?v=5.5.3">
+    <link rel="stylesheet" href="styles/profile.css?v=5.5.3">
+    <link rel="stylesheet" href="styles/responsive.css?v=5.5.3">
+    <link rel="stylesheet" href="styles/auth.css?v=5.5.3">
+    <link rel="stylesheet" href="styles/legal-consent.css?v=5.5.3">
+    <link rel="stylesheet" href="styles/community.css?v=5.5.3">
+    <link rel="stylesheet" href="styles/instructions.css?v=5.5.3">
+    <link rel="stylesheet" href="styles/da-loading.css?v=5.5.3">
+    <link rel="stylesheet" href="styles/subscription.css?v=5.5.3">
+    <link rel="stylesheet" href="styles/flight-map.css?v=5.5.3">
     <script>
         (function () {
             var KEY = 'da_password_reset_token';
@@ -156,38 +163,50 @@
             } catch (_) { /* */ }
         })();
     </script>
-    <!-- Yandex.Metrika counter -->
+    <!-- Yandex.Metrika: очередь ym(); tag.js — после отрисовки календаря (requestIdleCallback) -->
     <script type="text/javascript">
-        (function(m,e,t,r,i,k,a){m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};
-        m[i].l=1*new Date();
-        for (var j = 0; j < document.scripts.length; j++) {if (document.scripts[j].src === r) { return; }}
-        k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)})
-        (window, document, "script", "https://mc.yandex.ru/metrika/tag.js", "ym");
-
-        ym(114172753, "init", {
-            clickmap:true,
-            trackLinks:true,
-            accurateTrackBounce:true,
-            webvisor:false
-        });
+        (function (m, i) {
+            m[i] = m[i] || function () { (m[i].a = m[i].a || []).push(arguments); };
+            m[i].l = 1 * new Date();
+        })(window, 'ym');
     </script>
     <noscript><div><img src="https://mc.yandex.ru/watch/114172753" style="position:absolute; left:-9999px;" alt="" /></div></noscript>
     <!-- /Yandex.Metrika counter -->
 </head>
 <body class="auth-locked">
-<script src="js/app-config.js?v=5.3.4"></script>
+<script src="js/app-config.js?v=5.5.3"></script>
 <script src="js/da-client-diag.js?v=5.3.4"></script>
-<script src="js/vendor/modern-screenshot.js?v=5.3.4"></script>
-<script src="js/da-feedback-capture.js?v=5.3.4"></script>
-<script src="js/sync-user-id.js?v=5.3.4"></script>
-<script src="js/da-auth-session.js?v=5.3.6k"></script>
-<script src="js/da-loading.js?v=5.3.4"></script>
-<script src="js/da-reference-cache.js?v=5.3.4"></script>
-<script src="js/crew-api-client.js?v=5.3.6k"></script>
-<script src="js/da-legal-consent.js?v=5.3.23"></script>
-<script src="js/da-auth-terms-gate.js?v=5.3.6j"></script>
-<script src="js/da-subscription.js?v=5.3.24"></script>
-<script src="js/schedule-maintenance.js?v=5.3.4"></script>
+<script src="js/sync-user-id.js?v=5.5.3"></script>
+<script src="js/da-auth-session.js?v=5.5.3"></script>
+<script src="js/da-loading.js?v=5.5.3"></script>
+<script>
+(function () {
+    function endAuthBootShell() {
+        try {
+            if (window.DaLoad && typeof window.DaLoad.releaseDocumentScroll === 'function') {
+                window.DaLoad.releaseDocumentScroll();
+            }
+            document.documentElement.classList.remove('da-auth-booting');
+            var shell = document.getElementById('daLoadShell');
+            if (shell) {
+                shell.setAttribute('hidden', '');
+                shell.classList.add('is-hiding');
+                shell.setAttribute('aria-busy', 'false');
+            }
+        } catch (_) { /* */ }
+    }
+    window.endAuthBootShell = endAuthBootShell;
+    if (window.DaLoad) {
+        window.DaLoad.releaseBoot = endAuthBootShell;
+    }
+})();
+</script>
+<script src="js/da-reference-cache.js?v=5.5.3"></script>
+<script src="js/crew-api-client.js?v=5.5.3"></script>
+<script src="js/da-legal-consent.js?v=5.5.3"></script>
+<script src="js/da-auth-terms-gate.js?v=5.5.3"></script>
+<script src="js/da-subscription.js?v=5.5.3"></script>
+<script src="js/schedule-maintenance.js?v=5.5.3"></script>
 
 <div id="daLoadShell" class="da-load-shell" aria-live="polite" aria-busy="true" role="status">
     <div class="da-load-shell__card">
@@ -195,6 +214,7 @@
         <p class="da-load-shell__title" id="daLoadTitle">Запуск приложения…</p>
         <div class="da-load-tags" id="daLoadTags"><span class="da-load-tag">Инициализация</span></div>
         <div id="daLoadRecovery" class="da-load-shell__recovery" hidden>
+            <button type="button" class="da-load-shell__offline" id="daLoadOfflineBtn" hidden>Работать офлайн</button>
             <button type="button" class="da-load-shell__reset" id="daLoadResetBtn">Сбросить кэш и войти заново</button>
         </div>
     </div>
@@ -614,29 +634,29 @@
     </button>
 </nav>
 
+<header id="globalAppHeader" class="global-app-header app-screen-header" data-active-screen="calendar">
+    <div class="app-header-bar route-header-bar">
+        <div class="app-header-bar-brand route-header-brand">
+            <img src="assets/brand-logo.png" alt="" class="app-brand-logo" width="28" height="28" aria-hidden="true">
+            <span class="app-brand-text route-header-brand-text">Цифровой<br>Помощник</span>
+        </div>
+        <div class="clock-wrap time-box header-clock-stack">
+            <div class="clock-wrap__time-row">
+                <div class="clock-wrap__time app-header-bar-clock" id="scheduleLiveClock" aria-live="off">--:--:--</div>
+            </div>
+            <div class="clock-wrap__sub crew-sync-badge" hidden aria-live="polite">Синхронизация…</div>
+            <div class="clock-wrap__sub" id="scheduleMotionBadge" hidden></div>
+        </div>
+        <button type="button" class="sub-header-pill" data-subscription-pill aria-label="Подписка">Триал</button>
+    </div>
+</header>
+
 <div id="mainScreensStage" class="main-screens-stage">
 
 <div id="screen-schedule" class="screen hidden">
 
 <div class="phone-screen schedule-app-wrap">
     <div class="route-sticky-header-wrap">
-        <header class="app-screen-header">
-            <div class="app-header-bar route-header-bar">
-                <div class="app-header-bar-brand route-header-brand">
-                    <img src="assets/brand-logo.png" alt="" class="app-brand-logo" width="28" height="28" aria-hidden="true">
-                    <span class="app-brand-text route-header-brand-text">Цифровой<br>Помощник</span>
-                </div>
-                <div class="clock-wrap time-box header-clock-stack">
-                    <div class="clock-wrap__time-row">
-                        <div class="clock-wrap__time app-header-bar-clock" id="scheduleLiveClock">--:--:--</div>
-                    </div>
-                    <div class="clock-wrap__sub crew-sync-badge" hidden aria-live="polite">Синхронизация</div>
-                    <div class="clock-wrap__sub" id="scheduleMotionBadge" hidden></div>
-                </div>
-                <button type="button" class="sub-header-pill" data-subscription-pill aria-label="Подписка">Триал</button>
-            </div>
-        </header>
-
         <div class="schedule-glass-stack" id="scheduleGlassStack">
             <div class="tabs-nav schedule-glass-tabs" aria-label="Вкладки маршрута">
                 <button type="button" class="tab-btn active" data-tab="tab-route" onclick="switchScheduleTabAnimated('tab-route', this)">Маршрут</button>
@@ -874,20 +894,6 @@
 
 <div id="screen-calendar" class="screen">
     <div class="phone-screen calendar-app-wrap">
-        <header class="app-screen-header">
-            <div class="app-header-bar route-header-bar">
-                <div class="app-header-bar-brand route-header-brand">
-                    <img src="assets/brand-logo.png" alt="" class="app-brand-logo" width="28" height="28" aria-hidden="true">
-                    <span class="app-brand-text route-header-brand-text">Цифровой<br>Помощник</span>
-                </div>
-                <div class="clock-wrap time-box header-clock-stack">
-                    <div class="clock-wrap__time app-header-bar-clock" id="calendarLiveClock" aria-live="off">--:--:--</div>
-                    <div class="clock-wrap__sub crew-sync-badge" hidden aria-live="polite">Синхронизация</div>
-                </div>
-                <button type="button" class="sub-header-pill" data-subscription-pill aria-label="Подписка">Триал</button>
-            </div>
-        </header>
-
         <div class="screen-card screen-card--calendar">
 
         <div class="calendar-top-block">
@@ -942,20 +948,6 @@
 
 <div id="screen-profile" class="screen hidden">
     <div class="phone-screen profile-app-wrap">
-        <header class="app-screen-header profile-screen-header">
-            <div class="app-header-bar route-header-bar">
-                <div class="app-header-bar-brand route-header-brand">
-                    <img src="assets/brand-logo.png" alt="" class="app-brand-logo" width="28" height="28" aria-hidden="true">
-                    <span class="app-brand-text route-header-brand-text">Цифровой<br>Помощник</span>
-                </div>
-                <div class="clock-wrap time-box header-clock-stack">
-                    <div class="clock-wrap__time app-header-bar-clock" id="profileLiveClock" aria-live="off">--:--:--</div>
-                    <div class="clock-wrap__sub crew-sync-badge" hidden aria-live="polite">Синхронизация</div>
-                </div>
-                <button type="button" class="sub-header-pill" data-subscription-pill aria-label="Подписка">Триал</button>
-            </div>
-        </header>
-
         <div class="screen-card screen-card--profile">
 
         <div class="profile-card profile-main-card profile-unified-card">
@@ -1387,20 +1379,7 @@
 <div id="screen-instructions" class="screen hidden">
     <div class="phone-screen instructions-app-wrap">
         <div class="instr-sticky-header-wrap">
-            <header class="app-screen-header">
-                <div class="app-header-bar route-header-bar">
-                    <div class="app-header-bar-brand route-header-brand">
-                        <img src="assets/brand-logo.png" alt="" class="app-brand-logo" width="28" height="28" aria-hidden="true">
-                        <span class="app-brand-text route-header-brand-text">Цифровой<br>Помощник</span>
-                    </div>
-                    <div class="clock-wrap time-box header-clock-stack">
-                        <div class="clock-wrap__time app-header-bar-clock" id="instructionsLiveClock" aria-live="off">--:--:--</div>
-                        <div class="clock-wrap__sub crew-sync-badge" hidden aria-live="polite">Синхронизация</div>
-                    </div>
-                    <button type="button" class="sub-header-pill" data-subscription-pill aria-label="Подписка">Триал</button>
-                </div>
-                <p class="instr-test-banner" hidden>Тестовая версия модуля «Инструкции». Записи, документы и контакты не несут служебной информации.</p>
-            </header>
+            <p class="instr-test-banner" hidden>Тестовая версия модуля «Инструкции». Записи, документы и контакты не несут служебной информации.</p>
 
             <div class="instr-glass-stack" id="instrGlassStack">
                 <div class="tabs-nav schedule-glass-tabs instr-mode-tabs" role="tablist" aria-label="Раздел инструкций">
@@ -1614,21 +1593,21 @@
     </div>
 </div>
 
-<script src="js/hard-reset-app.js?v=5.3.4"></script>
-<script src="js/app-data-source.js?v=5.3.4"></script>
-<script src="js/shedule-max-source.js?v=5.3.4"></script>
-<script src="js/info-chip.js?v=5.3.4"></script>
-<script src="js/train-motion-timer.js?v=5.3.5w"></script>
-<script src="js/flight-speed/speed-limits-by-branch.js?v=5.4.0"></script>
-<script src="js/flight-speed/speed-route.js?v=5.4.0"></script>
-<script src="js/da-flight-map.js?v=5.4.0"></script>
-<script src="js/instructions.js?v=5.3.4"></script>
-<script src="js/profile-compliance.js?v=5.3.4"></script>
-<script src="js/da-payroll-rules.js?v=5.3.4"></script>
-<script src="js/da-payroll-profile.js?v=5.3.4"></script>
-<script src="js/da-payroll-profile-ui.js?v=5.3.4"></script>
-<script src="js/da-payroll-engine.js?v=5.3.4"></script>
-<script src="js/da-payroll-screen.js?v=5.3.4"></script>
+<script src="js/hard-reset-app.js?v=5.5.3"></script>
+<script src="js/app-data-source.js?v=5.5.3"></script>
+<script src="js/shedule-max-source.js?v=5.5.3"></script>
+<script src="js/info-chip.js?v=5.5.3"></script>
+<script src="js/train-motion-timer.js?v=5.5.3"></script>
+<script src="js/flight-speed/speed-limits-by-branch.js?v=5.5.3"></script>
+<script src="js/flight-speed/speed-route.js?v=5.5.3"></script>
+<script src="js/da-flight-map.js?v=5.5.3"></script>
+<script src="js/instructions.js?v=5.5.3"></script>
+<script src="js/profile-compliance.js?v=5.5.3"></script>
+<script src="js/da-payroll-rules.js?v=5.5.3"></script>
+<script src="js/da-payroll-profile.js?v=5.5.3"></script>
+<script src="js/da-payroll-profile-ui.js?v=5.5.3"></script>
+<script src="js/da-payroll-engine.js?v=5.5.3"></script>
+<script src="js/da-payroll-screen.js?v=5.5.3"></script>
 <script>
     const APP_CFG = window.APP_CONFIG || {};
 
@@ -1728,7 +1707,7 @@
     const AVG_PAY_LOOKBACK_DAYS = 90;
     const AVG_PAY_MIN_CLOSED_SHIFTS = 5;
     const APP_LAST_SEEN_VERSION_KEY = 'appLastSeenVersion';
-    const APP_RELEASE_VERSION = '5.5.1';
+    const APP_RELEASE_VERSION = '5.5.3';
     const CLIENT_CACHE_VERSION = 'da_v5_5_1';
     /** Фаза 1: серверный расчёт — сверка с локальным движком, UI не меняется. */
     const ENABLE_SERVER_PREVIEW_SHADOW = false;
@@ -1757,9 +1736,18 @@
     const SHIFT_BUNDLE_SESSION_AT_KEY = 'cppk_shift_templates_session_at';
     let shiftBundleSessionTimer = null;
     let shiftBundleBackgroundBusy = false;
+    let shiftTemplatesBackgroundPromise = null;
+    let postAuthCrewSyncInFlight = false;
     const POST_AUTH_BG_STEP_TIMEOUT_MS = 7000;
     /** shift-templates.json ~1.6 MB — 7 с на фоне не хватает на мобильной сети */
     const SHIFT_TEMPLATES_FETCH_TIMEOUT_MS = 120000;
+    const LOCAL_FIRST_IDLE_FALLBACK_MS = 1500;
+    const LOCAL_FIRST_CREW_SYNC_TIMEOUT_MS = 5500;
+    const CATALOG_META_VERSION_KEY = 'da_catalog_meta_version_v1';
+    const REFERENCE_PREPARED_SCHEMA = 2;
+    const CATALOG_PARSE_CHUNK = 150;
+    let localFirstBgReconcileInflight = false;
+    let localFirstBgReconcileScheduled = false;
     let crewSyncHideTimer = null;
 
     function isBackgroundSyncAllowed() {
@@ -1785,9 +1773,13 @@
         'crew-post-auth',
         'crew-calendar',
         'crew-month',
+        'crew-quarter',
+        'trains-stops',
+        'reference-meta',
+        'reference-catalogs',
         'shift-templates',
     ];
-    const CREW_SYNC_LABEL_FALLBACK = 'Синхронизация смен';
+    const CREW_SYNC_LABEL_FALLBACK = 'Синхронизация…';
     const crewSyncReasonCounts = new Map();
     const crewSyncReasonLabels = new Map();
     let crewSyncForceHideTimer = null;
@@ -1818,33 +1810,14 @@
     function applyCrewSyncBadgeVisibility() {
         const show = crewSyncActiveReasonCount() > 0;
         const label = crewSyncBadgeLabel();
-        const badges = document.querySelectorAll('.crew-sync-badge');
+        if (show) {
+            window.DaLoad?.setNetworkStatus?.('syncing', { label });
+        } else if (!window.DaLoad?.isOfflineLatched?.()) {
+            window.DaLoad?.setNetworkStatus?.('online');
+        }
         if (crewSyncHideTimer) {
             clearTimeout(crewSyncHideTimer);
             crewSyncHideTimer = null;
-        }
-        badges.forEach((el) => {
-            if (show) {
-                el.textContent = label;
-                el.classList.remove('is-hiding');
-                el.classList.add('is-sync-active');
-                el.hidden = false;
-                el.setAttribute('aria-busy', 'true');
-                return;
-            }
-            el.classList.remove('is-sync-active');
-            el.setAttribute('aria-busy', 'false');
-            if (el.hidden) return;
-            el.classList.add('is-hiding');
-        });
-        if (!show && badges.length) {
-            crewSyncHideTimer = window.setTimeout(() => {
-                crewSyncHideTimer = null;
-                badges.forEach((el) => {
-                    el.hidden = true;
-                    el.classList.remove('is-hiding', 'is-sync-active');
-                });
-            }, 380);
         }
     }
 
@@ -1890,6 +1863,8 @@
         applyCrewSyncBadgeVisibility();
     }
 
+    window.setCrewSyncIndicator = setCrewSyncIndicator;
+
     function resetCrewSyncIndicator() {
         crewSyncReasonCounts.clear();
         crewSyncReasonLabels.clear();
@@ -1897,7 +1872,505 @@
             clearTimeout(crewSyncForceHideTimer);
             crewSyncForceHideTimer = null;
         }
+        window.DaLoad?.resetNetworkSync?.();
         applyCrewSyncBadgeVisibility();
+    }
+
+    function isLocalFirstTransientNetError(err) {
+        if (!err) return false;
+        if (err.code === 'TIMEOUT' || err.message === 'request_timeout' || err.message === 'timeout') return true;
+        if (err.name === 'AbortError' || err instanceof TypeError) return true;
+        if (/failed to fetch|networkerror|load failed/i.test(String(err.message || ''))) return true;
+        return false;
+    }
+
+    function setCrewSyncQuietOffline(active) {
+        if (active) {
+            window.setNetworkStatus?.('offline');
+            return;
+        }
+        if (!window.DaLoad?.isOfflineLatched?.()) {
+            window.setNetworkStatus?.('online');
+        }
+    }
+
+    function isRealNetworkFailure(err) {
+        if (!err) return false;
+        // Таймаут отдельного API означает медленный/недоступный сервер, а не
+        // отсутствие интернета на устройстве. Не переводим из-за него всю PWA
+        // в офлайн-режим.
+        if (err.name === 'AbortError' || err.code === 'TIMEOUT') return false;
+        if (err instanceof TypeError) return true;
+        return /failed to fetch|networkerror|load failed/i.test(String(err.message || ''));
+    }
+
+    function bgReconcilePause(ms) {
+        return new Promise((resolve) => window.setTimeout(resolve, ms));
+    }
+
+    function scheduleAfterFirstPaint(fn) {
+        const run = () => {
+            try { fn(); } catch (err) { console.warn('[local-first] idle task', err); }
+        };
+        if (typeof requestIdleCallback === 'function') {
+            requestIdleCallback(run, { timeout: 12000 });
+        } else {
+            window.setTimeout(run, LOCAL_FIRST_IDLE_FALLBACK_MS);
+        }
+    }
+
+    async function renderAppLocalFirstFast() {
+        try {
+            if (window.DaReferenceCache?.bootstrap) {
+                await Promise.race([
+                    window.DaReferenceCache.bootstrap(),
+                    new Promise((resolve) => window.setTimeout(resolve, 120)),
+                ]);
+            }
+        } catch (_) { /* */ }
+        ensureShiftTemplatesMemoryFromPersisted();
+        await loadUserShifts();
+        calendarRenderCalendar({
+            keepSelectedDay: true,
+            skipConstructor: !calendarSelectedDateKey,
+        });
+        applyNormativeForDateKey(getShiftContextDateKey());
+        window.__daCalendarFirstPaintDone = true;
+        endAuthBootShell();
+        window.DaLoad?.releaseBoot?.();
+        window.DaLoad?.releaseDocumentScroll?.();
+    }
+
+    function catalogMetaVersionSignature(metaDoc) {
+        return window.DaReferenceCache?.catalogMetaSignature?.(metaDoc)
+            || (metaDoc && typeof metaDoc === 'object'
+                ? `${metaDoc.version ?? ''}|${metaDoc.updated_at ?? ''}`
+                : '');
+    }
+
+    function getStoredCatalogMetaSignature() {
+        return catalogMetaVersionSignature(loadReferenceJsonCache(CATALOG_META_VERSION_KEY));
+    }
+
+    function persistCatalogMetaVersion(metaDoc) {
+        if (!metaDoc) return;
+        persistReferenceJsonCache(CATALOG_META_VERSION_KEY, metaDoc);
+    }
+
+    function isCatalogMetaUpToDate(metaDoc) {
+        const remoteSig = catalogMetaVersionSignature(metaDoc);
+        const localSig = getStoredCatalogMetaSignature();
+        return Boolean(remoteSig && localSig && remoteSig === localSig);
+    }
+
+    async function fetchCatalogMetaVersionDoc() {
+        if (!window.AppDataSource?.fetchJson) {
+            throw new Error('meta_version_unavailable');
+        }
+        return window.AppDataSource.fetchJson('data/meta_version.json', {
+            requireAuth: true,
+            timeoutMs: LOCAL_FIRST_CREW_SYNC_TIMEOUT_MS,
+        });
+    }
+
+    function isLegacySprCacheRecord(cached) {
+        if (!cached || typeof cached !== 'object') return false;
+        if (window.DaReferenceCache?.isPreparedBundle?.(cached)) return false;
+        return Boolean(
+            cached.stations_path
+            || cached.routes
+            || cached.brakes
+            || cached.line_sections
+            || cached.station_ops
+        );
+    }
+
+    function buildSprPreparedRecord(sprData, lookups, metaDoc) {
+        const meta = metaDoc || loadReferenceJsonCache(CATALOG_META_VERSION_KEY);
+        return {
+            schema: REFERENCE_PREPARED_SCHEMA,
+            prepared: true,
+            catalogVersion: meta?.version ?? null,
+            generatedAt: meta?.updated_at ?? null,
+            sprDataCache: sprData || {},
+            sprLookups: lookups || null,
+        };
+    }
+
+    function buildTrainsPreparedRecord(trainsData, metaDoc) {
+        const meta = metaDoc || loadReferenceJsonCache(CATALOG_META_VERSION_KEY);
+        const trains = Array.isArray(trainsData?.trains) ? trainsData.trains : [];
+        return {
+            schema: REFERENCE_PREPARED_SCHEMA,
+            prepared: true,
+            catalogVersion: meta?.version ?? null,
+            generatedAt: meta?.updated_at ?? null,
+            trains,
+        };
+    }
+
+    function persistSprPreparedBundle(metaDoc) {
+        if (!sprDataCache || !sprLookups) return;
+        persistReferenceJsonCache(
+            REFERENCE_SPR_STORAGE_KEY,
+            buildSprPreparedRecord(sprDataCache, sprLookups, metaDoc),
+        );
+    }
+
+    function scheduleSprLegacyCacheUpgrade() {
+        scheduleAfterFirstPaint(() => {
+            try {
+                if (!sprDataCache || !sprLookups) return;
+                const cached = loadReferenceJsonCache(REFERENCE_SPR_STORAGE_KEY);
+                if (window.DaReferenceCache?.isPreparedBundle?.(cached)) return;
+                persistSprPreparedBundle(loadReferenceJsonCache(CATALOG_META_VERSION_KEY));
+            } catch (err) {
+                console.warn('[ref-cache] spr legacy upgrade', err);
+            }
+        });
+    }
+
+    function hydrateSprFromReferenceCache() {
+        const cached = loadReferenceJsonCache(REFERENCE_SPR_STORAGE_KEY);
+        if (!cached) {
+            sprDataCache = {};
+            sprLookups = null;
+            return false;
+        }
+        if (window.DaReferenceCache?.isPreparedBundle?.(cached) && cached.sprDataCache && cached.sprLookups) {
+            sprDataCache = cached.sprDataCache;
+            sprLookups = cached.sprLookups;
+            return true;
+        }
+        if (isLegacySprCacheRecord(cached)) {
+            sprDataCache = cached;
+            rebuildSprLookups();
+            scheduleSprLegacyCacheUpgrade();
+            return true;
+        }
+        sprDataCache = cached.sprDataCache || cached || {};
+        if (cached.sprLookups) {
+            sprLookups = cached.sprLookups;
+        } else {
+            rebuildSprLookups();
+            scheduleSprLegacyCacheUpgrade();
+        }
+        return true;
+    }
+
+    function hydrateTrainsFromReferenceCache() {
+        const cached = loadReferenceJsonCache(REFERENCE_TRAINS_STORAGE_KEY);
+        if (!cached) {
+            localTrainsCache = { trains: [] };
+            return false;
+        }
+        if (window.DaReferenceCache?.isPreparedBundle?.(cached)) {
+            localTrainsCache = { trains: Array.isArray(cached.trains) ? cached.trains : [] };
+            return true;
+        }
+        if (Array.isArray(cached.trains)) {
+            localTrainsCache = { trains: cached.trains };
+            return true;
+        }
+        localTrainsCache = cached.trains ? cached : { trains: [] };
+        return Boolean(localTrainsCache.trains?.length);
+    }
+
+    let sprReferenceHydrated = false;
+    let trainsReferenceHydrated = false;
+
+    function ensureSprReferenceHydrated() {
+        if (sprReferenceHydrated && sprDataCache != null && sprLookups) return true;
+        const ok = hydrateSprFromReferenceCache();
+        sprReferenceHydrated = ok;
+        return ok;
+    }
+
+    function ensureTrainsReferenceHydrated() {
+        if (trainsReferenceHydrated && localTrainsCache && Array.isArray(localTrainsCache.trains)) {
+            return true;
+        }
+        const ok = hydrateTrainsFromReferenceCache();
+        trainsReferenceHydrated = Boolean(ok);
+        return trainsReferenceHydrated;
+    }
+
+    async function ensureRouteScheduleReferences() {
+        try {
+            await window.DaReferenceCache?.bootstrap?.();
+        } catch (_) { /* */ }
+        if (window.DaReferenceCache?.hydrateKeyFromIdb) {
+            await Promise.all([
+                window.DaReferenceCache.hydrateKeyFromIdb(REFERENCE_SPR_STORAGE_KEY),
+                window.DaReferenceCache.hydrateKeyFromIdb(REFERENCE_TRAINS_STORAGE_KEY),
+            ]);
+        }
+        ensureSprReferenceHydrated();
+        ensureTrainsReferenceHydrated();
+    }
+
+    function hydrateShiftTemplatesMetaFromCacheRecord(cached) {
+        if (!cached) return false;
+        const normatives = Array.isArray(cached.normatives) ? cached.normatives : null;
+        if (!normatives?.length) return false;
+        localShiftNormatives = normatives;
+        localShiftTemplatesMeta = {
+            loadedUntilIso: cached.loadedUntilIso || null,
+            loadedUntilLabel: cached.loadedUntilLabel || null,
+            lastUploadLabel: cached.lastUploadLabel || null,
+            activeNormativeId: cached.activeNormativeId || null,
+            activeNormativeFrom: cached.activeNormativeFrom || null,
+            activeNormativeSummary: cached.activeNormativeSummary || null,
+            lastWriteAt: cached.lastWriteAt || cached.generatedAt || null,
+        };
+        return true;
+    }
+
+    function buildShiftTemplatesPreparedRecord(picked, metaDoc) {
+        const meta = metaDoc || loadReferenceJsonCache(CATALOG_META_VERSION_KEY);
+        return {
+            schema: REFERENCE_PREPARED_SCHEMA,
+            prepared: true,
+            catalogVersion: meta?.version ?? picked?.version ?? null,
+            generatedAt: meta?.updated_at ?? picked?.generatedAt ?? localShiftTemplatesMeta?.lastWriteAt ?? null,
+            normatives: picked?.normatives || localShiftNormatives || [],
+            version: picked?.version || null,
+            activeNormativeId: localShiftTemplatesMeta?.activeNormativeId || null,
+            activeNormativeFrom: localShiftTemplatesMeta?.activeNormativeFrom || null,
+            activeNormativeSummary: localShiftTemplatesMeta?.activeNormativeSummary || null,
+            loadedUntilIso: localShiftTemplatesMeta?.loadedUntilIso || computeShiftBundleLoadedUntilIso(picked),
+            loadedUntilLabel: localShiftTemplatesMeta?.loadedUntilLabel || null,
+            lastWriteAt: localShiftTemplatesMeta?.lastWriteAt || picked?.generatedAt || null,
+            lastUploadLabel: localShiftTemplatesMeta?.lastUploadLabel || null,
+        };
+    }
+
+    async function refreshReferenceCatalogsFromNetwork(metaDoc) {
+        const canNetwork = window.DaCrewApi?.hasValidJwt?.() === true
+            && (window.AppDataSource?.canFetchProtectedCatalogs?.() === true
+                || window.AppDataSource?.useDirectS3?.() === true);
+        if (!canNetwork) return false;
+
+        let meta = metaDoc;
+        if (!meta) {
+            try {
+                meta = await fetchCatalogMetaVersionDoc();
+            } catch (err) {
+                console.warn('[ref-cache] meta_version', err);
+                return false;
+            }
+        }
+
+        sprDataCache = await fetchJsonAsset(
+            ['./spr.json', 'spr.json'],
+            null,
+            {},
+        );
+        await new Promise((resolve) => window.setTimeout(resolve, 0));
+        rebuildSprLookups();
+        persistSprPreparedBundle(meta);
+        sprReferenceHydrated = true;
+
+        const trainsParsed = await fetchTrainsLocalRegistryFromNetwork();
+        localTrainsCache = trainsParsed;
+        persistReferenceJsonCache(REFERENCE_TRAINS_STORAGE_KEY, buildTrainsPreparedRecord(trainsParsed, meta));
+        trainsReferenceHydrated = true;
+
+        await loadCalendarLocalRoutes({
+            forceRefresh: true,
+            backgroundRefresh: true,
+            skipBackgroundSchedule: true,
+        });
+
+        await loadLocalShiftTemplatesBundle({
+            silent: true,
+            skipSyncIndicator: true,
+            skipMetaCheck: true,
+            forceRefresh: true,
+            catalogMetaDoc: meta,
+        });
+
+        persistCatalogMetaVersion(meta);
+        return true;
+    }
+
+    let referenceCatalogsInflight = null;
+
+    async function ensureReferenceCatalogsRefresh(metaDoc) {
+        if (referenceCatalogsInflight) {
+            return referenceCatalogsInflight;
+        }
+        referenceCatalogsInflight = (async () => {
+            const reasonKey = 'reference-catalogs';
+            try {
+                setCrewSyncIndicator(true, 'Обновление базы…', reasonKey);
+                return await refreshReferenceCatalogsFromNetwork(metaDoc);
+            } finally {
+                setCrewSyncIndicator(false, '', reasonKey);
+                referenceCatalogsInflight = null;
+            }
+        })();
+        return referenceCatalogsInflight;
+    }
+
+    async function onCatalogMetaVersionChanged(metaDoc) {
+        try {
+            await window.DaReferenceCache?.invalidateStopsBundlesCachedAtFromToday?.();
+        } catch (err) {
+            console.warn('[ref-cache] stops bundle cachedAt invalidate', err);
+        }
+        return ensureReferenceCatalogsRefresh(metaDoc);
+    }
+
+    async function checkCatalogMetaVersionBackground() {
+        if (!window.AppDataSource?.fetchJson || !window.DaCrewApi?.hasValidJwt?.()) {
+            return false;
+        }
+        const reasonKey = 'reference-meta';
+        setCrewSyncIndicator(true, 'Обновление базы…', reasonKey);
+        try {
+            let remote = null;
+            try {
+                remote = await fetchCatalogMetaVersionDoc();
+            } catch (_) {
+                return false;
+            }
+            if (isCatalogMetaUpToDate(remote)) return false;
+            const ok = await onCatalogMetaVersionChanged(remote);
+            if (!ok) return false;
+            refreshUiAfterReferenceDataLoad();
+            return true;
+        } finally {
+            setCrewSyncIndicator(false, '', reasonKey);
+        }
+    }
+
+    function visibleCalendarMonthShiftsToken() {
+        const d = calendarCurrentDate instanceof Date ? calendarCurrentDate : new Date();
+        const y = d.getFullYear();
+        const m = d.getMonth();
+        const slice = {};
+        Object.keys(calendarUserShifts || {}).forEach((dateKey) => {
+            const parts = String(dateKey).split('.');
+            if (parts.length !== 3) return;
+            const dy = Number.parseInt(parts[2], 10);
+            const dm = Number.parseInt(parts[1], 10) - 1;
+            if (dy === y && dm === m) {
+                slice[dateKey] = calendarUserShifts[dateKey];
+            }
+        });
+        try {
+            return JSON.stringify(slice);
+        } catch (_) {
+            return String(Object.keys(slice).length);
+        }
+    }
+
+    async function runLocalFirstBackgroundReconcile(source) {
+        if (localFirstBgReconcileInflight) return;
+        if (document.body.classList.contains('auth-locked')) return;
+        if (postAuthCrewSyncInFlight) return;
+        localFirstBgReconcileInflight = true;
+        const wasLatched = window.DaLoad?.isOfflineLatched?.();
+        if (!wasLatched) {
+            window.setNetworkStatus?.('online');
+        }
+        setCrewSyncIndicator(true, 'Синхронизация…', 'local-first-bg');
+        let dataUpdated = false;
+        let syncSucceeded = false;
+        try {
+            if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+                window.setNetworkStatus?.('offline');
+                return;
+            }
+            if (window.DaCrewApi?.isEnabled?.() && getAuthSessionTab()) {
+                const monthRevBefore = visibleCalendarMonthShiftsToken();
+                try {
+                    await syncCrewApiAdjacentMonths(calendarCurrentDate, {
+                        includeWall: false,
+                        flushBefore: false,
+                    });
+                    syncSucceeded = true;
+                } catch (err) {
+                    console.warn('[local-first] shift sync', source, err);
+                    if (isRealNetworkFailure(err)) {
+                        window.setNetworkStatus?.('offline');
+                    }
+                }
+                const monthRevAfter = visibleCalendarMonthShiftsToken();
+                if (syncSucceeded && monthRevBefore !== monthRevAfter) {
+                    dataUpdated = true;
+                    invalidateProfileMonthBreakdownCache();
+                    if (getActiveMainScreen() === 'calendar') {
+                        calendarRenderCalendar({ keepSelectedDay: true, skipConstructor: true });
+                        applyNormativeForDateKey(getShiftContextDateKey());
+                    } else if (isProfileScreenVisible() || isPayrollScreenVisible()) {
+                        schedulePayrollDependentUiRefresh();
+                    }
+                }
+            }
+            await bgReconcilePause(280);
+            try {
+                if (await checkCatalogMetaVersionBackground()) {
+                    dataUpdated = true;
+                }
+            } catch (err) {
+                console.warn('[local-first] catalog meta', source, err);
+            }
+            await bgReconcilePause(280);
+            if (
+                window.DaAuthSession?.getJwt?.()
+                && !window.DaAuthSession?.hasVerifiedEmailOnAccount?.()
+                && window.DaAuthSession?.fetchMe
+            ) {
+                try {
+                    await window.DaAuthSession.fetchMe({ force: false });
+                    syncSucceeded = true;
+                } catch (err) {
+                    console.warn('[local-first] fetchMe', source, err);
+                }
+                syncEmailUpgradeUi();
+            }
+            await bgReconcilePause(280);
+            if (window.DaCrewApi?.hasValidJwt?.()) {
+                void ensureDepotTemplatesLoaded();
+            }
+            if (syncSucceeded && wasLatched) {
+                window.confirmNetworkOnline?.();
+            }
+            if (dataUpdated && typeof showDaActionToast === 'function') {
+                showDaActionToast('Данные обновлены', 2800);
+            }
+        } catch (err) {
+            console.warn('[local-first] bg reconcile', source, err);
+            if (navigator.onLine === false || isRealNetworkFailure(err)) {
+                window.setNetworkStatus?.('offline');
+            }
+        } finally {
+            setCrewSyncIndicator(false, '', 'local-first-bg');
+            localFirstBgReconcileInflight = false;
+        }
+    }
+
+    function scheduleLocalFirstBackgroundReconcile(source) {
+        if (!getAuthSessionTab()) return;
+        if (document.body.classList.contains('auth-locked')) return;
+        const kick = () => {
+            window.setTimeout(() => void runLocalFirstBackgroundReconcile(source || 'idle'), LOCAL_FIRST_IDLE_FALLBACK_MS);
+        };
+        if (window.__daCalendarFirstPaintDone) {
+            kick();
+            return;
+        }
+        if (localFirstBgReconcileScheduled) return;
+        localFirstBgReconcileScheduled = true;
+        const waitPaint = window.setInterval(() => {
+            if (!window.__daCalendarFirstPaintDone) return;
+            window.clearInterval(waitPaint);
+            localFirstBgReconcileScheduled = false;
+            kick();
+        }, 40);
+        window.setTimeout(() => window.clearInterval(waitPaint), 15000);
     }
 
     function bindBackgroundSyncVisibilityGuard() {
@@ -1912,10 +2385,14 @@
                 return;
             }
             scheduleShiftBundleSessionRefresh();
+            if (document.visibilityState === 'visible' && getAuthSessionTab()) {
+                scheduleLocalFirstBackgroundReconcile('visibility');
+            }
         });
         window.addEventListener('online', () => {
             if (isBackgroundSyncAllowed()) {
                 scheduleShiftBundleSessionRefresh();
+                scheduleLocalFirstBackgroundReconcile('online');
             }
         });
     }
@@ -1933,9 +2410,12 @@
     let depotTemplatesLoadState = 'idle';
     let calendarLocalRoutesData = null;
     let calendarLocalRoutesPromise = null;
+    let calendarLocalRoutesBackgroundPromise = null;
     let localShiftNormatives = [];
     let localShiftTemplatesMeta = null;
     let localShiftTemplatesPromise = null;
+    /** Единый in-flight на сетевую загрузку shift-templates (гонка 3645 / ensureDepotTemplates). */
+    let shiftTemplatesBundleInflight = null;
     let activeNormativeId = null;
     let constructorRouteOptions = new Map();
 
@@ -3602,18 +4082,32 @@
         initDonateUi();
         initFeedbackUi();
         initRouteRefreshButton();
-        void loadCalendarLocalRoutes();
-        if (window.DaCrewApi?.hasValidJwt?.()) {
-            void loadLocalShiftTemplatesBundle().then(() => {
+        void (async () => {
+            try {
+                await window.DaReferenceCache?.bootstrap?.();
+            } catch (_) { /* */ }
+            try {
+                await loadCalendarLocalRoutes();
+            } catch (_) { /* */ }
+            ensureShiftTemplatesMemoryFromPersisted();
+            if (hasLocalShiftTemplates()) {
                 applyNormativeForDateKey(getShiftContextDateKey());
                 renderRouteShiftCompact();
                 if (calendarSelectedDateKey) refreshConstructorRouteSelect();
                 scheduleShiftBundleSessionRefresh();
-            });
-        } else if (hasLocalShiftTemplates()) {
-            applyNormativeForDateKey(getShiftContextDateKey());
-            renderRouteShiftCompact();
-        }
+                if (window.DaCrewApi?.hasValidJwt?.()) {
+                    scheduleShiftTemplatesBackgroundRefresh();
+                }
+                return;
+            }
+            if (window.DaCrewApi?.hasValidJwt?.()) {
+                await loadLocalShiftTemplatesBundle({ skipSyncIndicator: true, silent: true });
+                applyNormativeForDateKey(getShiftContextDateKey());
+                renderRouteShiftCompact();
+                if (calendarSelectedDateKey) refreshConstructorRouteSelect();
+                scheduleShiftBundleSessionRefresh();
+            }
+        })();
 
         const savedTrains = userStorageGetJson('trainNumbers', []);
         renderTrainInputs(Array.isArray(savedTrains) ? savedTrains : []);
@@ -3677,33 +4171,6 @@
             switchTab(activeTab, activeBtn);
         }
         requestAnimationFrame(syncScheduleGlassStack);
-
-        // Справочник тормозов и локальная база поездов (сеть — только после входа)
-        loadReferenceData()
-            .catch((err) => {
-                if (err?.code === 'auth_required' || err?.code === 'no_data_source') return;
-                console.error('Связь со справочником утеряна:', err);
-            })
-            .finally(() => {
-                const warmDate = getSelectedDate();
-                const finish = () => {
-                    if (isScheduleMaintenanceOn()) return;
-                    const hasTrains = getTrainNumbersFromDom().length > 0;
-                    if (hasTrains && activeTab === 'tab-route') {
-                        getRouteData({ fromCacheOnly: true });
-                        if (lastSingle) {
-                            getScheduleData(lastSingle, { fromCacheOnly: true });
-                        }
-                    } else if (lastSingle && (activeTab === 'tab-schedule' || activeTab === 'tab-flight-map')) {
-                        getScheduleData(lastSingle, { fromCacheOnly: true });
-                    }
-                };
-                if (warmDate && window.SheduleMaxSource?.hydrateDayStopsCacheOnly) {
-                    void window.SheduleMaxSource.hydrateDayStopsCacheOnly(warmDate).finally(finish);
-                    return;
-                }
-                finish();
-            });
     });
 
     // Ограничение на 4 цифры и автоматический переход к следующему/предыдущему полю
@@ -3832,8 +4299,14 @@
         return `${train}|${date}`;
     }
 
+    function buildStationItemKey(train, date, stationIndex) {
+        const t = String(train ?? scheduleCurrentTrain ?? userStorageGet('lastSingleTrain') ?? '').trim();
+        const d = String(date ?? scheduleActiveDate ?? getSelectedDate() ?? '').trim();
+        return `${t}|${d}|${stationIndex}`;
+    }
+
     function getStationItemKey(stationIndex) {
-        return `${getStationContextKey()}|${stationIndex}`;
+        return buildStationItemKey(null, null, stationIndex);
     }
 
     function getStationNotesMap() {
@@ -3844,8 +4317,31 @@
         return userStorageGetJson(STATION_SELECTIONS_STORAGE_KEY, {});
     }
 
-    function getStationNote(stationIndex) {
-        return getStationNotesMap()[getStationItemKey(stationIndex)] || '';
+    function getStationListContext() {
+        const list = document.getElementById('stationsList');
+        const fromList = {
+            train: String(list?.dataset.stationContextTrain || '').trim(),
+            date: String(list?.dataset.stationContextDate || '').trim()
+        };
+        if (fromList.train && fromList.date) return fromList;
+        return {
+            train: String(scheduleCurrentTrain || userStorageGet('lastSingleTrain') || '').trim(),
+            date: String(scheduleActiveDate || getSelectedDate() || '').trim()
+        };
+    }
+
+    function setStationListContextOnDom(train, date) {
+        const list = document.getElementById('stationsList');
+        if (!list) return;
+        list.dataset.stationContextTrain = String(train || '');
+        list.dataset.stationContextDate = String(date || '');
+    }
+
+    function getStationNote(stationIndex, context) {
+        const key = context && context.train != null && context.date != null
+            ? buildStationItemKey(context.train, context.date, stationIndex)
+            : getStationItemKey(stationIndex);
+        return getStationNotesMap()[key] || '';
     }
 
     function buildStationNotesPrefix(trainNumber, date = '') {
@@ -3863,20 +4359,42 @@
     }
 
     function syncRouteCardStationNoteMarkers() {
-        const date = getSelectedDate() || '';
-        document.querySelectorAll('#routeGrid .route-card[data-number]').forEach(card => {
+        const date = scheduleActiveDate || getSelectedDate() || '';
+        document.querySelectorAll('.route-card[data-number]').forEach(card => {
             const number = card.dataset.number || '';
             card.classList.toggle('has-station-notes', trainHasStationNotes(number, date));
         });
     }
 
-    function isStationSelected(stationIndex) {
-        return Boolean(getStationSelectionsMap()[getStationItemKey(stationIndex)]);
+    function refreshAllStationNoteBadgesInList() {
+        document.querySelectorAll('#stationsList .station-node[data-station-index]').forEach((node) => {
+            const stationIndex = Number(node.dataset.stationIndex);
+            if (Number.isFinite(stationIndex)) refreshStationNoteBadge(stationIndex);
+        });
     }
 
-    function saveStationNote(stationIndex, text) {
+    function refreshStationNotesUiEverywhere(stationIndex, context) {
+        const ctx = context && context.train != null && context.date != null
+            ? context
+            : { train: scheduleCurrentTrain || userStorageGet('lastSingleTrain') || '', date: scheduleActiveDate || getSelectedDate() || '' };
+        if (Number.isFinite(stationIndex)) refreshStationNoteBadge(stationIndex, ctx);
+        refreshAllStationNoteBadgesInList();
+        syncRouteCardStationNoteMarkers();
+    }
+
+    function isStationSelected(stationIndex, context) {
+        const ctx = context && context.train != null && context.date != null
+            ? context
+            : getStationListContext();
+        const key = buildStationItemKey(ctx.train, ctx.date, stationIndex);
+        return Boolean(getStationSelectionsMap()[key]);
+    }
+
+    function saveStationNote(stationIndex, text, context) {
         const map = getStationNotesMap();
-        const key = getStationItemKey(stationIndex);
+        const key = context && context.train != null && context.date != null
+            ? buildStationItemKey(context.train, context.date, stationIndex)
+            : getStationItemKey(stationIndex);
         const trimmed = String(text || '').trim();
         if (trimmed) {
             map[key] = trimmed;
@@ -3886,9 +4404,12 @@
         userStorageSet(STATION_NOTES_STORAGE_KEY, map);
     }
 
-    function setStationSelection(stationIndex, selected) {
+    function setStationSelection(stationIndex, selected, context) {
         const map = getStationSelectionsMap();
-        const key = getStationItemKey(stationIndex);
+        const ctx = context && context.train != null && context.date != null
+            ? context
+            : getStationListContext();
+        const key = buildStationItemKey(ctx.train, ctx.date, stationIndex);
         if (selected) {
             map[key] = true;
         } else {
@@ -3897,8 +4418,28 @@
         userStorageSet(STATION_SELECTIONS_STORAGE_KEY, map);
     }
 
-    function renderStationNoteBadgeHtml(stationIndex) {
-        const noteText = getStationNote(stationIndex);
+    function applyStationSelectionVisual(node, selected) {
+        if (!node) return;
+        node.classList.toggle('is-selected', Boolean(selected));
+        const hasCardBody = Boolean(
+            node.querySelector('.info-chip-row, .station-chips, .station-note-badge')
+        );
+        node.classList.toggle('is-card', hasCardBody || Boolean(selected));
+    }
+
+    function isStationSelectionToggleTarget(target) {
+        if (!(target instanceof Element)) return false;
+        if (target.closest(
+            '.station-note-delete, .station-note-badge, .station-chips, .info-chip-row, .info-chip, '
+            + 'button, a, input, textarea, select, label'
+        )) {
+            return false;
+        }
+        return Boolean(target.closest('#stationsList .station-card'));
+    }
+
+    function renderStationNoteBadgeHtml(stationIndex, context) {
+        const noteText = getStationNote(stationIndex, context);
         if (!noteText) return '';
         return `<div class="station-note-badge"><span class="station-note-icon" aria-hidden="true">📝</span><span class="station-note-text">${escapeHtml(noteText)}</span><button type="button" class="station-note-delete" aria-label="Удалить заметку">✕</button></div>`;
     }
@@ -3918,9 +4459,11 @@
         const inputEl = document.getElementById('stationNoteInput');
         if (!overlay || !titleEl || !inputEl) return;
 
-        stationNoteSheetContext = { stationIndex, stationTitle };
+        const train = scheduleCurrentTrain || userStorageGet('lastSingleTrain') || '';
+        const date = scheduleActiveDate || getSelectedDate() || '';
+        stationNoteSheetContext = { stationIndex, stationTitle, train, date };
         titleEl.textContent = `Добавить заметку: ${stationTitle}`;
-        inputEl.value = getStationNote(stationIndex);
+        inputEl.value = getStationNote(stationIndex, { train, date });
 
         overlay.classList.add('is-open');
         overlay.setAttribute('aria-hidden', 'false');
@@ -3939,24 +4482,30 @@
         if (!stationNoteSheetContext) return;
         const inputEl = document.getElementById('stationNoteInput');
         const text = inputEl?.value || '';
-        const { stationIndex } = stationNoteSheetContext;
-        saveStationNote(stationIndex, text);
+        const { stationIndex, train, date } = stationNoteSheetContext;
+        const context = { train, date };
+        saveStationNote(stationIndex, text, context);
         closeStationNoteSheet();
-        refreshStationNoteBadge(stationIndex);
-        syncRouteCardStationNoteMarkers();
+        refreshStationNotesUiEverywhere(stationIndex, context);
     }
 
-    function refreshStationNoteBadge(stationIndex) {
+    function refreshStationNoteBadge(stationIndex, context) {
         const node = document.querySelector(`#stationsList .station-node[data-station-index="${stationIndex}"]`);
         if (!node) return;
-        const card = node.querySelector('.station-card');
-        const main = card?.querySelector('.station-main');
-        if (!main) return;
-        main.querySelector('.station-note-badge')?.remove();
-        const noteHtml = renderStationNoteBadgeHtml(stationIndex);
-        if (noteHtml) main.insertAdjacentHTML('beforeend', noteHtml);
-        const hasCardBody = Boolean(node.querySelector('.info-chip-row, .station-chips, .station-note-badge'));
-        node.classList.toggle('is-card', hasCardBody || node.classList.contains('is-selected'));
+        const extra = node.querySelector('.station-extra');
+        if (!extra) return;
+        extra.querySelectorAll('.station-note-badge').forEach((badge) => {
+            if (badge.querySelector('.station-note-delete')) badge.remove();
+        });
+        const noteHtml = renderStationNoteBadgeHtml(stationIndex, context);
+        if (noteHtml) extra.insertAdjacentHTML('beforeend', noteHtml);
+        const hasCardBody = Boolean(
+            node.querySelector('.info-chip-row, .station-chips, .station-note-badge')
+        );
+        const ctx = getStationListContext();
+        const selected = isStationSelected(stationIndex, ctx);
+        node.classList.toggle('is-card', hasCardBody || selected);
+        node.classList.toggle('is-selected', selected);
     }
 
     function clearStationLongPressTimer() {
@@ -4035,19 +4584,23 @@
             const stationIndex = Number(node?.dataset.stationIndex);
             if (!Number.isNaN(stationIndex)) {
                 saveStationNote(stationIndex, '');
-                refreshStationNoteBadge(stationIndex);
-                syncRouteCardStationNoteMarkers();
+                refreshStationNotesUiEverywhere(stationIndex);
             }
             return;
         }
 
         const hit = getStationCardFromEventTarget(e.target);
         if (!hit) return;
+        if (!isStationSelectionToggleTarget(e.target)) return;
 
         e.preventDefault();
+        e.stopPropagation();
         const stationIndex = Number(hit.node.dataset.stationIndex);
-        hit.node.classList.toggle('is-selected');
-        setStationSelection(stationIndex, hit.node.classList.contains('is-selected'));
+        if (!Number.isFinite(stationIndex)) return;
+        const ctx = getStationListContext();
+        const nextSelected = !isStationSelected(stationIndex, ctx);
+        applyStationSelectionVisual(hit.node, nextSelected);
+        setStationSelection(stationIndex, nextSelected, ctx);
     }
 
     function handleStationContextMenu(e) {
@@ -5875,9 +6428,7 @@
     }
 
     function loadReferenceDataFromLocalCacheOnly() {
-        sprDataCache = loadReferenceJsonCache(REFERENCE_SPR_STORAGE_KEY) || {};
-        rebuildSprLookups();
-        localTrainsCache = loadReferenceJsonCache(REFERENCE_TRAINS_STORAGE_KEY) || { trains: [] };
+        ensureShiftTemplatesMemoryFromPersisted();
     }
 
     async function loadReferenceData() {
@@ -5886,35 +6437,57 @@
                 || window.AppDataSource?.useDirectS3?.() === true);
         if (!canNetwork) {
             loadReferenceDataFromLocalCacheOnly();
-            return;
+            return false;
         }
-        sprDataCache = await fetchJsonAsset(
-            ['./spr.json', 'spr.json'],
-            REFERENCE_SPR_STORAGE_KEY,
-            {}
-        );
-        rebuildSprLookups();
-
-        localTrainsCache = await loadTrainsLocalRegistry();
+        let remote = null;
+        try {
+            remote = await fetchCatalogMetaVersionDoc();
+        } catch (err) {
+            console.warn('[ref-cache] meta_version at load', err);
+            loadReferenceDataFromLocalCacheOnly();
+            return false;
+        }
+        if (isCatalogMetaUpToDate(remote)) {
+            loadReferenceDataFromLocalCacheOnly();
+            return false;
+        }
+        const changed = await onCatalogMetaVersionChanged(remote);
+        if (changed) refreshUiAfterReferenceDataLoad();
+        return changed;
     }
     window.daLoadReferenceDataAfterAuth = loadReferenceData;
+
+    window.notifyStopsBundleRevalidated = function notifyStopsBundleRevalidated(dayIso) {
+        const day = String(dayIso || '').trim().slice(0, 10);
+        if (!day) return;
+        const selected = String(getSelectedDate?.() || '').trim().slice(0, 10);
+        if (selected !== day) return;
+        if (typeof renderRoutesFromCacheIfVisible === 'function') {
+            renderRoutesFromCacheIfVisible();
+        }
+        if (typeof renderScheduleFromCacheIfVisible === 'function') {
+            renderScheduleFromCacheIfVisible();
+        }
+    };
 
     function refreshUiAfterReferenceDataLoad() {
         const activeTab = userStorageGet('activeTab') || 'tab-route';
         if (isScheduleMaintenanceOn()) return;
-        if (activeTab === 'tab-route') {
-            getRouteData();
-            if (lastSingle) {
+        void ensureRouteScheduleReferences().then(() => {
+            if (activeTab === 'tab-route') {
+                getRouteData();
+                if (lastSingle) {
+                    getScheduleData(lastSingle);
+                }
+            } else if (lastSingle && (activeTab === 'tab-schedule' || activeTab === 'tab-flight-map')) {
                 getScheduleData(lastSingle);
             }
-        } else if (lastSingle && (activeTab === 'tab-schedule' || activeTab === 'tab-flight-map')) {
-            getScheduleData(lastSingle);
-        }
-        applyNormativeForDateKey(getShiftContextDateKey());
-        calendarRenderCalendar({ keepSelectedDay: true, skipConstructor: !calendarSelectedDateKey });
+            applyNormativeForDateKey(getShiftContextDateKey());
+            calendarRenderCalendar({ keepSelectedDay: true, skipConstructor: !calendarSelectedDateKey });
+        });
     }
 
-    async function loadTrainsLocalRegistry() {
+    async function fetchTrainsLocalRegistryFromNetwork() {
         const empty = { trains: [] };
         const buildId = String(window.APP_BUILD_ID || window.APP_CONFIG?.APP_BUILD_ID || 'dev').trim();
         const useMirror = window.DaCrewApi?.useCrewDataMirror?.() === true
@@ -5927,11 +6500,7 @@
                 'trains-local.json',
             ];
         try {
-            const parsed = await fetchJsonAsset(
-                trainPaths,
-                REFERENCE_TRAINS_STORAGE_KEY,
-                null
-            );
+            const parsed = await fetchJsonAsset(trainPaths, null, null);
             if (parsed && Array.isArray(parsed.trains) && parsed.trains.length) {
                 console.log('[trains-local]', parsed.trains.length, 'build', buildId);
                 return parsed;
@@ -5939,8 +6508,15 @@
         } catch (err) {
             console.warn('[trains-local] remote fetch failed:', err);
         }
-        const cached = loadReferenceJsonCache(REFERENCE_TRAINS_STORAGE_KEY);
-        return cached || empty;
+        hydrateTrainsFromReferenceCache();
+        return localTrainsCache && Array.isArray(localTrainsCache.trains)
+            ? localTrainsCache
+            : empty;
+    }
+
+    async function loadTrainsLocalRegistry() {
+        hydrateTrainsFromReferenceCache();
+        return localTrainsCache || { trains: [] };
     }
 
     function getWeekdayInfoForIsoDate(isoDate) {
@@ -5969,6 +6545,7 @@
     }
 
     function findLocalTrainRegistryEntry(trainNumber, scheduleDate = null) {
+        ensureTrainsReferenceHydrated();
         const numKey = normalizeTrainCacheKey(trainNumber);
         if (!numKey || !Array.isArray(localTrainsCache?.trains)) return null;
         const matches = localTrainsCache.trains.filter(
@@ -7270,9 +7847,22 @@
         }
     }
 
+    let lastRoutePaintSignature = '';
+
+    function routePaintSignature(trainEntries, shiftDate) {
+        const trains = (Array.isArray(trainEntries) ? trainEntries : []).map((e) => ({
+            n: e?.trainNumber,
+            dep: e?.train?.departure,
+            arr: e?.train?.arrival,
+            stops: Array.isArray(e?.train?.stops) ? e.train.stops.length : 0,
+        }));
+        return JSON.stringify({ shiftDate: String(shiftDate || ''), trains });
+    }
+
     function abortRouteScheduleLoadsForContextChange() {
         routeDataRequestId += 1;
         scheduleDataRequestId += 1;
+        lastRoutePaintSignature = '';
         resetScheduleMotionState();
     }
 
@@ -7316,6 +7906,14 @@
     }
 
     function paintRouteGridCommitted(trainEntries, paintOptions, requestId, debugLabel) {
+        const shiftDate = paintOptions.baseDate || getSelectedDate();
+        const sig = routePaintSignature(trainEntries, shiftDate);
+        if (sig && sig === lastRoutePaintSignature) {
+            setRoutePaneLoading(false);
+            console.log('[DEBUG ROUTE]', `skip duplicate paint (${debugLabel})`);
+            return true;
+        }
+        lastRoutePaintSignature = sig;
         const painted = paintRouteGrid(trainEntries, {
             requestId,
             finalize: true,
@@ -9587,6 +10185,31 @@
         }
     }
 
+    let globalAppHeaderResizeObserver = null;
+
+    function syncGlobalAppHeader(screen) {
+        const header = document.getElementById('globalAppHeader');
+        if (!header) return;
+        const activeScreen = isMainScreenName(screen) ? screen : 'calendar';
+        const isPayroll = activeScreen === 'payroll';
+        header.dataset.activeScreen = activeScreen;
+        header.hidden = isPayroll;
+        document.body.dataset.activeMainScreen = activeScreen;
+
+        const motionBadge = document.getElementById('scheduleMotionBadge');
+        if (motionBadge) {
+            motionBadge.hidden = activeScreen !== 'schedule' || !String(motionBadge.textContent || '').trim();
+        }
+
+        if (!globalAppHeaderResizeObserver && typeof ResizeObserver === 'function') {
+            globalAppHeaderResizeObserver = new ResizeObserver((entries) => {
+                const height = Math.ceil(entries[0]?.borderBoxSize?.[0]?.blockSize || header.getBoundingClientRect().height || 64);
+                document.documentElement.style.setProperty('--global-header-h', `${height}px`);
+            });
+            globalAppHeaderResizeObserver.observe(header);
+        }
+    }
+
     function getLastMainScreen(fallback = 'calendar') {
         const saved = String(userStorageGet('lastMainScreen', '') || '').trim();
         const resolved = isMainScreenName(saved) ? saved : fallback;
@@ -9617,6 +10240,7 @@
             }
             calendarRenderCalendar({ keepSelectedDay: true, skipConstructor: true });
         } else if (screen === 'schedule') {
+            void ensureRouteScheduleReferences();
             if (isScheduleMaintenanceOn()) {
                 window.daScheduleMaintenance.onEnterScheduleScreen();
             } else {
@@ -9629,6 +10253,7 @@
         } else if (screen === 'profile') {
             updateProfileScreen();
         } else if (screen === 'payroll') {
+            void runProfileTabDataReconcile();
             window.DaPayrollScreen?.render?.();
         }
 
@@ -9734,6 +10359,9 @@
             toEl.classList.add('active');
             syncScheduleTabsNavActive(tabId);
             userStorageSet('activeTab', tabId);
+            if (tabId === 'tab-route' || tabId === 'tab-schedule') {
+                void ensureRouteScheduleReferences();
+            }
             if (tabId === 'tab-schedule') {
                 resumeScheduleLiveClockIfNeeded();
                 updateScheduleDateHint();
@@ -10328,6 +10956,7 @@
 
     function getRouteData(options = {}) {
         if (isScheduleMaintenanceOn()) return;
+        void ensureRouteScheduleReferences();
         const inputs = getTrainNumbersFromDom();
         const forceRefresh = options.forceRefresh === true;
         const fromCacheOnly = options.fromCacheOnly === true;
@@ -10502,6 +11131,7 @@
 
     function getScheduleData(trainNumber, options = {}) {
         if (isScheduleMaintenanceOn()) return;
+        void ensureRouteScheduleReferences();
         const input = String(trainNumber || userStorageGet('lastSingleTrain') || '').trim();
         if (!input) return;
 
@@ -10662,6 +11292,7 @@
                 syncScheduleGlassStack();
                 updateScheduleDateHint();
                 list.innerHTML = buildStopsDetailNoticeHtml(pendingCtx);
+                setStationListContextOnDom(trainNumber, selectedDate);
                 if (results) results.style.display = 'block';
                 scheduleDisplayStops = [];
                 scheduleActiveDate = selectedDate;
@@ -10712,6 +11343,7 @@
         const detailCtx = { ...trainMeta, stops, scheduleDate: selectedDate };
         if (trainNeedsStopsDetailNotice(detailCtx)) {
             list.innerHTML = buildStopsDetailNoticeHtml(detailCtx);
+            setStationListContextOnDom(trainNumber, selectedDate);
             if (results) results.style.display = 'block';
             scheduleDisplayStops = buildScheduleDisplayStops(stops);
             scheduleActiveDate = selectedDate;
@@ -10894,6 +11526,7 @@
             `;
         }).join('');
 
+        setStationListContextOnDom(trainNumber, selectedDate);
         results.style.display = 'block';
         results.style.animation = 'none';
         void results.offsetHeight;
@@ -10921,6 +11554,53 @@
     }
 
     const YM_COUNTER_ID = 114172753;
+    const YM_INIT_OPTS = {
+        clickmap: true,
+        trackLinks: true,
+        accurateTrackBounce: true,
+        webvisor: false,
+    };
+    let yandexMetrikaScriptBooted = false;
+    let yandexMetrikaBootstrapQueued = false;
+
+    function bootYandexMetrikaTag() {
+        if (yandexMetrikaScriptBooted) return;
+        yandexMetrikaScriptBooted = true;
+        const tagUrl = 'https://mc.yandex.ru/metrika/tag.js';
+        try {
+            for (let j = 0; j < document.scripts.length; j += 1) {
+                if (document.scripts[j].src === tagUrl) {
+                    if (typeof ym === 'function') {
+                        ym(YM_COUNTER_ID, 'init', YM_INIT_OPTS);
+                    }
+                    syncYandexMetrikaUserFromSession();
+                    return;
+                }
+            }
+            (function (m, e, t, r, i, k, a) {
+                m[i] = m[i] || function () { (m[i].a = m[i].a || []).push(arguments); };
+                m[i].l = 1 * new Date();
+                k = e.createElement(t);
+                a = e.getElementsByTagName(t)[0];
+                k.async = 1;
+                k.src = r;
+                a.parentNode.insertBefore(k, a);
+            })(window, document, 'script', tagUrl, 'ym');
+            if (typeof ym === 'function') {
+                ym(YM_COUNTER_ID, 'init', YM_INIT_OPTS);
+            }
+            syncYandexMetrikaUserFromSession();
+        } catch (_) { /* blocked */ }
+    }
+
+    function scheduleYandexMetrikaBootstrap() {
+        if (yandexMetrikaScriptBooted || yandexMetrikaBootstrapQueued) return;
+        const host = String(window.location?.hostname || '').toLowerCase();
+        if (host === '127.0.0.1' || host === 'localhost') return;
+        yandexMetrikaBootstrapQueued = true;
+        window.setTimeout(() => bootYandexMetrikaTag(), 5000);
+    }
+
     const YM_SCREEN_TITLES = {
         calendar: 'Календарь',
         schedule: 'Маршрут',
@@ -11040,6 +11720,7 @@
             payroll: document.getElementById('screen-payroll')
         };
         if (!screens[screen]) return false;
+        syncGlobalAppHeader(screen);
 
         const fromScreen = getActiveMainScreen();
         if (fromScreen === screen) {
@@ -11246,12 +11927,15 @@
         version: APP_RELEASE_VERSION,
         title: 'Что нового',
         tags: [
-            'Календарь'
+            'Производительность',
+            'Зарплата',
+            'Интерфейс'
         ],
         highlights: [
-            'Ускорена работа календаря на телефоне — меньше подвисаний при вводе времени',
-            'Сохранение карточки смены без лишней перерисовки всего месяца',
-            'Мини-окно времени на Android без тяжёлого размытия фона'
+            'Крупный рефакторинг внутренних процессов приложения',
+            'Улучшение быстродействия',
+            'Проработка расчётов ЗП',
+            'Устранение множества багов'
         ],
         telegramUrl: APP_TELEGRAM_URL,
         telegramHint: 'Чтобы быть в курсе обновлений и не пропустить новые версии — присоединяйтесь к нашей группе в Telegram'
@@ -11864,6 +12548,39 @@
         if (hint) hint.textContent = text || '';
     }
 
+    let feedbackCaptureModulesPromise = null;
+
+    function loadFeedbackCaptureScript(src) {
+        const needle = String(src || '').trim();
+        if (!needle) return Promise.resolve();
+        const hit = Array.from(document.scripts).find((s) => s.src && s.src.includes(needle));
+        if (hit) return Promise.resolve();
+        return new Promise((resolve, reject) => {
+            const el = document.createElement('script');
+            el.src = src;
+            el.async = true;
+            el.onload = () => resolve();
+            el.onerror = () => reject(new Error(`script_load_failed:${src}`));
+            document.head.appendChild(el);
+        });
+    }
+
+    function loadFeedbackCaptureModules() {
+        if (window.DaFeedbackCapture?.capturePage && window.modernScreenshot) {
+            return Promise.resolve();
+        }
+        if (!feedbackCaptureModulesPromise) {
+            feedbackCaptureModulesPromise = (async () => {
+                await loadFeedbackCaptureScript('js/vendor/modern-screenshot.js?v=5.3.4');
+                await loadFeedbackCaptureScript('js/da-feedback-capture.js?v=5.3.4');
+            })().catch((err) => {
+                feedbackCaptureModulesPromise = null;
+                throw err;
+            });
+        }
+        return feedbackCaptureModulesPromise;
+    }
+
     async function captureFeedbackPageScreenshot() {
         feedbackLastCaptureError = '';
         if (!window.DaFeedbackCapture?.capturePage) {
@@ -11892,6 +12609,7 @@
             reason: 'capture_empty',
         };
         try {
+            await loadFeedbackCaptureModules();
             const rawShot = await captureFeedbackPageScreenshot();
             if (rawShot) {
                 try {
@@ -12312,7 +13030,7 @@
             window.location.reload();
         });
 
-        navigator.serviceWorker.register('./sw.js?v=5.5.1')
+        navigator.serviceWorker.register('./sw.js?v=5.5.3')
             .then((registration) => {
                 console.info('[ЦППК] Service Worker зарегистрирован:', registration.scope);
                 watchServiceWorkerUpdate(registration);
@@ -13169,7 +13887,7 @@
             ? enrichShiftFromDepotTemplate(shift, dateKey)
             : shift;
         const notes = getShiftNotesList(enriched);
-        let note_text = notes.map((n) => n.text).filter(Boolean).join('\n')
+        let note_text = notes.map((n) => (typeof n === 'string' ? n : n?.text)).filter(Boolean).join('\n')
             || String(enriched.note || '').trim();
         const warnings = loadShiftWarnings().map((w) => ({
             km: w.km,
@@ -13267,6 +13985,73 @@
             });
         });
         return payloads;
+    }
+
+    function shiftsMapForSyncMonth(monthKey, sourceMap) {
+        if (!monthKey || !/^\d{4}-\d{2}$/.test(monthKey)) return sourceMap || calendarUserShifts || {};
+        const base = sourceMap && typeof sourceMap === 'object' ? sourceMap : calendarUserShifts || {};
+        const slice = {};
+        Object.keys(base).forEach((dateKey) => {
+            if (calendarDateKeyToSyncMonth(dateKey) === monthKey) {
+                slice[dateKey] = base[dateKey];
+            }
+        });
+        return slice;
+    }
+
+    function seedCrewShiftPushHashesFromCalendar(shiftsMap, options) {
+        if (window.isHydratingFromServer) return;
+        if (!window.DaCrewApi?.seedShiftPushHashesFromMap) return;
+        const syncMonth = options && typeof options === 'object' ? String(options.syncMonth || '').trim() : '';
+        let map = shiftsMap && typeof shiftsMap === 'object' ? shiftsMap : calendarUserShifts || {};
+        if (syncMonth) {
+            map = shiftsMapForSyncMonth(syncMonth, map);
+        }
+        if (!Object.keys(map).length) return;
+        try {
+            DaCrewApi.seedShiftPushHashesFromMap(map);
+        } catch (err) {
+            console.warn('[crew-api] seed push hashes', err);
+        }
+    }
+    window.seedCrewShiftPushHashesFromCalendar = seedCrewShiftPushHashesFromCalendar;
+
+    function crewShiftRowCompareToken(row) {
+        const trains = Array.isArray(row?.trains)
+            ? row.trains.join(',')
+            : String(row?.trains || '').trim();
+        return [
+            String(row?.shift_date || '').slice(0, 10),
+            String(row?.route_code || '').trim(),
+            String(row?.work_time || '').trim(),
+            String(row?.hours_text ?? '').trim(),
+            trains,
+            String(row?.salary_amount ?? ''),
+            String(row?.normative_stamp ?? '').trim(),
+            String(row?.note_text ?? '').trim(),
+        ].join('|');
+    }
+
+    function serverCrewShiftRowsSignature(rows) {
+        if (!Array.isArray(rows) || !rows.length) return '';
+        const parts = rows.map((row) => crewShiftRowCompareToken(row));
+        parts.sort();
+        return parts.join('\n');
+    }
+
+    function localCrewShiftMonthSignature(monthKey) {
+        if (!monthKey) return '';
+        const parts = [];
+        Object.keys(calendarUserShifts || {}).forEach((dateKey) => {
+            if (calendarDateKeyToSyncMonth(dateKey) !== monthKey) return;
+            const list = sortDayShiftsForDisplay(normalizeDayShiftsRecord(calendarUserShifts[dateKey]));
+            list.forEach((shift, index) => {
+                const payload = buildCrewApiShiftPayload(dateKey, shift, index);
+                if (payload) parts.push(crewShiftRowCompareToken(payload));
+            });
+        });
+        parts.sort();
+        return parts.join('\n');
     }
 
     function calendarShiftFromCrewApiRow(row, existing, dateKey, opts) {
@@ -13702,7 +14487,9 @@
         if (user.payroll_settings && window.DaPayrollProfile?.importPayrollSettingsFromServer) {
             DaPayrollProfile.importPayrollSettingsFromServer(user.payroll_settings);
             invalidatePayrollComputationCaches();
-            if (typeof refreshProfileMonthEarningsUi === 'function') refreshProfileMonthEarningsUi();
+            if (isProfileScreenVisible() || isPayrollScreenVisible()) {
+                if (typeof refreshProfileMonthEarningsUi === 'function') refreshProfileMonthEarningsUi();
+            }
             if (typeof refreshPayrollScreenIfVisible === 'function') refreshPayrollScreenIfVisible();
         }
         const authUser = window.DaAuthSession?.getStoredUser?.();
@@ -13815,13 +14602,31 @@
 
     async function syncVisibleCalendarMonthFromCrewApi() {
         if (!window.DaCrewApi?.isEnabled?.()) return;
-        setCrewSyncIndicator(true, 'Обновление месяца', 'crew-month');
+        const monthKey = formatSyncMonthFromDate(calendarCurrentDate);
+        const hasLocalMonth = calendarMonthHasShiftData(monthKey) || profileMonthIsSyncedThisSession(monthKey);
+        setCrewSyncIndicator(true, 'Синхронизация…', 'crew-month');
         try {
             await flushLocalShiftsBeforeCrewPull();
-            const monthKey = formatSyncMonthFromDate(calendarCurrentDate);
             try {
-                await syncCrewApiMonth(monthKey, { replaceShifts: true });
+                const pullMonth = ({ signal } = {}) => syncCrewApiMonth(monthKey, {
+                    replaceShifts: true,
+                    includeWall: false,
+                    signal,
+                });
+                if (!hasLocalMonth && window.DaLoad?.runBlockingSession) {
+                    const synced = await window.DaLoad.runBlockingSession({
+                        id: `crew-calendar-${monthKey}`,
+                        title: 'Загрузка месяца…',
+                        label: 'Синхронизация смен',
+                        offlineLabel: 'Работать офлайн',
+                    }, pullMonth);
+                    if (synced) markProfileMonthSynced(monthKey);
+                } else {
+                    const synced = await pullMonth();
+                    if (synced) markProfileMonthSynced(monthKey);
+                }
             } catch (err) {
+                if (err?.name === 'AbortError') return;
                 console.warn('[crew-api] sync visible month', err);
                 showDaErrorToast('Не удалось обновить смены за месяц');
             }
@@ -13830,13 +14635,56 @@
         }
     }
 
+    function calendarUserShiftsRevisionToken() {
+        try {
+            return JSON.stringify(calendarUserShifts);
+        } catch (_) {
+            return String(Object.keys(calendarUserShifts || {}).length);
+        }
+    }
+
+    function scheduleRemainingYearMonthsBackfill(anchorDate, emptyAtStart) {
+        if (!emptyAtStart) return;
+        const d = anchorDate instanceof Date ? anchorDate : new Date();
+        const year = d.getFullYear();
+        const curM = d.getMonth();
+        const quarterStart = Math.floor(curM / 3) * 3;
+        const run = () => {
+            void (async () => {
+                // Для расчёта переработки нужны только прошедшие месяцы
+                // текущего квартала. Годовой backfill создавал до 10 лишних
+                // запросов и надолго загружал основной поток применением sync.
+                for (let m = quarterStart; m <= curM; m += 1) {
+                    if (m === curM || m === curM + 1) continue;
+                    if (d.getDate() <= 10 && m === curM - 1) continue;
+                    const monthKey = `${year}-${String(m + 1).padStart(2, '0')}`;
+                    try {
+                        await syncCrewApiMonth(monthKey, { replaceShifts: true, includeWall: false });
+                    } catch (err) {
+                        console.warn('[crew-api] year backfill', monthKey, err);
+                    }
+                    await bgReconcilePause(280);
+                }
+                seedCrewShiftPushHashesFromCalendar();
+            })();
+        };
+        if (typeof requestIdleCallback === 'function') {
+            requestIdleCallback(run, { timeout: 20000 });
+        } else {
+            window.setTimeout(run, 3000);
+        }
+    }
+
     async function syncCrewApiAdjacentMonths(anchorDate, options) {
-        if (!window.DaCrewApi?.isEnabled?.()) return;
-        await flushLocalShiftsBeforeCrewPull();
+        if (!window.DaCrewApi?.isEnabled?.()) return false;
+        const opts = options && typeof options === 'object' ? options : {};
+        if (opts.flushBefore !== false) {
+            await flushLocalShiftsBeforeCrewPull();
+        }
         const d = anchorDate instanceof Date ? anchorDate : new Date();
         const cur = formatSyncMonthFromDate(d);
+        const next = formatSyncMonthFromDate(new Date(d.getFullYear(), d.getMonth() + 1, 1));
         const prev = formatSyncMonthFromDate(new Date(d.getFullYear(), d.getMonth() - 1, 1));
-        const opts = options && typeof options === 'object' ? options : {};
         const cloudAccount = Boolean(
             window.DaAuthSession?.getJwt?.()
             && window.DaAuthSession?.hasVerifiedEmailOnAccount?.(),
@@ -13844,70 +14692,106 @@
         const replaceCur = opts.replaceShifts === true
             || (opts.replaceShifts !== false && cloudAccount);
         const syncOpts = { ...opts, includeWall: false };
+        const emptyAtStart = !Object.keys(calendarUserShifts || {}).length;
         try {
             await syncCrewApiMonth(cur, replaceCur ? { ...syncOpts, replaceShifts: true } : syncOpts);
-            await syncCrewApiMonth(prev, { ...syncOpts, replaceShifts: true });
+            await bgReconcilePause(280);
+            await syncCrewApiMonth(next, { ...syncOpts, replaceShifts: true });
+            if (d.getDate() <= 10) {
+                await bgReconcilePause(280);
+                await syncCrewApiMonth(prev, { ...syncOpts, replaceShifts: true });
+            }
         } catch (err) {
             console.warn('[crew-api] sync adjacent months', err);
+            throw err;
         }
+        scheduleRemainingYearMonthsBackfill(d, emptyAtStart);
+        return true;
     }
 
     function applyCrewApiSyncPayload(data, options) {
         const opts = options && typeof options === 'object' ? options : {};
         if (!data || data.ok === false) return;
+        const appliedSyncMonth = String(opts.syncMonth || data.month || '').trim();
         if (data.user) applyCrewApiProfileUser(data.user);
         if (Array.isArray(data.shifts)) {
             const serverRows = data.shifts;
-            const syncMonth = String(opts.syncMonth || data.month || '').trim();
-            if (opts.replaceShifts) {
-                const localBackup = collectLocalShiftsMapForSyncGuard();
-                const localCount = Object.keys(localBackup).length;
-                if (localCount > 0 && serverRows.length === 0) {
-                    calendarUserShifts = localBackup;
-                    persistUserShiftsLocalOnly();
-                    void pushLocalShiftsToCrewApiFromMap(calendarUserShifts);
-                    if (typeof calendarRenderCalendar === 'function') {
-                        calendarRenderCalendar({
-                            keepSelectedDay: true,
-                            skipConstructor: !calendarSelectedDateKey,
-                        });
+            const syncMonth = appliedSyncMonth;
+            const serverSig = serverCrewShiftRowsSignature(serverRows);
+            const shiftsUnchanged = Boolean(
+                serverRows.length
+                && syncMonth
+                && !opts.replaceShifts
+                && serverSig
+                && serverSig === localCrewShiftMonthSignature(syncMonth)
+            );
+            if (!shiftsUnchanged) {
+                if (opts.replaceShifts) {
+                    const localBackup = collectLocalShiftsMapForSyncGuard();
+                    const localCount = Object.keys(localBackup).length;
+                    if (localCount > 0 && serverRows.length === 0) {
+                        calendarUserShifts = localBackup;
+                        persistUserShiftsLocalOnly();
+                        void pushLocalShiftsToCrewApiFromMap(calendarUserShifts);
+                        if (
+                            typeof calendarRenderCalendar === 'function'
+                            && getActiveMainScreen() === 'calendar'
+                        ) {
+                            calendarRenderCalendar({
+                                keepSelectedDay: true,
+                                skipConstructor: !calendarSelectedDateKey,
+                            });
+                        }
+                        if (/^\d{4}-\d{2}$/.test(appliedSyncMonth)) {
+                            markProfileMonthSynced(appliedSyncMonth);
+                            profileMonthLastSyncedAt[appliedSyncMonth] = Date.now();
+                        }
+                        return;
                     }
-                    return;
+                    if (syncMonth && /^\d{4}-\d{2}$/.test(syncMonth)) {
+                        clearCalendarShiftsForSyncMonth(syncMonth);
+                    } else {
+                        calendarUserShifts = {};
+                    }
                 }
-                if (syncMonth && /^\d{4}-\d{2}$/.test(syncMonth)) {
-                    clearCalendarShiftsForSyncMonth(syncMonth);
-                } else {
-                    calendarUserShifts = {};
-                }
-            }
-            if (!serverRows.length) {
-                if (!opts.replaceShifts) {
+                if (!serverRows.length) {
                     persistUserShiftsLocalOnly();
                 } else {
+                    applyCrewApiShiftRowsToCalendar(serverRows, opts);
+                    migrateLegacyRestShiftsToRestDays();
+                    syncMaterializedMorningShifts();
                     persistUserShiftsLocalOnly();
+                    invalidateProfileMonthBreakdownCache();
                 }
-            } else {
-                applyCrewApiShiftRowsToCalendar(serverRows, opts);
-                migrateLegacyRestShiftsToRestDays();
-                syncMaterializedMorningShifts();
-                persistUserShiftsLocalOnly();
+                if (syncMonth) {
+                    seedCrewShiftPushHashesFromCalendar(null, { syncMonth });
+                } else if (serverRows.length) {
+                    seedCrewShiftPushHashesFromCalendar();
+                }
+                if (getActiveMainScreen() === 'calendar') {
+                    if (opts.replaceShifts && syncMonth && /^\d{4}-\d{2}$/.test(syncMonth)) {
+                        calendarRenderCalendar({ keepSelectedDay: true, skipConstructor: true });
+                        if (calendarSelectedDateKey) refreshConstructorRouteSelect();
+                    } else if (serverRows.length) {
+                        const touched = new Set();
+                        serverRows.forEach((row) => {
+                            const dk = isoDateToCalendarKey(row.shift_date);
+                            if (dk) touched.add(dk);
+                        });
+                        touched.forEach((dk) => calendarRefreshDayCell(dk));
+                        if (calendarSelectedDateKey) refreshConstructorRouteSelect();
+                    }
+                }
             }
-            if (opts.replaceShifts && syncMonth && /^\d{4}-\d{2}$/.test(syncMonth)) {
-                calendarRenderCalendar({ keepSelectedDay: true, skipConstructor: true });
-                if (calendarSelectedDateKey) refreshConstructorRouteSelect();
-            } else if (serverRows.length) {
-                const touched = new Set();
-                serverRows.forEach((row) => {
-                    const dk = isoDateToCalendarKey(row.shift_date);
-                    if (dk) touched.add(dk);
-                });
-                touched.forEach((dk) => calendarRefreshDayCell(dk));
-                if (calendarSelectedDateKey) refreshConstructorRouteSelect();
-            }
+        }
+        if (/^\d{4}-\d{2}$/.test(appliedSyncMonth)) {
+            markProfileMonthSynced(appliedSyncMonth);
+            profileMonthLastSyncedAt[appliedSyncMonth] = Date.now();
         }
         if (Array.isArray(data.wall) && data.wall.length && typeof window.daCrewWallApplySync === 'function') {
             window.daCrewWallApplySync(data.wall);
         }
+        return true;
     }
 
     function resetCalendarUiForAccountSwitch() {
@@ -14030,12 +14914,17 @@
         return String(key || '').toLowerCase().replace(/\s+/g, '');
     }
 
-    function shiftPickField(raw, keys) {
+    function normalizeShiftFields(raw) {
         const normalizedMap = {};
         Object.entries(raw || {}).forEach(([k, v]) => {
             if (v == null || String(v).trim() === '') return;
             normalizedMap[normalizeShiftFieldKey(k)] = String(v).trim();
         });
+        return normalizedMap;
+    }
+
+    function shiftPickField(raw, keys, preparedMap) {
+        const normalizedMap = preparedMap || normalizeShiftFields(raw);
         for (const key of keys) {
             const hit = normalizedMap[normalizeShiftFieldKey(key)];
             if (hit != null) return hit;
@@ -14072,21 +14961,22 @@
     }
 
     function normalizeShiftRecord(raw) {
-        const route = shiftPickField(raw, ['route', 'маршрут', 'Route']);
+        const fields = normalizeShiftFields(raw);
+        const route = shiftPickField(raw, ['route', 'маршрут', 'Route'], fields);
         if (!route) return null;
 
-        const dateRaw = shiftPickField(raw, ['date', 'дата', 'Date']);
+        const dateRaw = shiftPickField(raw, ['date', 'дата', 'Date'], fields);
         const normalizedDate = parseShiftDateToNormalized(dateRaw) || dateRaw || 'пн-чт';
 
         return {
             route: route,
-            hours: shiftPickField(raw, ['hours', 'workHours', 'часы', 'Hours', 'рабочие часы']),
-            startTime: shiftPickField(raw, ['startTime', 'время начала', 'Начало']),
-            endTime: shiftPickField(raw, ['endTime', 'время окончания', 'конец', 'Конец']),
-            lunch: shiftPickField(raw, ['lunch', 'обед', 'colI', 'Lunch']),
-            trainNum: shiftPickField(raw, ['trainNum', 'номер поезда', 'trains', 'Trains']),
-            nightHours: shiftPickField(raw, ['nightHours', 'ночные часы', 'ночные']),
-            morningRoute: shiftPickField(raw, ['morningRoute', 'morningroute', 'утренний маршрут', 'утро']),
+            hours: shiftPickField(raw, ['hours', 'workHours', 'часы', 'Hours', 'рабочие часы'], fields),
+            startTime: shiftPickField(raw, ['startTime', 'время начала', 'Начало'], fields),
+            endTime: shiftPickField(raw, ['endTime', 'время окончания', 'конец', 'Конец'], fields),
+            lunch: shiftPickField(raw, ['lunch', 'обед', 'colI', 'Lunch'], fields),
+            trainNum: shiftPickField(raw, ['trainNum', 'номер поезда', 'trains', 'Trains'], fields),
+            nightHours: shiftPickField(raw, ['nightHours', 'ночные часы', 'ночные'], fields),
+            morningRoute: shiftPickField(raw, ['morningRoute', 'morningroute', 'утренний маршрут', 'утро'], fields),
             date: normalizedDate
         };
     }
@@ -14152,10 +15042,20 @@
         const route = String(routeNumber || '').trim();
         if (!route || !dateKey) return null;
 
-        const pool = hasLocalShiftTemplates()
+        const useLocalIndex = hasLocalShiftTemplates();
+        const matchCacheKey = `${dateKey}|${route}`;
+        if (useLocalIndex && shiftTemplateMatchCache.has(matchCacheKey)) {
+            const cached = shiftTemplateMatchCache.get(matchCacheKey);
+            return cached ? { ...cached } : null;
+        }
+
+        const pool = useLocalIndex
             ? getActiveShiftTemplates(dateKey)
             : (Array.isArray(templates) && templates.length ? templates : depotShiftTemplates);
-        if (!Array.isArray(pool) || !pool.length) return null;
+        if (!Array.isArray(pool) || !pool.length) {
+            if (useLocalIndex) shiftTemplateMatchCache.set(matchCacheKey, null);
+            return null;
+        }
 
         const cleanTarget = route.toUpperCase().replace(/[НУДNU]/g, '').trim();
 
@@ -14185,25 +15085,40 @@
             return cleanTmpl === cleanTarget && cleanTarget !== '';
         };
 
+        let matched = null;
         for (let i = pool.length - 1; i >= 0; i--) {
             const row = pool[i];
             if (!isRouteMatch(row.route || row.Route)) continue;
             const rowIso = normalizedDateToIso(row.date);
-            if (rowIso && isoDate && rowIso === isoDate) return { ...row };
+            if (rowIso && isoDate && rowIso === isoDate) {
+                matched = row;
+                break;
+            }
         }
 
-        for (let i = pool.length - 1; i >= 0; i--) {
-            const row = pool[i];
-            if (!isRouteMatch(row.route || row.Route)) continue;
-            if (shiftDateMatchesWeekday(row.date, weekdayInfo)) return { ...row };
+        if (!matched) {
+            for (let i = pool.length - 1; i >= 0; i--) {
+                const row = pool[i];
+                if (!isRouteMatch(row.route || row.Route)) continue;
+                if (shiftDateMatchesWeekday(row.date, weekdayInfo)) {
+                    matched = row;
+                    break;
+                }
+            }
         }
 
-        for (let i = pool.length - 1; i >= 0; i--) {
-            const row = pool[i];
-            if (isRouteMatch(row.route || row.Route)) return { ...row };
+        if (!matched) {
+            for (let i = pool.length - 1; i >= 0; i--) {
+                const row = pool[i];
+                if (isRouteMatch(row.route || row.Route)) {
+                    matched = row;
+                    break;
+                }
+            }
         }
 
-        return null;
+        if (useLocalIndex) shiftTemplateMatchCache.set(matchCacheKey, matched);
+        return matched ? { ...matched } : null;
     }
 
     function getUniqueRoutesFromTemplates(templates) {
@@ -14867,6 +15782,7 @@
     }
 
     function lockAppAuth() {
+        endAuthBootShell();
         document.body.classList.add('auth-locked');
         const overlay = document.getElementById('screen-auth');
         if (overlay) overlay.classList.remove('hidden');
@@ -14875,10 +15791,12 @@
     }
 
     function unlockAppAuth(options = {}) {
+        endAuthBootShell();
         document.body.classList.remove('auth-locked');
         stopAuthLoginFieldPoll();
         const overlay = document.getElementById('screen-auth');
         if (overlay) overlay.classList.add('hidden');
+        ensureShiftTemplatesMemoryFromPersisted();
         if (hasLocalShiftTemplates()) {
             applyNormativeForDateKey(getShiftContextDateKey());
             if (isValidGlobalTemplateCache(depotShiftTemplates)) {
@@ -14886,7 +15804,6 @@
             }
             renderRouteComboboxListIfOpen();
         }
-        updateProfileScreen();
         switchMainScreen(getLastMainScreen('calendar'), {
             forceSideEffects: true,
             skipCalendarBootstrap: true,
@@ -14896,15 +15813,19 @@
             window.DaLoad?.releaseBoot?.();
             return;
         }
-        const APP_BOOT_CALENDAR_MS = 7500;
-        void Promise.race([
-            startCalendar({ skipServerSync: options.skipCrewSync === true }),
-            new Promise((resolve) => window.setTimeout(resolve, APP_BOOT_CALENDAR_MS)),
-        ]).catch((err) => {
-            console.warn('[boot] startCalendar', err);
-        }).finally(() => {
-            window.DaLoad?.releaseBoot?.();
-        });
+        void (async () => {
+            try {
+                await renderAppLocalFirstFast();
+                updateProfileScreen({ skipSubscriptionRefresh: true, skipEmailRefresh: true });
+                if (!options.skipCrewSync) {
+                    scheduleLocalFirstBackgroundReconcile('unlock');
+                }
+            } catch (err) {
+                console.warn('[boot] local-first render', err);
+                endAuthBootShell();
+                window.DaLoad?.releaseBoot?.();
+            }
+        })();
     }
 
     function migrateAuthSession() {
@@ -15003,6 +15924,7 @@
 
     async function runPostAuthBackgroundSync(ctx) {
         if (!isBackgroundSyncAllowed()) return;
+        postAuthCrewSyncInFlight = true;
         const {
             tabNumber,
             displayName,
@@ -15021,8 +15943,12 @@
         );
         const uploadLocalOnce = isNewAccount === true && !deviceIdDiffersFromAccount;
 
-        setCrewSyncIndicator(true, 'Синхронизация смен', 'crew-post-auth');
+        setCrewSyncIndicator(true, 'Синхронизация…', 'crew-post-auth');
         try {
+            try {
+                await window.DaReferenceCache?.bootstrap?.();
+            } catch (_) { /* */ }
+            ensureShiftTemplatesMemoryFromPersisted();
             if (uploadLocalOnce) {
                 if (!Object.keys(calendarUserShifts || {}).length) {
                     await withBgStepTimeout(loadUserShifts({ force: true }), 'loadShifts');
@@ -15070,11 +15996,28 @@
 
                 const shiftPipeline = (async () => {
                     try {
-                        await withBgStepTimeout(
-                            syncCrewApiAdjacentMonths(new Date(), { replaceShifts: true, includeWall: false }),
+                        const hasLocalShiftData = Object.keys(calendarUserShifts || {}).length > 0;
+                        const syncAdjacent = ({ signal } = {}) => withBgStepTimeout(
+                            syncCrewApiAdjacentMonths(new Date(), {
+                                replaceShifts: true,
+                                includeWall: false,
+                                flushBefore: uploadLocalOnce,
+                                signal,
+                            }),
                             'syncMonths',
                         );
+                        if (!hasLocalShiftData && window.DaLoad?.runBlockingSession) {
+                            await window.DaLoad.runBlockingSession({
+                                id: 'crew-post-auth',
+                                title: 'Подготовка календаря…',
+                                label: 'Синхронизация смен',
+                                offlineLabel: 'Работать офлайн',
+                            }, syncAdjacent);
+                        } else {
+                            await syncAdjacent();
+                        }
                         await loadUserShifts({ force: true });
+                        seedCrewShiftPushHashesFromCalendar();
                         refreshDepotUiAfterSync({ calendarChanged: true, skipReloadShifts: true });
                         calendarRenderCalendar({ keepSelectedDay: true, skipConstructor: true });
                         if (calendarSelectedDateKey) refreshConstructorRouteSelect();
@@ -15087,10 +16030,11 @@
 
                 const catalogPipeline = (async () => {
                     try {
+                        const templatesReady = hasLocalShiftTemplates();
                         await Promise.all([
                             window.DaCrewApi.prefetchAuthorizedCatalogs?.() || loadReferenceData(),
                             loadLocalShiftTemplatesBundle({
-                                forceRefresh: !hasLocalShiftTemplates(),
+                                forceRefresh: !templatesReady,
                                 silent: true,
                                 skipSyncIndicator: true,
                             }),
@@ -15117,6 +16061,9 @@
                 calendarRenderCalendar({ keepSelectedDay: true, skipConstructor: true });
             } catch (_) { /* */ }
             setCrewSyncIndicator(false, '', 'crew-post-auth');
+        }
+        finally {
+            postAuthCrewSyncInFlight = false;
         }
     }
 
@@ -15727,6 +16674,11 @@
         if (window.__daAppBootStarted) return;
         window.__daAppBootStarted = true;
         window.DaLoad?.armBootFailsafe?.(APP_BOOT_GUARD_MS);
+        window.setTimeout(() => {
+            if (document.documentElement.classList.contains('da-auth-booting')) {
+                endAuthBootShell();
+            }
+        }, APP_BOOT_GUARD_MS + 200);
 
         migrateAuthSession();
         bindBackgroundSyncVisibilityGuard();
@@ -15757,28 +16709,14 @@
             unlockAppAuth({ skipCrewSync: true });
             syncEmailUpgradeUi();
             void ensureWebPushSubscription();
-            void ensureDepotTemplatesLoaded();
         } else if (window.DaAuthSession?.getJwt?.()) {
-            if (!window.DaAuthSession?.hasVerifiedEmailOnAccount?.()) {
-                void window.DaAuthSession.fetchMe?.().then(() => {
-                    syncEmailUpgradeUi();
-                    if (window.DaAuthSession?.hasVerifiedEmailOnAccount?.()) {
-                        try {
-                            localStorage.setItem('da_had_cloud_account', '1');
-                        } catch (_) { /* */ }
-                    }
-                    syncYandexMetrikaUserFromSession();
-                }).catch(() => { /* offline */ });
-            }
             unlockAppAuth();
             syncYandexMetrikaUserFromSession();
             void ensureWebPushSubscription();
-            void ensureDepotTemplatesLoaded();
             syncEmailUpgradeUi();
         } else if (sessionTab && !window.DaCrewApi?.isEnabled?.()) {
             unlockAppAuth();
             void ensureWebPushSubscription();
-            void ensureDepotTemplatesLoaded();
         } else {
             lockAppAuth();
             resetAuthForms();
@@ -15791,22 +16729,13 @@
     async function runAppBootFinalizeChain() {
         if (window.__daAppBootFinalizeDone) return;
         window.__daAppBootFinalizeDone = true;
-        try {
-            await Promise.race([
-                (async () => {
-                    if (!document.body.classList.contains('auth-locked')) {
-                        await Promise.resolve(window.DaCrewApi?.maybeRunCloudMigration?.());
-                    }
-                })(),
-                new Promise((resolve) => window.setTimeout(resolve, APP_BOOT_GUARD_MS)),
-            ]);
-        } catch (err) {
-            console.warn('[boot] finalize', err);
-            window.DaLoad?.showBootRecovery?.('Не удалось завершить инициализацию. Сбросьте кэш и войдите снова.');
-        } finally {
-            if (document.body.classList.contains('auth-locked')) {
-                window.DaLoad?.releaseBoot?.();
-            }
+        if (!document.body.classList.contains('auth-locked')) {
+            endAuthBootShell();
+            scheduleAfterFirstPaint(() => {
+                void Promise.resolve(window.DaCrewApi?.maybeRunCloudMigration?.()).catch((err) => {
+                    console.warn('[boot] cloud migration', err);
+                });
+            });
         }
     }
 
@@ -15859,18 +16788,8 @@
     function ensureShiftTemplatesMemoryFromPersisted() {
         if (hasLocalShiftTemplates()) return true;
         const cached = getPersistedShiftTemplatesBundle();
-        if (!cached?.normatives?.length) return false;
-        localShiftNormatives = cached.normatives;
-        localShiftTemplatesMeta = {
-            loadedUntilIso: cached.loadedUntilIso || null,
-            loadedUntilLabel: cached.loadedUntilLabel || null,
-            lastUploadLabel: cached.lastUploadLabel || null,
-            activeNormativeId: cached.activeNormativeId || null,
-            activeNormativeFrom: cached.activeNormativeFrom || null,
-            activeNormativeSummary: cached.activeNormativeSummary || null,
-            lastWriteAt: cached.lastWriteAt || null,
-        };
-        return true;
+        if (hydrateShiftTemplatesMetaFromCacheRecord(cached)) return true;
+        return false;
     }
 
     function markShiftBundleSessionFresh() {
@@ -15909,7 +16828,7 @@
         const prevMeta = localShiftTemplatesMeta;
         try {
             localShiftTemplatesPromise = null;
-            await loadLocalShiftTemplatesBundle({ forceRefresh: true, silent: true });
+            await loadLocalShiftTemplatesBundle({ backgroundRefresh: true, silent: true });
         } catch (err) {
             console.warn('[shift-templates] background refresh', err);
             localShiftNormatives = prevNormatives;
@@ -15930,6 +16849,82 @@
                (window._globalGlobalShiftDetails && Array.isArray(window._globalGlobalShiftDetails) && window._globalGlobalShiftDetails.length > 0);
     }
 
+    let shiftTemplateLookupIndex = null;
+    let shiftTemplatePoolByDate = new Map();
+    let shiftTemplateMatchCache = new Map();
+    let shiftTemplateIndexRevision = 0;
+    let enrichedShiftFromTemplateCache = new WeakMap();
+    let depotEnrichedShiftSet = new WeakSet();
+    let resolvedCalendarShiftHoursCache = new WeakMap();
+
+    function resetShiftTemplateDerivedCaches() {
+        shiftTemplatePoolByDate = new Map();
+        shiftTemplateMatchCache = new Map();
+        enrichedShiftFromTemplateCache = new WeakMap();
+        depotEnrichedShiftSet = new WeakSet();
+        resolvedCalendarShiftHoursCache = new WeakMap();
+    }
+
+    function buildShiftTemplateLookupIndex() {
+        const bundleEntries = [];
+        const oneTimeByIso = new Map();
+        let maxIso = null;
+        let hasOpenEnded = false;
+
+        (localShiftNormatives || []).forEach((bundle) => {
+            const normalizedRows = [];
+            (bundle?.shiftDetails || []).forEach((raw) => {
+                const row = normalizeShiftRecord(raw);
+                if (row) normalizedRows.push(row);
+            });
+
+            const recurringRows = [];
+            const oneTimeRows = new Map();
+            normalizedRows.forEach((row) => {
+                const rowIso = normalizedDateToIso(row.date);
+                if (!rowIso) {
+                    recurringRows.push(row);
+                    return;
+                }
+                if (!oneTimeRows.has(rowIso)) oneTimeRows.set(rowIso, []);
+                oneTimeRows.get(rowIso).push(row);
+                if (!maxIso || rowIso > maxIso) maxIso = rowIso;
+            });
+
+            oneTimeRows.forEach((rows, isoDate) => {
+                // Старое поведение: более поздний пакет нормативов имеет
+                // приоритет для разовой смены на ту же дату.
+                oneTimeByIso.set(isoDate, { rows, bundle });
+            });
+            if (bundle?.normativeFrom && !bundle?.normativeTo) hasOpenEnded = true;
+            bundleEntries.push({ bundle, recurringRows });
+        });
+
+        shiftTemplateIndexRevision += 1;
+        shiftTemplateLookupIndex = {
+            source: localShiftNormatives,
+            meta: localShiftTemplatesMeta,
+            bundleEntries,
+            oneTimeByIso,
+            loadedUntilIso: hasOpenEnded
+                ? null
+                : (localShiftTemplatesMeta?.loadedUntilIso || maxIso)
+        };
+        resetShiftTemplateDerivedCaches();
+        return shiftTemplateLookupIndex;
+    }
+
+    function ensureShiftTemplateLookupIndex() {
+        if (
+            shiftTemplateLookupIndex
+            && shiftTemplateLookupIndex.source === localShiftNormatives
+            && shiftTemplateLookupIndex.meta === localShiftTemplatesMeta
+        ) {
+            return shiftTemplateLookupIndex;
+        }
+        return buildShiftTemplateLookupIndex();
+    }
+
     function getShiftContextDateKey() {
         if (calendarSelectedDateKey) return calendarSelectedDateKey;
         const iso = getSelectedDate();
@@ -15942,7 +16937,9 @@
 
     function resolveNormativeBundleForIso(isoDate) {
         if (!isoDate || !hasLocalShiftTemplates()) return null;
-        for (const bundle of localShiftNormatives) {
+        const index = ensureShiftTemplateLookupIndex();
+        for (const entry of index.bundleEntries) {
+            const bundle = entry.bundle;
             const from = String(bundle.normativeFrom || '');
             const to = bundle.normativeTo || '9999-12-31';
             if (from && isoDate >= from && isoDate <= to) return bundle;
@@ -15952,15 +16949,7 @@
 
     function findOneTimeShiftRowsForIso(isoDate) {
         if (!isoDate || !hasLocalShiftTemplates()) return null;
-        for (let i = localShiftNormatives.length - 1; i >= 0; i--) {
-            const bundle = localShiftNormatives[i];
-            const rows = (bundle.shiftDetails || []).filter(row => {
-                const rowIso = normalizedDateToIso(row.date);
-                return rowIso && rowIso === isoDate;
-            });
-            if (rows.length) return { rows, bundle };
-        }
-        return null;
+        return ensureShiftTemplateLookupIndex().oneTimeByIso.get(isoDate) || null;
     }
 
     function formatIsoToRuDateLabel(isoDate) {
@@ -15977,41 +16966,45 @@
     }
 
     function getShiftDataLoadedUntilIso() {
-        const hasOpenEnded = Array.isArray(localShiftNormatives) && localShiftNormatives.some(b => b && b.normativeFrom && !b.normativeTo);
-        if (hasOpenEnded) return null;
-        if (localShiftTemplatesMeta?.loadedUntilIso) return localShiftTemplatesMeta.loadedUntilIso;
-        let maxIso = null;
-        for (const bundle of localShiftNormatives) {
-            for (const row of bundle.shiftDetails || []) {
-                const rowIso = normalizedDateToIso(row.date);
-                if (rowIso && (!maxIso || rowIso > maxIso)) maxIso = rowIso;
-            }
-        }
-        return maxIso;
+        if (!hasLocalShiftTemplates()) return null;
+        return ensureShiftTemplateLookupIndex().loadedUntilIso;
     }
 
     function getShiftTemplatePoolForDate(dateKey) {
         ensureShiftTemplatesMemoryFromPersisted();
         const isoDate = calendarKeyToIso(dateKey);
         if (!isoDate || !hasLocalShiftTemplates()) return [];
+        const cachedPool = shiftTemplatePoolByDate.get(dateKey);
+        if (cachedPool) return cachedPool;
 
         const loadedUntil = getShiftDataLoadedUntilIso();
-        if (loadedUntil && isoDate > loadedUntil) return [];
+        if (loadedUntil && isoDate > loadedUntil) {
+            const empty = [];
+            shiftTemplatePoolByDate.set(dateKey, empty);
+            return empty;
+        }
 
         const oneTime = findOneTimeShiftRowsForIso(isoDate);
         if (oneTime?.rows?.length) {
-            return normalizeShiftsArray(oneTime.rows);
+            shiftTemplatePoolByDate.set(dateKey, oneTime.rows);
+            return oneTime.rows;
         }
 
         const bundle = resolveNormativeBundleForIso(isoDate);
-        if (!bundle?.shiftDetails?.length) return [];
+        if (!bundle?.shiftDetails?.length) {
+            const empty = [];
+            shiftTemplatePoolByDate.set(dateKey, empty);
+            return empty;
+        }
 
         const weekdayInfo = getWeekdayMarkerForCalendarDate(dateKey);
-        const rows = bundle.shiftDetails.filter(row => {
-            if (normalizedDateToIso(row.date)) return false;
-            return shiftDateMatchesWeekday(row.date, weekdayInfo);
-        });
-        return normalizeShiftsArray(rows);
+        const bundleEntry = ensureShiftTemplateLookupIndex().bundleEntries
+            .find((entry) => entry.bundle === bundle);
+        const rows = (bundleEntry?.recurringRows || []).filter(
+            (row) => shiftDateMatchesWeekday(row.date, weekdayInfo)
+        );
+        shiftTemplatePoolByDate.set(dateKey, rows);
+        return rows;
     }
 
     function formatShiftHoursSourceLabel(dateKey) {
@@ -16138,7 +17131,7 @@
         if (isMorningRoute(enriched?.route)) return '—';
 
         const lunchRaw = String(enriched?.lunch ?? '').trim();
-        if (!shiftHasNormativeLunchParameter(lunchRaw)) return '—';
+        if (!shiftHasNormativeLunchParameter(lunchRaw)) return 'Не назначен';
 
         const { lunch } = parseShiftLunchField(lunchRaw);
         const times = (String(lunch || lunchRaw).match(/\d{1,2}:\d{2}/g) || []).map(normalizeShiftTimeToken);
@@ -16150,8 +17143,7 @@
         if (marker === '*') return 'перерыв на РМ';
         if (marker === '**') return 'обед вне смены';
         if (marker === '***') return 'разделение смены';
-        if (shiftHasNormativeLunchParameter(lunchRaw)) return 'по нормативу';
-        return '—';
+        return 'Не назначен';
     }
 
     function getConstructorRouteOptions(dateKey) {
@@ -16250,6 +17242,38 @@
         };
     }
 
+    async function normalizeShiftBundleDataChunked(data) {
+        if (!data) return normalizeShiftBundleData(data);
+        if (!Array.isArray(data.normatives) || !data.normatives.length) {
+            return normalizeShiftBundleData(data);
+        }
+        const normatives = [];
+        const list = data.normatives;
+        for (let i = 0; i < list.length; i += 1) {
+            const item = list[i];
+            if (Array.isArray(item?.shiftDetails) && item.shiftDetails.length) {
+                normatives.push(item);
+            }
+            if ((i + 1) % CATALOG_PARSE_CHUNK === 0) {
+                await new Promise((resolve) => window.setTimeout(resolve, 0));
+            }
+        }
+        if (!normatives.length && Array.isArray(data.shiftDetails) && data.shiftDetails.length) {
+            return normalizeShiftBundleData(data);
+        }
+        return {
+            normatives,
+            meta: data.meta || null,
+            version: data.version || null,
+            generatedAt: data.generatedAt || null
+        };
+    }
+
+    async function parseShiftTemplatesResponseChunked(text) {
+        const parsed = JSON.parse(text);
+        return normalizeShiftBundleDataChunked(parsed);
+    }
+
     function pickNewestShiftBundle(candidates) {
         const valid = candidates.filter(item => item?.normatives?.length);
         if (!valid.length) return null;
@@ -16270,7 +17294,8 @@
         const fetchFn = window.AppDataSource?.fetchResource || fetch;
         const res = await fetchFn(url, { cache: 'no-store' });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        return normalizeShiftBundleData(await res.json());
+        const text = await res.text();
+        return parseShiftTemplatesResponseChunked(text);
     }
 
     const SHIFT_WEEKDAY_MARKER_ORDER = [
@@ -16415,32 +17440,93 @@
         });
     }
 
-    async function loadLocalShiftTemplatesBundle(options = {}) {
-        const forceRefresh = options.forceRefresh === true;
-        if (!forceRefresh && hasLocalShiftTemplates()) return localShiftNormatives;
-        if (!forceRefresh && localShiftTemplatesPromise) return localShiftTemplatesPromise;
-
-        const canNetworkCatalogs = window.AppDataSource?.canFetchProtectedCatalogs?.() === true
+    function canFetchShiftTemplatesFromNetwork() {
+        return window.AppDataSource?.canFetchProtectedCatalogs?.() === true
             || window.AppDataSource?.useDirectS3?.() === true
             || window.AppDataSource?.isLocalDevHost?.() === true;
+    }
 
-        localShiftTemplatesPromise = (async () => {
+    function scheduleShiftTemplatesBackgroundRefresh() {
+        /* Сверка каталогов — только в runLocalFirstBackgroundReconcile → checkCatalogMetaVersionBackground */
+    }
+
+    async function loadLocalShiftTemplatesBundle(options = {}) {
+        const forceRefresh = options.forceRefresh === true;
+        const backgroundRefresh = options.backgroundRefresh === true;
+
+        if (shiftTemplatesBundleInflight) {
+            return shiftTemplatesBundleInflight;
+        }
+
+        ensureShiftTemplatesMemoryFromPersisted();
+
+        if (!forceRefresh && !backgroundRefresh && hasLocalShiftTemplates()) {
+            if (options.scheduleBackground !== false && canFetchShiftTemplatesFromNetwork()) {
+                scheduleShiftTemplatesBackgroundRefresh();
+            }
+            return localShiftNormatives;
+        }
+
+        if (shiftTemplatesBundleInflight) {
+            return shiftTemplatesBundleInflight;
+        }
+
+        const canNetworkCatalogs = canFetchShiftTemplatesFromNetwork();
+
+        const shiftTemplatesInflight = (async () => {
+            try {
+                if (window.DaReferenceCache?.bootstrap) {
+                    await window.DaReferenceCache.bootstrap();
+                }
+            } catch (_) { /* */ }
+            ensureShiftTemplatesMemoryFromPersisted();
+            if (!forceRefresh && !backgroundRefresh && hasLocalShiftTemplates()) {
+                if (options.scheduleBackground !== false && canFetchShiftTemplatesFromNetwork()) {
+                    scheduleShiftTemplatesBackgroundRefresh();
+                }
+                return localShiftNormatives;
+            }
+            const cachedBeforeNetwork = loadReferenceJsonCache(LOCAL_SHIFT_TEMPLATES_STORAGE_KEY);
+            if (
+                !forceRefresh
+                && !backgroundRefresh
+                && cachedBeforeNetwork?.normatives?.length
+                && !hasLocalShiftTemplates()
+            ) {
+                hydrateShiftTemplatesMetaFromCacheRecord(cachedBeforeNetwork);
+                if (options.scheduleBackground !== false && canFetchShiftTemplatesFromNetwork()) {
+                    scheduleShiftTemplatesBackgroundRefresh();
+                }
+                return localShiftNormatives;
+            }
             if (!canNetworkCatalogs && !forceRefresh) {
                 ensureShiftTemplatesMemoryFromPersisted();
                 return localShiftNormatives;
             }
-            if (!options.skipSyncIndicator) {
-                setCrewSyncIndicator(true, 'База маршрутов…', 'shift-templates');
+            if (!options.skipMetaCheck && canNetworkCatalogs) {
+                try {
+                    const remoteMeta = await fetchCatalogMetaVersionDoc();
+                    if (isCatalogMetaUpToDate(remoteMeta)) {
+                        ensureShiftTemplatesMemoryFromPersisted();
+                        return localShiftNormatives;
+                    }
+                } catch (_) {
+                    ensureShiftTemplatesMemoryFromPersisted();
+                    if (hasLocalShiftTemplates()) return localShiftNormatives;
+                }
+            }
+            if (!options.skipSyncIndicator && !backgroundRefresh) {
+                setCrewSyncIndicator(true, 'Обновление базы…', 'shift-templates');
             }
             try {
                 const candidates = [];
                 if (window.AppDataSource?.fetchJson) {
                     try {
                         const raw = await window.AppDataSource.fetchJson(LOCAL_SHIFT_TEMPLATES_URL, {
-                            cacheBust: forceRefresh,
-                            timeoutMs: SHIFT_TEMPLATES_FETCH_TIMEOUT_MS,
+                            cacheBust: forceRefresh && !backgroundRefresh,
+                            timeoutMs: backgroundRefresh ? 45000 : SHIFT_TEMPLATES_FETCH_TIMEOUT_MS,
                         });
-                        const bundle = normalizeShiftBundleData(raw);
+                        const bundle = await normalizeShiftBundleDataChunked(raw);
                         if (bundle?.normatives?.length) candidates.push(bundle);
                     } catch (fetchErr) {
                         console.warn('[shift-templates] fetchJson', fetchErr);
@@ -16497,17 +17583,11 @@
                     loadedUntilLabel: formatIsoToRuDateLabel(computeShiftBundleLoadedUntilIso(picked)),
                 };
 
-                persistReferenceJsonCache(LOCAL_SHIFT_TEMPLATES_STORAGE_KEY, {
-                    normatives: localShiftNormatives,
-                    version: picked.version || null,
-                    activeNormativeId: localShiftTemplatesMeta?.activeNormativeId || null,
-                    activeNormativeFrom: localShiftTemplatesMeta?.activeNormativeFrom || null,
-                    activeNormativeSummary: localShiftTemplatesMeta?.activeNormativeSummary || null,
-                    loadedUntilIso: localShiftTemplatesMeta?.loadedUntilIso || computeShiftBundleLoadedUntilIso(picked),
-                    loadedUntilLabel: localShiftTemplatesMeta?.loadedUntilLabel || null,
-                    lastWriteAt: localShiftTemplatesMeta?.lastWriteAt || picked.generatedAt || null,
-                    lastUploadLabel: localShiftTemplatesMeta?.lastUploadLabel || null,
-                });
+                const catalogMeta = options.catalogMetaDoc || loadReferenceJsonCache(CATALOG_META_VERSION_KEY);
+                persistReferenceJsonCache(
+                    LOCAL_SHIFT_TEMPLATES_STORAGE_KEY,
+                    buildShiftTemplatesPreparedRecord(picked, catalogMeta),
+                );
 
                 markShiftBundleSessionFresh();
                 if (!options.silent) {
@@ -16539,8 +17619,18 @@
             }
             return localShiftNormatives;
         })();
+        shiftTemplatesBundleInflight = shiftTemplatesInflight;
+        localShiftTemplatesPromise = shiftTemplatesInflight;
+        shiftTemplatesInflight.finally(() => {
+            if (shiftTemplatesBundleInflight === shiftTemplatesInflight) {
+                shiftTemplatesBundleInflight = null;
+            }
+            if (localShiftTemplatesPromise === shiftTemplatesInflight) {
+                localShiftTemplatesPromise = null;
+            }
+        });
 
-        return localShiftTemplatesPromise;
+        return shiftTemplatesInflight;
     }
 
     const CALENDAR_LOCAL_ROUTES_FALLBACK = {
@@ -16704,11 +17794,48 @@
         return arr;
     }
 
-    async function loadCalendarLocalRoutes() {
-        if (calendarLocalRoutesData) return calendarLocalRoutesData;
+    function scheduleCalendarLocalRoutesBackgroundRefresh() {
+        if (calendarLocalRoutesBackgroundPromise) return;
+        if (!window.DaCrewApi?.hasValidJwt?.()) return;
+        calendarLocalRoutesBackgroundPromise = (async () => {
+            try {
+                const remote = await fetchCatalogMetaVersionDoc();
+                if (isCatalogMetaUpToDate(remote)) return;
+                await loadCalendarLocalRoutes({
+                    backgroundRefresh: true,
+                    forceRefresh: true,
+                    skipBackgroundSchedule: true,
+                });
+            } catch (err) {
+                console.warn('[calendarLocalRoutes] background meta refresh', err);
+            }
+        })().finally(() => {
+            calendarLocalRoutesBackgroundPromise = null;
+        });
+    }
+
+    async function loadCalendarLocalRoutes(options = {}) {
+        const forceRefresh = options.forceRefresh === true;
+        const backgroundRefresh = options.backgroundRefresh === true;
+        if (calendarLocalRoutesData && !forceRefresh && !backgroundRefresh) {
+            return calendarLocalRoutesData;
+        }
         if (calendarLocalRoutesPromise) return calendarLocalRoutesPromise;
 
         calendarLocalRoutesPromise = (async () => {
+            try {
+                if (window.DaReferenceCache?.bootstrap) {
+                    await window.DaReferenceCache.bootstrap();
+                }
+            } catch (_) { /* */ }
+            const cachedRoutes = loadReferenceJsonCache(CALENDAR_LOCAL_ROUTES_STORAGE_KEY);
+            if (!forceRefresh && cachedRoutes && (cachedRoutes.presets?.length || cachedRoutes.routes)) {
+                calendarLocalRoutesData = cachedRoutes;
+                if (!backgroundRefresh && !options.skipBackgroundSchedule) {
+                    scheduleCalendarLocalRoutesBackgroundRefresh();
+                }
+                return calendarLocalRoutesData;
+            }
             try {
                 if (window.AppDataSource?.fetchJson) {
                     calendarLocalRoutesData = await window.AppDataSource.fetchJson('./data/calendar-local-routes.json');
@@ -16738,7 +17865,9 @@
                     || CALENDAR_LOCAL_ROUTES_FALLBACK;
             }
             return calendarLocalRoutesData;
-        })();
+        })().finally(() => {
+            calendarLocalRoutesPromise = null;
+        });
 
         return calendarLocalRoutesPromise;
     }
@@ -17047,12 +18176,36 @@
     let payrollAvgHourlyCache = null;
     let profilePayrollMonthTimer = null;
 
+    let profileMonthBreakdownCacheKey = '';
+    let profileMonthBreakdownCacheValue = null;
+
+    function invalidateProfileMonthBreakdownCache() {
+        profileMonthBreakdownCacheKey = '';
+        profileMonthBreakdownCacheValue = null;
+    }
+
+    function profileMonthShiftsHash(year, month) {
+        const monthKey = `${year}-${String(month + 1).padStart(2, '0')}`;
+        const slice = {};
+        Object.keys(calendarUserShifts || {}).forEach((dateKey) => {
+            if (calendarDateKeyToSyncMonth(dateKey) === monthKey) {
+                slice[dateKey] = calendarUserShifts[dateKey];
+            }
+        });
+        try {
+            return JSON.stringify(slice);
+        } catch (_) {
+            return String(Object.keys(slice).length);
+        }
+    }
+
     function invalidatePayrollComputationCaches() {
         payrollShiftPayCache.clear();
         payrollProfileRevision += 1;
         averagePayCalcCacheKey = '';
         averagePayCalcCacheVal = null;
         payrollAvgHourlyCache = null;
+        invalidateProfileMonthBreakdownCache();
         window.DaPayrollProfile?.invalidatePayrollProfileCache?.();
     }
 
@@ -17159,37 +18312,23 @@
             calendarRenderCalendar({ keepSelectedDay: true, skipConstructor: true });
             return;
         }
-        const run = async () => {
-            if (!options.skipLoad) {
-                await loadUserShifts({ force: options.forceLoad === true });
-            }
-            calendarRenderCalendar({
-                keepSelectedDay: true,
-                skipConstructor: !calendarSelectedDateKey,
-            });
-            if (options.skipServerSync || !window.DaCrewApi?.isEnabled?.()) {
-                applyNormativeForDateKey(getShiftContextDateKey());
-                return;
-            }
-            setCrewSyncIndicator(true, 'Синхронизация смен', 'crew-calendar');
-            try {
-                void DaCrewApi.flushOfflineQueue();
-                await syncCrewApiAdjacentMonths(calendarCurrentDate, {
-                    ...(options.syncOptions || {}),
-                    includeWall: false,
-                });
-            } catch (err) {
-                console.warn('[crew-api] startCalendar sync', err);
-                showDaErrorToast('Не удалось синхронизировать смены с сервером');
-            } finally {
-                setCrewSyncIndicator(false, '', 'crew-calendar');
-            }
-            calendarRenderCalendar({ keepSelectedDay: true, skipConstructor: true });
-            applyNormativeForDateKey(getShiftContextDateKey());
-            updateProfileScreen();
-        };
-        // Не используем DaLoad.run — полноэкранная оболочка мешает; статус синхронизации — crew-sync-badge у часов (setCrewSyncIndicator).
-        await run();
+        if (!options.skipLoad) {
+            await loadUserShifts({ force: options.forceLoad === true });
+        }
+        calendarRenderCalendar({
+            keepSelectedDay: true,
+            skipConstructor: !calendarSelectedDateKey,
+        });
+        applyNormativeForDateKey(getShiftContextDateKey());
+        window.__daCalendarFirstPaintDone = true;
+        if (
+            options.skipServerSync
+            || !window.DaCrewApi?.isEnabled?.()
+            || (postAuthCrewSyncInFlight && options.forceServerSync !== true)
+        ) {
+            return;
+        }
+        scheduleLocalFirstBackgroundReconcile(options.reconcileSource || 'startCalendar');
     }
 
     let routeComboboxDocHandler = null;
@@ -17449,6 +18588,14 @@
             return;
         }
         schedulePersistUserShifts();
+    }
+
+    function persistShiftNotesAndSync() {
+        persistUserShifts({ immediate: true });
+        const syncId = typeof getOrCreateSyncUserId === 'function' ? getOrCreateSyncUserId() : '';
+        if (!window.isHydratingFromServer && window.DaCrewApi?.isEnabled?.() && syncId) {
+            void window.DaCrewApi.flushScheduledPushShifts?.(calendarUserShifts);
+        }
     }
 
     function findRouteInSpr(routeNumber) {
@@ -18180,56 +19327,24 @@
         return findShiftTemplate(depotShiftTemplates, shift.route, dateKey) || null;
     }
 
-    function resolveTemplateNetWorkHours(shift, dateKey) {
-        const tmpl = getDepotShiftTemplateRow(shift, dateKey);
-        if (!tmpl) return null;
-        const net = parseShiftHours(tmpl.workHours || tmpl.hours);
-        return net > 0 ? net : null;
+    function resolveEnrichedNormativeWorkHours(enriched) {
+        const h = parseShiftHours(enriched?.hours || enriched?.workHours);
+        return h > 0 ? h : 0;
     }
 
-    function getTemplateLunchReserveMinutes(shift, dateKey) {
-        const tmpl = getDepotShiftTemplateRow(shift, dateKey);
-        if (!tmpl) return 0;
-        const lunchRaw = shift?.lunch || tmpl.lunch || '';
-        if (!shiftHasNormativeLunchParameter(lunchRaw)) return 0;
-        if (getLunchExclusionMarker(lunchRaw) === '**') return 0;
-        const timed = parseLunchDurationMinutes(lunchRaw);
-        if (timed > 0) return timed;
-        const spanMin = calculateShiftSpanMinutes(tmpl.startTime, tmpl.endTime);
-        const netMin = Math.round(parseShiftHours(tmpl.workHours || tmpl.hours) * 60);
-        if (spanMin == null || netMin <= 0) return 0;
-        return Math.max(0, spanMin - netMin);
+    function shiftTimesDifferFromDepotTemplate(enriched, dateKey) {
+        const start = enriched?.startTime || enriched?.reportTime || '';
+        const end = enriched?.endTime || '';
+        if (!start && !end) return false;
+        const tmpl = getDepotShiftTemplateRow(enriched, dateKey);
+        if (!tmpl) return Boolean(start || end);
+        if (!start || !end) return false;
+        return !shiftRecordTimesMatchTemplate(enriched, tmpl);
     }
 
-    function calculatedShiftIsUnadjustedGrossSpan(shift, calculatedHours) {
-        const start = shift?.startTime || shift?.reportTime || '';
-        const end = shift?.endTime || '';
-        const spanMin = calculateShiftSpanMinutes(start, end);
-        if (spanMin == null || calculatedHours == null) return false;
-        return Math.abs(calculatedHours - spanMin / 60) < 0.02;
-    }
-
-    function resolveNetWorkHoursWhenLunchInNormative(enriched, dateKey, calculated) {
-        if (!shiftHasNormativeLunchParameter(enriched?.lunch)) return null;
-        if (getLunchExclusionMarker(enriched.lunch) === '**') return null;
-        if (!calculatedShiftIsUnadjustedGrossSpan(enriched, calculated)) return null;
-        const tmplNet = resolveTemplateNetWorkHours(enriched, dateKey);
-        if (tmplNet == null) return null;
-        const reserveMin = getTemplateLunchReserveMinutes(enriched, dateKey);
-        if (reserveMin > 0) {
-            return Math.max(0, calculated - reserveMin / 60);
-        }
-        if (!shiftLunchHasTimedInterval(enriched.lunch)) {
-            const userSpanMin = calculateShiftSpanMinutes(
-                enriched.startTime || enriched.reportTime || '',
-                enriched.endTime || ''
-            );
-            if (userSpanMin != null && userSpanMin / 60 <= tmplNet + 0.02) {
-                return Math.min(tmplNet, userSpanMin / 60);
-            }
-            return tmplNet;
-        }
-        return null;
+    function getExplicitLunchDeductionMinutes(startTime, endTime, lunchRaw) {
+        if (!shiftLunchHasTimedInterval(lunchRaw)) return 0;
+        return getLunchOverlapMinutesWithShift(startTime, endTime, lunchRaw);
     }
 
     function getPayrollNightWindowMinuteBounds() {
@@ -18268,16 +19383,7 @@
 
     function getShiftLunchDeductionMinutes(shift, startTime, endTime, dateKey) {
         if (!shouldSubtractLunchFromShift(shift, startTime, endTime, dateKey)) return 0;
-        const overlapMin = getLunchOverlapMinutesWithShift(startTime, endTime, shift.lunch);
-        if (overlapMin > 0) return overlapMin;
-        if (shiftLunchHasTimedInterval(shift.lunch)) return 0;
-        const timed = parseLunchDurationMinutes(shift.lunch);
-        if (timed > 0) return timed;
-        if (dateKey) {
-            const reserve = getTemplateLunchReserveMinutes(shift, dateKey);
-            if (reserve > 0) return reserve;
-        }
-        return 0;
+        return getLunchOverlapMinutesWithShift(startTime, endTime, shift.lunch);
     }
 
     function getShiftLunchNightDeductionMinutes(shift, startTime, endTime, dateKey) {
@@ -18319,20 +19425,59 @@
         );
     }
 
+    function findStoredMorningLinkedToNight(nightShift, nightDateKey) {
+        if (!nightShift || !nightDateKey || !isNightRoute(nightShift.route)) return null;
+        const linkedKey = nightShift.linkedMorningDateKey || calendarKeyAddDays(nightDateKey, 1);
+        if (!linkedKey) return null;
+        const linkedShifts = getStoredDayShifts(linkedKey);
+        if (!linkedShifts.length) return null;
+
+        const nightRouteNorm = normalizeCalendarRouteKey(nightShift.route || '');
+        const byLink = linkedShifts.find((s) =>
+            isMorningRoute(s.route)
+            && s.linkedFromNightDateKey === nightDateKey
+            && (!s.linkedFromNightRoute
+                || normalizeCalendarRouteKey(s.linkedFromNightRoute) === nightRouteNorm)
+        );
+        if (byLink) return byLink;
+
+        const expectedMorning = resolveMorningRouteForNight(nightShift.route, nightDateKey, nightShift);
+        if (!expectedMorning) return null;
+        const expectedNorm = normalizeCalendarRouteKey(expectedMorning);
+        return linkedShifts.find((s) =>
+            isMorningRoute(s.route) && normalizeCalendarRouteKey(s.route) === expectedNorm
+        ) || null;
+    }
+
+    function nightShiftEndsInEarlyMorning(endRaw) {
+        const endMin = parseTimeToMinutes(normalizeShiftTimeToken(endRaw || ''));
+        if (endMin == null) return false;
+        return endMin > 0 && endMin <= 5 * 60;
+    }
+
+    function nightMorningHoursCountedOnLinkedDay(nightShift, nightDateKey) {
+        const morning = findStoredMorningLinkedToNight(nightShift, nightDateKey);
+        if (!morning || morning.isVirtualMorning) return false;
+        const nightEnd = normalizeShiftTimeToken(nightShift.endTime || '');
+        const morningStart = normalizeShiftTimeToken(
+            morning.startTime || morning.reportTime || ''
+        );
+        if (nightEnd && morningStart && nightEnd === morningStart) return true;
+        if (nightShiftEndsInEarlyMorning(nightEnd) && morningStart) return true;
+        return false;
+    }
+
     function shouldSubtractLunchFromShift(shift, startTime, endTime, dateKey) {
         if (!shift) return false;
-        if (getLunchExclusionMarker(shift.lunch) === '**') return false;
+        if (!shiftLunchHasTimedInterval(shift.lunch)) return false;
         const spanMin = calculateShiftSpanMinutes(startTime, endTime);
         if (spanMin == null || spanMin <= 0) return false;
-        if (getLunchOverlapMinutesWithShift(startTime, endTime, shift.lunch) > 0) return true;
-        if (parseLunchDurationMinutes(shift.lunch) > 0) return true;
-        if (dateKey && getTemplateLunchReserveMinutes(shift, dateKey) > 0) return true;
-        if (shiftHasNormativeLunchParameter(shift.lunch) && !shiftLunchHasTimedInterval(shift.lunch)) return true;
-        return false;
+        return getLunchOverlapMinutesWithShift(startTime, endTime, shift.lunch) > 0;
     }
 
     function getNightShiftMorningWorkSpanMinutes(shift, dateKey) {
         if (!shift || !dateKey || !isNightShiftRoute(shift.route)) return 0;
+        if (nightMorningHoursCountedOnLinkedDay(shift, dateKey)) return 0;
         if (!resolveMorningRouteForNight(shift.route, dateKey, shift)) return 0;
         const morning = getEnrichedMorningShiftForNight(shift, dateKey);
         if (!morning) return 0;
@@ -18346,8 +19491,10 @@
         const startRaw = shift.startTime || shift.reportTime || '';
         let endRaw = shift.endTime || '';
         if (dateKey && isNightShiftRoute(shift.route) && resolveMorningRouteForNight(shift.route, dateKey, shift)) {
-            const morning = getEnrichedMorningShiftForNight(shift, dateKey);
-            if (morning?.endTime) endRaw = morning.endTime;
+            if (!nightMorningHoursCountedOnLinkedDay(shift, dateKey)) {
+                const morning = getEnrichedMorningShiftForNight(shift, dateKey);
+                if (morning?.endTime) endRaw = morning.endTime;
+            }
         }
         return { startRaw, endRaw };
     }
@@ -18358,24 +19505,22 @@
         const endRaw = shift.endTime || '';
         const spanMin = calculateShiftSpanMinutes(startRaw, endRaw);
         if (spanMin == null) return null;
-        if (isMorningRoute(shift.route)) return spanMin / 60;
 
         let grossMin = spanMin;
-        if (dateKey) grossMin += getNightShiftMorningWorkSpanMinutes(shift, dateKey);
-        const gross = grossMin / 60;
+        if (isMorningRoute(shift.route)) {
+            const lunchMin = getExplicitLunchDeductionMinutes(startRaw, endRaw, shift.lunch);
+            return Math.max(0, (grossMin - lunchMin) / 60);
+        }
+        if (dateKey && isNightShiftRoute(shift.route)) {
+            grossMin += getNightShiftMorningWorkSpanMinutes(shift, dateKey);
+        }
         const lunchBounds = getShiftLunchDeductionBounds(shift, dateKey);
-        const lunchMin = getShiftLunchDeductionMinutes(
-            shift,
+        const lunchMin = getExplicitLunchDeductionMinutes(
             lunchBounds.startRaw,
             lunchBounds.endRaw,
-            dateKey
+            shift.lunch
         );
-        if (lunchMin > 0) return Math.max(0, gross - lunchMin / 60);
-        if (dateKey) {
-            const netPick = resolveNetWorkHoursWhenLunchInNormative(shift, dateKey, gross);
-            if (netPick != null) return netPick;
-        }
-        return gross;
+        return Math.max(0, (grossMin - lunchMin) / 60);
     }
 
     function applyLocalPresetDefaults(shift) {
@@ -18417,42 +19562,78 @@
         return Boolean(ts || te);
     }
 
+    function shiftTemplateEnrichmentToken(shift) {
+        return [
+            shift?.route,
+            shift?.name,
+            shift?.hours,
+            shift?.workHours,
+            shift?.startTime,
+            shift?.reportTime,
+            shift?.endTime,
+            shift?.lunch,
+            shift?.trainNum,
+            shift?.trains,
+            shift?.nightHours,
+            shift?.morningRoute,
+            shift?.localPresetId,
+            shift?.mcdIntensity
+        ].map((value) => String(value ?? '')).join('|');
+    }
+
     function enrichShiftFromDepotTemplate(shift, dateKey) {
         if (!shift?.route || !dateKey) return shift;
+        if (typeof shift === 'object' && depotEnrichedShiftSet.has(shift)) return shift;
+
+        if (hasLocalShiftTemplates()) ensureShiftTemplateLookupIndex();
+        const canCache = typeof shift === 'object' && shift !== null;
+        const cacheKey = `${shiftTemplateIndexRevision}|${dateKey}`;
+        const sourceToken = canCache ? shiftTemplateEnrichmentToken(shift) : '';
+        const cachedByDate = canCache ? enrichedShiftFromTemplateCache.get(shift) : null;
+        const cached = cachedByDate?.get(cacheKey);
+        if (cached && cached.sourceToken === sourceToken) return cached.value;
 
         let merged = applyLocalPresetDefaults(shift);
 
         const tmpl = findShiftTemplate(depotShiftTemplates, shift.route, dateKey);
-        if (!tmpl) return merged;
-
-        merged = { ...merged };
-        if (!merged.startTime && !merged.reportTime) {
-            merged.startTime = tmpl.startTime || '';
-            merged.reportTime = tmpl.startTime || '';
-        }
-        if (!merged.endTime) merged.endTime = tmpl.endTime || '';
-        if (!isMorningRoute(merged.route)) {
-            const lunchRaw = String(merged.lunch ?? '').trim();
-            if (isShiftLunchFieldEmpty(lunchRaw)) {
-                merged.lunch = tmpl.lunch || '';
-            } else if (tmpl.lunch && /^\*{1,3}\s*$/.test(lunchRaw)) {
-                merged.lunch = tmpl.lunch;
+        if (tmpl) {
+            merged = { ...merged };
+            if (!merged.startTime && !merged.reportTime) {
+                merged.startTime = tmpl.startTime || '';
+                merged.reportTime = tmpl.startTime || '';
             }
-        } else {
-            merged.lunch = '';
-        }
-        if (!merged.trainNum) merged.trainNum = tmpl.trainNum || tmpl.trains || '';
-        if (!merged.nightHours) merged.nightHours = tmpl.nightHours || '';
-        if (!merged.morningRoute) merged.morningRoute = tmpl.morningRoute || '';
+            if (!merged.endTime) merged.endTime = tmpl.endTime || '';
+            if (!isMorningRoute(merged.route)) {
+                const lunchRaw = String(merged.lunch ?? '').trim();
+                if (isShiftLunchFieldEmpty(lunchRaw)) {
+                    merged.lunch = tmpl.lunch || '';
+                } else if (tmpl.lunch && /^\*{1,3}\s*$/.test(lunchRaw)) {
+                    merged.lunch = tmpl.lunch;
+                }
+            } else {
+                merged.lunch = '';
+            }
+            if (!merged.trainNum) merged.trainNum = tmpl.trainNum || tmpl.trains || '';
+            if (!merged.nightHours) merged.nightHours = tmpl.nightHours || '';
+            if (!merged.morningRoute) merged.morningRoute = tmpl.morningRoute || '';
 
-        const tmplWork = tmpl.workHours || tmpl.hours || '';
-        if (tmplWork) {
-            const hoursEmpty = merged.hours == null || String(merged.hours).trim() === '';
-            if (hoursEmpty || shiftRecordTimesMatchTemplate(merged, tmpl)) {
-                merged.hours = tmplWork;
+            const tmplWork = tmpl.workHours || tmpl.hours || '';
+            if (tmplWork) {
+                const hoursEmpty = merged.hours == null || String(merged.hours).trim() === '';
+                if (hoursEmpty || shiftRecordTimesMatchTemplate(merged, tmpl)) {
+                    merged.hours = tmplWork;
+                }
             }
         }
 
+        if (canCache) {
+            const nextByDate = cachedByDate || new Map();
+            nextByDate.set(cacheKey, { sourceToken, value: merged });
+            enrichedShiftFromTemplateCache.set(shift, nextByDate);
+            if (merged && merged !== shift && typeof merged === 'object') {
+                depotEnrichedShiftSet.add(merged);
+            }
+        }
         return merged;
     }
 
@@ -18466,76 +19647,57 @@
         return parseShiftHours(preset.hours);
     }
 
+    function shiftLunchActiveForPayroll(shift, dateKey) {
+        if (!shift) return false;
+        const enriched = dateKey ? enrichShiftFromDepotTemplate(shift, dateKey) : shift;
+        const raw = String(enriched.lunch ?? '').trim();
+        if (!raw || raw === '—' || raw === '-') return false;
+        const bounds = getShiftLunchDeductionBounds(enriched, dateKey);
+        return shouldSubtractLunchFromShift(enriched, bounds.startRaw, bounds.endRaw, dateKey);
+    }
+
     function resolveCalendarShiftHours(shift, dateKey) {
         if (!shift) return 0;
         if (isAveragePayShift(shift)) return 0;
 
-        let enriched = dateKey ? enrichShiftFromDepotTemplate(shift, dateKey) : shift;
-        if (shift.lunchBreakVisible === false) {
-            const storedLunch = String(shift.lunch ?? '').trim();
-            if (storedLunch === '—' || storedLunch === '-') {
-                enriched = { ...enriched, lunch: '—' };
+        const enriched = dateKey ? enrichShiftFromDepotTemplate(shift, dateKey) : shift;
+        const canCache = typeof enriched === 'object' && enriched !== null;
+        const cacheKey = `${shiftTemplateIndexRevision}|${dateKey || ''}`;
+        const sourceToken = canCache ? shiftTemplateEnrichmentToken(enriched) : '';
+        const cached = canCache ? resolvedCalendarShiftHoursCache.get(enriched)?.get(cacheKey) : null;
+        if (cached && cached.sourceToken === sourceToken) return cached.value;
+
+        let resolved = 0;
+        if (!isRestDayRoute(enriched.route)) {
+            const presetHours = getLocalPresetFixedHours(enriched);
+            if (presetHours != null && presetHours >= 0) {
+                resolved = presetHours;
+            } else {
+                const normativeHours = resolveEnrichedNormativeWorkHours(enriched);
+                const manualTimes = shiftTimesDifferFromDepotTemplate(enriched, dateKey);
+
+                if (!manualTimes && normativeHours > 0) {
+                    resolved = normativeHours;
+                } else {
+                    const calculated = calculateShiftWorkHoursFromTimes(enriched, dateKey);
+                    if (calculated != null) {
+                        resolved = calculated === 0 ? 0 : Math.max(0, calculated);
+                    } else if (normativeHours > 0) {
+                        resolved = normativeHours;
+                    } else {
+                        const nightVal = parseShiftHours(enriched.nightHours);
+                        resolved = nightVal > 0 ? nightVal : 0;
+                    }
+                }
             }
         }
-        if (isRestDayRoute(enriched.route)) return 0;
 
-        const presetHours = getLocalPresetFixedHours(enriched);
-        if (presetHours != null && presetHours >= 0) return presetHours;
-
-        const normativeHours = parseShiftHours(enriched.hours || enriched.workHours);
-        const lunchMarker = getLunchExclusionMarker(enriched.lunch);
-        const calculated = calculateShiftWorkHoursFromTimes(enriched, dateKey);
-        const lunchBreakMin = Math.max(
-            parseLunchDurationMinutes(enriched.lunch),
-            getTemplateLunchReserveMinutes(enriched, dateKey)
-        );
-        const hasExplicitLunchBreak = (lunchBreakMin > 0 || shiftHasNormativeLunchParameter(enriched.lunch))
-            && lunchMarker !== '**';
-
-        if (hasExplicitLunchBreak && calculated != null) {
-            return Math.max(0, calculated);
+        if (canCache) {
+            const byDate = resolvedCalendarShiftHoursCache.get(enriched) || new Map();
+            byDate.set(cacheKey, { sourceToken, value: resolved });
+            resolvedCalendarShiftHoursCache.set(enriched, byDate);
         }
-
-        if (lunchMarker === '**') {
-            if (calculated != null && calculated > 0
-                && normativeHours > 0
-                && Math.abs(calculated - normativeHours) > 0.02) {
-                return calculated;
-            }
-            if (normativeHours > 0) return normativeHours;
-            if (calculated != null && calculated > 0) return calculated;
-        }
-
-        if (calculated != null && calculated > 0) {
-            const netPick = resolveNetWorkHoursWhenLunchInNormative(enriched, dateKey, calculated);
-            if (netPick != null) return netPick;
-            return calculated;
-        }
-        // Нулевая длительность по времени (напр. У92 23:00–23:00) важнее устаревших hours в storage.
-        if (calculated === 0) return 0;
-
-        if (normativeHours > 0) {
-            if (hasExplicitLunchBreak) {
-                const startRaw = enriched.startTime || enriched.reportTime || '';
-                const endRaw = enriched.endTime || '';
-                const lunchMin = getShiftLunchDeductionMinutes(enriched, startRaw, endRaw, dateKey);
-                if (lunchMin > 0) return Math.max(0, normativeHours - lunchMin / 60);
-            }
-            return normativeHours;
-        }
-
-        const nightVal = parseShiftHours(enriched.nightHours);
-        if (nightVal > 0) {
-            if (hasExplicitLunchBreak) {
-                const startRaw = enriched.startTime || enriched.reportTime || '';
-                const endRaw = enriched.endTime || '';
-                const lunchMin = getShiftLunchDeductionMinutes(enriched, startRaw, endRaw, dateKey);
-                if (lunchMin > 0) return Math.max(0, nightVal - lunchMin / 60);
-            }
-            return nightVal;
-        }
-
-        return 0;
+        return resolved;
     }
 
     function enrichShiftWithCalculatedHours(shift, dateKey) {
@@ -18811,6 +19973,93 @@
         return `${`Оплата по среднему: ${formatAveragePayAmountText(info)}`}\n${getAveragePayMetaLine(info)}`;
     }
 
+    function isSickLeaveShift(shift, dateKey) {
+        const enriched = enrichShiftFromDepotTemplate(shift, dateKey);
+        const route = enriched?.route || enriched?.name || '';
+        return window.DaPayrollEngine?.classifyRoute?.(route) === 'sick';
+    }
+
+    function calendarDayHasSickLeave(dateKey) {
+        loadUserShifts();
+        return resolveShiftsForCalendarDay(dateKey).some(
+            (s) => s && !s.isVirtualMorning && isSickLeaveShift(s, dateKey)
+        );
+    }
+
+    function getSickLeaveSpellDayIndex(dateKey) {
+        if (!calendarDayHasSickLeave(dateKey)) return 0;
+        let spellStart = dateKey;
+        for (;;) {
+            const prev = calendarKeyAddDays(spellStart, -1);
+            if (!prev || !calendarDayHasSickLeave(prev)) break;
+            spellStart = prev;
+        }
+        let idx = 0;
+        let walk = spellStart;
+        while (walk && compareCalendarDateKeys(walk, dateKey) <= 0) {
+            if (calendarDayHasSickLeave(walk)) idx += 1;
+            if (walk === dateKey) break;
+            walk = calendarKeyAddDays(walk, 1);
+        }
+        return idx;
+    }
+
+    function getSickLeaveDayCalculation(dateKey) {
+        const spellDay = getSickLeaveSpellDayIndex(dateKey);
+        if (!(spellDay > 0) || !window.DaPayrollProfile) return null;
+        const profile = DaPayrollProfile.loadPayrollProfile();
+        const avgDaily = DaPayrollProfile.getTwoYearAverageDaily(profile);
+        const sickRate = DaPayrollProfile.getSickLeaveExperienceRate(profile);
+        const capEmployer = window.DaPayrollRules?.common?.sickEmployerDays || 3;
+        const amount = avgDaily > 0 ? avgDaily * sickRate : 0;
+        return {
+            spellDay,
+            amount,
+            avgDaily,
+            sickRatePct: Math.round(sickRate * 100),
+            employerPays: spellDay <= capEmployer,
+            capEmployer
+        };
+    }
+
+    function formatSickLeaveAmountText(info) {
+        if (!(info?.amount > 0)) return '—';
+        return formatApproxMoney(info.amount);
+    }
+
+    function buildSickLeaveCardHtml(info) {
+        const amt = formatSickLeaveAmountText(info);
+        const title = info.employerPays
+            ? `Больничный (день ${info.spellDay} из ${info.capEmployer}, депо): ≈ ${amt}`
+            : `Больничный (день ${info.spellDay}, выплата СФР): ≈ ${amt}`;
+        const metaParts = [];
+        if (info.avgDaily > 0) {
+            metaParts.push(`Стаж ${info.sickRatePct}% от ${formatApproxMoney(info.avgDaily)}/день`);
+        } else {
+            metaParts.push('Укажите средний дневной доход в настройках ЗП');
+        }
+        if (!info.employerPays) metaParts.push('Выплачивает СФР');
+        metaParts.push('Уменьшает норму на 8 ч');
+        return `<div class="average-pay-card sick-leave-card" data-summary-sick-leave>
+            <div class="average-pay-card__amount" data-sick-leave-amount>${escapeHtml(title)}</div>
+            <div class="average-pay-card__meta" data-sick-leave-meta>${escapeHtml(metaParts.join(' • '))}</div>
+        </div>`;
+    }
+
+    function formatSickLeavePlainText(info) {
+        const amt = formatSickLeaveAmountText(info);
+        const title = info.employerPays
+            ? `Больничный (день ${info.spellDay} из ${info.capEmployer}, депо): ≈ ${amt}`
+            : `Больничный (день ${info.spellDay}, выплата СФР): ≈ ${amt}`;
+        const metaParts = [];
+        if (info.avgDaily > 0) {
+            metaParts.push(`Стаж ${info.sickRatePct}% от ${formatApproxMoney(info.avgDaily)}/день`);
+        }
+        if (!info.employerPays) metaParts.push('Выплачивает СФР');
+        metaParts.push('Уменьшает норму на 8 ч');
+        return `${title}\n${metaParts.join(' • ')}`;
+    }
+
     function buildAveragePayQuickButtonHtml(shift) {
         const active = isAveragePayShift(shift) ? ' is-active' : '';
         return `<button type="button" class="shift-card__quick-btn shift-card__quick-btn--average${active}"
@@ -18888,11 +20137,8 @@
     }
 
     function resolvePayrollHolidayExtraHours(shift, dateKey) {
-        if (!shift || shiftRouteSkipsRedDayMultiplier(shift)) return 0;
+        if (!shift || !shiftRouteEligibleForRedDayDouble(shift, dateKey)) return 0;
         const enriched = enrichShiftFromDepotTemplate(shift, dateKey);
-        const route = enriched.route || enriched.name || '';
-        const kind = window.DaPayrollEngine?.classifyRoute?.(route) || 'work';
-        if (kind !== 'work') return 0;
 
         if (shift.isVirtualMorning) {
             const h = resolveCalendarShiftHours(enriched, dateKey);
@@ -18920,13 +20166,7 @@
     }
 
     function getPayrollNightHours(shift, dateKey) {
-        let enriched = dateKey ? enrichShiftFromDepotTemplate(shift, dateKey) : shift;
-        if (shift?.lunchBreakVisible === false) {
-            const storedLunch = String(shift.lunch ?? '').trim();
-            if (storedLunch === '—' || storedLunch === '-') {
-                enriched = { ...enriched, lunch: '—' };
-            }
-        }
+        const enriched = dateKey ? enrichShiftFromDepotTemplate(shift, dateKey) : shift;
         const startRaw = enriched.startTime || enriched.reportTime || '';
         const endRaw = enriched.endTime || '';
         let nightH = parseShiftHours(enriched.nightHours);
@@ -18981,7 +20221,7 @@
             ? getLocalRoutePresetById(enriched.localPresetId)
             : getLocalRoutePresetByRoute(route);
         const kind = window.DaPayrollEngine?.classifyRoute(route) || 'work';
-        const holidayH = kind === 'work' ? resolvePayrollHolidayExtraHours(enriched, dateKey) : 0;
+        const holidayH = resolvePayrollHolidayExtraHours(enriched, dateKey);
         const mcd = resolveShiftMcdIntensity(enriched, dateKey);
         let averageHourly = 0;
         if (PAYROLL_ROUTES_NEED_AVG_HOURLY.has(kind)) {
@@ -19451,6 +20691,27 @@
         if (isAveragePayShift(shift)) return true;
         const routeLower = String(shift?.route || shift?.name || '').trim().toLowerCase();
         return routeLower === 'бл' || routeLower === 'больничный' || routeLower === 'о' || routeLower === 'отпуск';
+    }
+
+    /** Доплата ×2 в выходной/праздник — только Д, Н, И, ТО (не У и прочие статусы). */
+    function shiftRouteEligibleForRedDayDouble(shift, dateKey) {
+        if (!shift || shiftRouteSkipsRedDayMultiplier(shift)) return false;
+        const enriched = enrichShiftFromDepotTemplate(shift, dateKey);
+        if (isMorningRoute(enriched.route) || enriched.isVirtualMorning) return false;
+        const route = enriched.route || enriched.name || '';
+        const r = String(route).trim();
+        if (!r) return false;
+
+        const kind = window.DaPayrollEngine?.classifyRoute?.(route);
+        if (kind === 'briefing' || kind === 'to') return true;
+        if (isNightRoute(route)) return true;
+
+        const preset = enriched.localPresetId
+            ? getLocalRoutePresetById(enriched.localPresetId)
+            : getLocalRoutePresetByRoute(route);
+        const presetKind = String(preset?.kind || '').toLowerCase();
+        if (window.DaPayrollEngine?.isDayRoute?.(route, presetKind)) return true;
+        return getShiftRouteKind(route) === 'day';
     }
 
     function shiftEndsAfterMidnight(shift, dateKey) {
@@ -19994,21 +21255,40 @@
         shiftNoteSheetContext = null;
     }
 
+    function isShiftDayConstructorOpenForDate(dateKey) {
+        if (!dateKey) return false;
+        if (calendarSelectedDateKey === dateKey) return true;
+        const esc = (typeof CSS !== 'undefined' && CSS.escape) ? CSS.escape(dateKey) : dateKey.replace(/"/g, '\\"');
+        return Boolean(document.querySelector(
+            `#constructorContent [data-shift-day-panel][data-date-key="${esc}"]`
+        ));
+    }
+
     function refreshShiftNoteUi(dateKey) {
-        calendarRenderCalendar();
+        const esc = (typeof CSS !== 'undefined' && CSS.escape) ? CSS.escape(dateKey) : dateKey.replace(/"/g, '\\"');
+        const constructorForDay = isShiftDayConstructorOpenForDate(dateKey);
 
-        if (calendarSelectedDateKey !== dateKey) return;
+        calendarRenderCalendar({ skipConstructor: !constructorForDay });
 
-        const parts = parseCalendarDateKeyParts(dateKey);
-        if (!parts) return;
+        if (constructorForDay) {
+            const parts = parseCalendarDateKeyParts(dateKey);
+            if (parts) {
+                renderShiftConstructor(dateKey, parts.day, parts.month, parts.year);
+            } else {
+                refreshCalendarConstructorForDate(dateKey);
+            }
+        }
 
-        renderShiftConstructor(dateKey, parts.day, parts.month, parts.year);
-
-        const selectedDay = document.querySelector(`#calendarGrid .day[data-date-key="${dateKey}"]`);
+        const selectedDay = document.querySelector(`#calendarGrid .day[data-date-key="${esc}"]`);
         if (selectedDay) {
             document.querySelectorAll('#calendarGrid .day.selected').forEach(day => day.classList.remove('selected'));
             selectedDay.classList.add('selected');
         }
+    }
+
+    function refreshShiftNotesAfterSave(dateKey, shiftIndex) {
+        refreshShiftNoteUi(dateKey);
+        syncShiftNotesUiEverywhere(dateKey, shiftIndex);
     }
 
     function saveShiftNoteFromSheet() {
@@ -20023,10 +21303,9 @@
 
         applyShiftNotesToShift(shift, text ? text.split(/\n+/).map(line => line.trim()).filter(Boolean) : []);
         setStoredDayShifts(dateKey, shifts);
-        persistUserShifts();
+        persistShiftNotesAndSync();
         closeShiftNoteSheet();
-        refreshShiftNoteUi(dateKey);
-        syncShiftNotesUiEverywhere(dateKey, shiftIndex);
+        refreshShiftNotesAfterSave(dateKey, shiftIndex);
     }
 
     function syncShiftNotesUiEverywhere(dateKey, shiftIndex) {
@@ -20034,29 +21313,35 @@
 
         const shift = getStoredDayShifts(dateKey)[shiftIndex];
         const notes = getShiftNotesList(shift);
+        const constructorForDay = isShiftDayConstructorOpenForDate(dateKey);
 
-        calendarRenderCalendar({ skipConstructor: true });
+        calendarRenderCalendar({ skipConstructor: !constructorForDay });
         reapplyCalendarDaySelection();
         syncCalendarChipSelection();
 
-        document.querySelectorAll('[data-shift-tab-panel]').forEach(panel => {
+        if (constructorForDay) {
+            const parts = parseCalendarDateKeyParts(dateKey);
+            if (parts) {
+                renderShiftConstructor(dateKey, parts.day, parts.month, parts.year);
+            } else {
+                refreshCalendarConstructorForDate(dateKey);
+            }
+        }
+
+        const refreshNotesOnPanel = (panel) => {
             if (Number(panel.dataset.shiftIndex) !== shiftIndex) return;
-            const tabDate = panel.dataset.tabDateKey || '';
-            if (tabDate && tabDate !== dateKey) return;
+            const panelDateKey = panel.closest('[data-shift-day-panel]')?.dataset?.dateKey
+                || panel.dataset.tabDateKey
+                || '';
+            if (panelDateKey && panelDateKey !== dateKey) return;
             if (!panel.querySelector('[data-notes-block]')) return;
             refreshShiftNotesListUi(panel, notes);
-        });
+        };
+
+        document.querySelectorAll('[data-shift-tab-panel]').forEach(refreshNotesOnPanel);
 
         if (shift && dateKey === getRouteTabDateKey()) {
-            syncRouteContextFromCalendar(dateKey, shift, shiftIndex, { remountEditor: false });
-            if (isRouteShiftEditorOpen()) {
-                const routePanel = document.querySelector(
-                    `#routeShiftEditorMount [data-shift-tab-panel][data-shift-index="${shiftIndex}"]`
-                );
-                if (routePanel?.querySelector('[data-notes-block]')) {
-                    refreshShiftNotesListUi(routePanel, notes);
-                }
-            }
+            syncRouteContextFromCalendar(dateKey, shift, shiftIndex, { remountEditor: true });
         }
     }
 
@@ -20067,9 +21352,8 @@
 
         applyShiftNotesToShift(shift, []);
         setStoredDayShifts(dateKey, shifts);
-        persistUserShifts();
-        refreshShiftNoteUi(dateKey);
-        syncShiftNotesUiEverywhere(dateKey, shiftIndex);
+        persistShiftNotesAndSync();
+        refreshShiftNotesAfterSave(dateKey, shiftIndex);
     }
 
     function deleteShiftNoteAt(dateKey, shiftIndex, noteIndex, options = {}) {
@@ -20082,10 +21366,10 @@
         notes.splice(noteIndex, 1);
         applyShiftNotesToShift(shift, notes);
         setStoredDayShifts(dateKey, shifts);
-        persistUserShifts();
+        persistShiftNotesAndSync();
 
         if (options.refreshUi !== false) {
-            syncShiftNotesUiEverywhere(dateKey, shiftIndex);
+            refreshShiftNotesAfterSave(dateKey, shiftIndex);
         }
         return true;
     }
@@ -20134,10 +21418,10 @@
         notes.push(next);
         applyShiftNotesToShift(shift, notes);
         setStoredDayShifts(dateKey, shifts);
-        persistUserShifts();
+        persistShiftNotesAndSync();
 
         if (options.refreshUi !== false) {
-            syncShiftNotesUiEverywhere(dateKey, shiftIndex);
+            refreshShiftNotesAfterSave(dateKey, shiftIndex);
         }
         return true;
     }
@@ -20922,11 +22206,8 @@
         }
         const { lunch, dutyPoint } = parseShiftLunchField(enriched?.lunch);
         const display = formatShiftLunchTimeDisplay(enriched, dateKey);
-        if (display === '—') {
+        if (display === '—' || display === 'Не назначен') {
             return { start: '', end: '', noLunch: true, dutyPoint };
-        }
-        if (!lunch && shiftHasNormativeLunchParameter(enriched?.lunch)) {
-            return { start: '', end: '', noLunch: false, dutyPoint, markerLabel: display };
         }
         if (!lunch) {
             return { start: '', end: '', noLunch: true, dutyPoint };
@@ -21044,7 +22325,7 @@
 
     function formatShiftLunchCapsuleDisplay(shift, dateKey) {
         const full = formatShiftLunchTimeDisplay(shift, dateKey);
-        if (!full || full === '—') return '—';
+        if (!full || full === '—' || full === 'Не назначен') return 'Не назначен';
         if (full === 'перерыв на РМ' || /^перерыв\s+на\s+рм$/i.test(full.trim())) return 'РМ';
         const marker = getLunchExclusionMarker(shift?.lunch);
         if (marker === '*' && !shiftLunchHasTimedInterval(shift?.lunch)) return 'РМ';
@@ -21134,7 +22415,7 @@
         const mStart = timeInputValueFromShift(shift.morningWorkStart || morning?.startTime || morning?.reportTime || '');
         const mEnd = timeInputValueFromShift(shift.morningWorkEnd || morning?.endTime || '');
         const showLunchPill = shouldShowShiftTimeLunchPill(shift, dateKey);
-        const lunchFlag = shouldShowLunchBreakBand(shift, dateKey) ? '1' : '0';
+        const lunchFlag = shiftLunchActiveForPayroll(shift, dateKey) ? '1' : '0';
         const isMorningOnly = shiftIsUtrennyayaOnlyRoute(shift, dateKey);
         const isNight = !isMorningOnly && shiftTimePillsIsNightRoute(shift, dateKey);
         const pillsExtraClass = [
@@ -21260,16 +22541,16 @@
         const sync = panel?.querySelector('[data-shift-time-sync]');
         if (!sync || !draft) return;
         const lunch = extractLunchTimesForEditor(draft, dateKey);
-        const lunchVisible = shouldShowLunchBreakBand(draft, dateKey);
-        sync.dataset.lunchEnabled = lunchVisible ? '1' : '0';
+        const lunchPayroll = shiftLunchActiveForPayroll(draft, dateKey);
+        sync.dataset.lunchEnabled = lunchPayroll ? '1' : '0';
         const setVal = (sel, v) => {
             const el = sync.querySelector(sel);
             if (el) el.value = v;
         };
         setVal('[data-summary-start]', timeInputValueFromShift(draft.startTime || draft.reportTime));
         setVal('[data-summary-end]', timeInputValueFromShift(draft.endTime));
-        setVal('[data-summary-lunch-start]', lunchVisible && !lunch.markerLabel ? timeInputValueFromShift(lunch.start) : '');
-        setVal('[data-summary-lunch-end]', lunchVisible && !lunch.markerLabel ? timeInputValueFromShift(lunch.end) : '');
+        setVal('[data-summary-lunch-start]', lunchPayroll && !lunch.markerLabel ? timeInputValueFromShift(lunch.start) : '');
+        setVal('[data-summary-lunch-end]', lunchPayroll && !lunch.markerLabel ? timeInputValueFromShift(lunch.end) : '');
         setVal('[data-summary-morning-start]', timeInputValueFromShift(draft.morningWorkStart || ''));
         setVal('[data-summary-morning-end]', timeInputValueFromShift(draft.morningWorkEnd || ''));
     }
@@ -21545,15 +22826,15 @@
             const syncWrap = panel.querySelector('[data-shift-time-sync]');
             if (syncWrap) {
                 const lunch = extractLunchTimesForEditor(shift, dateKey);
-                const lunchVisible = shouldShowLunchBreakBand(shift, dateKey);
-                syncWrap.dataset.lunchEnabled = lunchVisible ? '1' : '0';
+                const lunchPayroll = shiftLunchActiveForPayroll(shift, dateKey);
+                syncWrap.dataset.lunchEnabled = lunchPayroll ? '1' : '0';
                 const lunchStart = syncWrap.querySelector('[data-summary-lunch-start]');
                 const lunchEnd = syncWrap.querySelector('[data-summary-lunch-end]');
                 if (lunchStart) {
-                    lunchStart.value = lunchVisible && !lunch.markerLabel ? timeInputValueFromShift(lunch.start) : '';
+                    lunchStart.value = lunchPayroll && !lunch.markerLabel ? timeInputValueFromShift(lunch.start) : '';
                 }
                 if (lunchEnd) {
-                    lunchEnd.value = lunchVisible && !lunch.markerLabel ? timeInputValueFromShift(lunch.end) : '';
+                    lunchEnd.value = lunchPayroll && !lunch.markerLabel ? timeInputValueFromShift(lunch.end) : '';
                 }
             }
             syncLunchAddButtonUi(panel, shift, dateKey, editable);
@@ -23811,6 +25092,26 @@
             </div>`;
         }
 
+        const sickKind = window.DaPayrollEngine?.classifyRoute?.(route);
+        if (sickKind === 'sick') {
+            const sickInfo = getSickLeaveDayCalculation(dateKey);
+            const routeField = buildShiftSummaryRouteFieldHtml(route, dateKey, shift, { editable });
+            const sickCard = sickInfo
+                ? buildSickLeaveCardHtml(sickInfo)
+                : '<div class="average-pay-card sick-leave-card"><div class="average-pay-card__meta">Больничный • Уменьшает норму на 8 ч</div></div>';
+            return `
+            <div class="shift-card__panel shift-summary__panel shift-summary__panel--sick-leave" data-shift-summary-panel>
+                <div class="shift-card__row shift-card__row--route shift-card__row--status-quick">
+                    <span class="shift-card__label">Статус</span>
+                    <div class="shift-card__field">${routeField}</div>
+                </div>
+                <div class="shift-card__average-pay-wrap" data-summary-calc aria-live="polite">
+                    ${sickCard}
+                </div>
+                ${renderShiftSummaryNoteHtml(dateKey, shiftIndex, enriched, editable)}
+            </div>`;
+        }
+
         const totalHours = getCalendarShiftHours(enriched, dateKey);
         const shiftPayment = getCalendarShiftPayment(enriched, dateKey);
         const doublePayBadge = shiftShowsRedDayDoubleBadge(enriched, dateKey)
@@ -23943,8 +25244,6 @@
         } else if (isMorningRoute(nextShift.route)) {
             nextShift.lunch = '';
             delete nextShift.lunchBreakVisible;
-        } else if (nextShift.lunchBreakVisible === false) {
-            nextShift.lunch = composeLunchFieldFromEditor('', '', true, null, nextShift.route);
         } else if (routeChanged && route) {
             nextShift.lunchBreakVisible = false;
         }
@@ -24010,8 +25309,8 @@
         const syncWrap = panel.querySelector('[data-shift-time-sync]');
         if (syncWrap) {
             const lunch = extractLunchTimesForEditor(shift, dateKey);
-            const lunchVisible = shouldShowLunchBreakBand(shift, dateKey);
-            syncWrap.dataset.lunchEnabled = lunchVisible ? '1' : '0';
+            const lunchPayroll = shiftLunchActiveForPayroll(shift, dateKey);
+            syncWrap.dataset.lunchEnabled = lunchPayroll ? '1' : '0';
             const morning = getEnrichedMorningShiftForNight(enriched, dateKey);
             const setVal = (sel, v) => {
                 const el = syncWrap.querySelector(sel);
@@ -24019,8 +25318,8 @@
             };
             setVal('[data-summary-start]', timeInputValueFromShift(enriched.startTime || enriched.reportTime));
             setVal('[data-summary-end]', timeInputValueFromShift(enriched.endTime));
-            setVal('[data-summary-lunch-start]', lunchVisible && !lunch.markerLabel ? timeInputValueFromShift(lunch.start) : '');
-            setVal('[data-summary-lunch-end]', lunchVisible && !lunch.markerLabel ? timeInputValueFromShift(lunch.end) : '');
+            setVal('[data-summary-lunch-start]', lunchPayroll && !lunch.markerLabel ? timeInputValueFromShift(lunch.start) : '');
+            setVal('[data-summary-lunch-end]', lunchPayroll && !lunch.markerLabel ? timeInputValueFromShift(lunch.end) : '');
             setVal('[data-summary-morning-start]', timeInputValueFromShift(shift.morningWorkStart || morning?.startTime || morning?.reportTime || ''));
             setVal('[data-summary-morning-end]', timeInputValueFromShift(shift.morningWorkEnd || morning?.endTime || ''));
             syncShiftTimePillsDisplay(panelRoot, shift, dateKey);
@@ -24315,6 +25614,12 @@
         if (isAveragePayShift(enriched)) {
             const avgInfo = getAveragePayCalculation(dateKey);
             rows += `<div class="shift-summary-row shift-summary-row--average-pay"><span>Оплата</span><span class="shift-summary-value">${escapeHtml(formatAveragePayPlainText(avgInfo).replace(/\n/g, ' · '))}</span></div>`;
+        } else if (window.DaPayrollEngine?.classifyRoute?.(route) === 'sick') {
+            const sickInfo = getSickLeaveDayCalculation(dateKey);
+            const sickText = sickInfo
+                ? formatSickLeavePlainText(sickInfo).replace(/\n/g, ' · ')
+                : 'Больничный · Уменьшает норму на 8 ч';
+            rows += `<div class="shift-summary-row shift-summary-row--sick-leave"><span>Оплата</span><span class="shift-summary-value">${escapeHtml(sickText)}</span></div>`;
         } else {
             const totalHours = getCalendarShiftHours(enriched, dateKey);
             rows += calendarSummaryRow('Часов в смене', escapeHtml(formatShiftHoursDisplay(totalHours)));
@@ -24543,21 +25848,10 @@
 
     function setProfilePositionKindFromUi(kind) {
         setProfilePositionKind(kind);
+        invalidatePayrollComputationCaches();
         syncProfilePositionUi(kind);
         closeProfilePositionCombobox();
-        updateProfileScreen();
         window.daCrewApiScheduleProfileUpdate?.();
-        if (calendarSelectedDateKey) {
-            const parts = calendarSelectedDateKey.split('.');
-            if (parts.length === 3) {
-                renderShiftConstructor(
-                    calendarSelectedDateKey,
-                    parseInt(parts[0], 10),
-                    parseInt(parts[1], 10) - 1,
-                    parseInt(parts[2], 10)
-                );
-            }
-        }
     }
 
     function initProfilePositionSelect() {
@@ -24718,9 +26012,6 @@
         const month = parseInt(parts[1], 10) - 1;
         const year = parseInt(parts[2], 10);
         calendarPopulateDayElement(el, d, month, year, dateKey);
-        if (typeof refreshProfileMonthEarningsUi === 'function') {
-            refreshProfileMonthEarningsUi();
-        }
     }
 
     function calendarRenderCalendar(options = {}) {
@@ -24783,6 +26074,7 @@
             reapplyCalendarDaySelection();
             syncCalendarChipSelection();
         }
+        scheduleYandexMetrikaBootstrap();
     }
 
     function calendarChangeMonth(direction) {
@@ -24996,6 +26288,8 @@
     }
 
     function renderShiftConstructor(dateKey, day, month, year) {
+        ensureSprReferenceHydrated();
+        void ensureRouteScheduleReferences();
         const title = document.getElementById('constructorTitle');
         const content = document.getElementById('constructorContent');
         const constructor = document.getElementById('shiftConstructor');
@@ -25415,12 +26709,186 @@
     }
 
     let profileEarningsRefreshTimer = null;
+    const profileQuarterSyncRequested = new Set();
+    const profileMonthLastSyncedAt = Object.create(null);
+    const PROFILE_MONTH_SYNC_COOLDOWN_MS = 90_000;
+    let profileTabReconcilePromise = null;
+    let crewApiMonthPullChain = Promise.resolve();
+
+    function getQuarterMonthKeysForDate(date) {
+        const d = date instanceof Date ? date : new Date();
+        const year = d.getFullYear();
+        const qStartMonth = Math.floor(d.getMonth() / 3) * 3;
+        return [0, 1, 2].map((off) => `${year}-${String(qStartMonth + off + 1).padStart(2, '0')}`);
+    }
+
+    function calendarMonthHasShiftData(monthKey) {
+        if (!monthKey) return false;
+        return Object.keys(shiftsMapForSyncMonth(monthKey)).length > 0;
+    }
+
+    function profileMonthIsSyncedThisSession(monthKey) {
+        return profileQuarterSyncRequested.has(monthKey);
+    }
+
+    function markProfileMonthSynced(monthKey) {
+        if (monthKey && /^\d{4}-\d{2}$/.test(monthKey)) {
+            profileQuarterSyncRequested.add(monthKey);
+        }
+    }
+
+    function setProfileMoneyLoading(active) {
+        const earned = document.getElementById('profileEarnedFact');
+        const schedule = document.getElementById('profileSchedulePay');
+        const on = Boolean(active);
+        earned?.classList.toggle('is-loading', on);
+        schedule?.classList.toggle('is-loading', on);
+        if (earned) earned.toggleAttribute('aria-busy', on);
+        if (schedule) schedule.toggleAttribute('aria-busy', on);
+    }
+
+    function profileMonthSyncCooldownActive(monthKey) {
+        const at = profileMonthLastSyncedAt[monthKey];
+        return Boolean(at && Date.now() - at < PROFILE_MONTH_SYNC_COOLDOWN_MS);
+    }
+
+    function isCrewShiftPullBusy() {
+        return Boolean(localFirstBgReconcileInflight || postAuthCrewSyncInFlight);
+    }
+
+    function enqueueCrewMonthPull(task) {
+        const run = crewApiMonthPullChain.then(() => task());
+        crewApiMonthPullChain = run.catch(() => {});
+        return run;
+    }
+
+    function syncCrewApiMonthQueued(monthKey, options) {
+        return enqueueCrewMonthPull(() => syncCrewApiMonth(monthKey, options));
+    }
+
+    function shouldProfilePullMonth(monthKey) {
+        if (!monthKey) return false;
+        if (profileMonthIsSyncedThisSession(monthKey) && profileMonthSyncCooldownActive(monthKey)) {
+            return hasPendingShiftPersist();
+        }
+        return true;
+    }
+
+    function applyProfileMoneyBreakdownNow() {
+        if (!profileSelectedMonth) return;
+        const year = profileSelectedMonth.getFullYear();
+        const month = profileSelectedMonth.getMonth();
+        applyProfileBreakdownToUi(getProfileMonthBreakdown(year, month));
+    }
+
+    async function ensureQuarterMonthsSynced(anchorDate) {
+        if (!window.DaCrewApi?.isEnabled?.() || !getAuthSessionTab()) return;
+        if (window.isHydratingFromServer) return;
+        if (isCrewShiftPullBusy()) return;
+        if (!calendarUserShiftsLoadedOnce) loadUserShifts();
+        const d = anchorDate instanceof Date ? anchorDate : (profileSelectedMonth || new Date());
+        const anchorKey = formatSyncMonthFromDate(d);
+        const quarterKeys = getQuarterMonthKeysForDate(d);
+        const missing = quarterKeys.filter((monthKey) => {
+            if (monthKey > anchorKey) return false;
+            if (monthKey === anchorKey) return false;
+            if (profileMonthIsSyncedThisSession(monthKey)) return false;
+            if (calendarMonthHasShiftData(monthKey)) return false;
+            return true;
+        });
+        if (!missing.length) return;
+        setCrewSyncIndicator(true, 'Синхронизация…', 'crew-quarter');
+        try {
+            for (const monthKey of missing) {
+                if (isCrewShiftPullBusy()) break;
+                profileQuarterSyncRequested.add(monthKey);
+                try {
+                    await syncCrewApiMonthQueued(monthKey, { replaceShifts: true, includeWall: false });
+                    profileMonthLastSyncedAt[monthKey] = Date.now();
+                } catch (err) {
+                    console.warn('[profile] quarter month backfill', monthKey, err);
+                    profileQuarterSyncRequested.delete(monthKey);
+                }
+                await bgReconcilePause(120);
+            }
+        } finally {
+            setCrewSyncIndicator(false, '', 'crew-quarter');
+        }
+    }
+
+    function profileRefreshAfterShiftDataChange() {
+        invalidateProfileMonthBreakdownCache();
+        clearTimeout(profileEarningsRefreshTimer);
+        profileEarningsRefreshTimer = null;
+        applyProfileMoneyBreakdownNow();
+        refreshPayrollScreenIfVisible();
+    }
+
+    async function runProfileTabDataReconcile() {
+        if (!isProfileScreenVisible() && !isPayrollScreenVisible()) return null;
+        if (!getAuthSessionTab()) return null;
+        if (profileTabReconcilePromise) return profileTabReconcilePromise;
+        if (!calendarUserShiftsLoadedOnce) loadUserShifts();
+
+        const anchor = profileSelectedMonth instanceof Date
+            ? profileSelectedMonth
+            : new Date();
+
+        profileTabReconcilePromise = (async () => {
+            const monthKey = formatSyncMonthFromDate(anchor);
+            const canNetwork = window.DaCrewApi?.isEnabled?.() && !window.isHydratingFromServer;
+
+            if (canNetwork && !isCrewShiftPullBusy() && shouldProfilePullMonth(monthKey)) {
+                setProfileMoneyLoading(true);
+                setCrewSyncIndicator(true, 'Синхронизация…', 'crew-month');
+                try {
+                    if (hasPendingShiftPersist()) {
+                        await flushLocalShiftsBeforeCrewPull();
+                    }
+                    const replaceShifts = !calendarMonthHasShiftData(monthKey);
+                    await syncCrewApiMonthQueued(monthKey, { replaceShifts, includeWall: false });
+                    markProfileMonthSynced(monthKey);
+                    profileMonthLastSyncedAt[monthKey] = Date.now();
+                    profileRefreshAfterShiftDataChange();
+                } catch (err) {
+                    console.warn('[profile] active month sync', err);
+                } finally {
+                    setCrewSyncIndicator(false, '', 'crew-month');
+                    setProfileMoneyLoading(false);
+                }
+            } else {
+                profileRefreshAfterShiftDataChange();
+            }
+
+            if (canNetwork && !isCrewShiftPullBusy()) {
+                void ensureQuarterMonthsSynced(anchor).then(() => {
+                    if (!isProfileScreenVisible() && !isPayrollScreenVisible()) return;
+                    profileRefreshAfterShiftDataChange();
+                });
+            }
+        })();
+
+        profileTabReconcilePromise.finally(() => {
+            profileTabReconcilePromise = null;
+        });
+        return profileTabReconcilePromise;
+    }
+
+    window.runProfileTabDataReconcile = runProfileTabDataReconcile;
+    window.ensureQuarterMonthsSynced = ensureQuarterMonthsSynced;
+
+    function isProfileScreenVisible() {
+        const el = document.getElementById('screen-profile');
+        return Boolean(el && !el.classList.contains('hidden'));
+    }
 
     function refreshProfileMonthEarningsUi() {
         if (!profileSelectedMonth) return;
+        if (!isProfileScreenVisible() && !isPayrollScreenVisible()) return;
         clearTimeout(profileEarningsRefreshTimer);
         profileEarningsRefreshTimer = setTimeout(() => {
             profileEarningsRefreshTimer = null;
+            if (!isProfileScreenVisible() && !isPayrollScreenVisible()) return;
             const year = profileSelectedMonth.getFullYear();
             const month = profileSelectedMonth.getMonth();
             applyProfileBreakdownToUi(getProfileMonthBreakdown(year, month));
@@ -25459,6 +26927,7 @@
             factPay,
             totalPay,
             normHours,
+            effectiveNormHours,
             payrollMonth
         } = breakdown;
 
@@ -25483,7 +26952,8 @@
         }
 
         const normHoursLabelEl = document.getElementById('profileNormHoursLabel');
-        if (normHoursLabelEl) normHoursLabelEl.textContent = formatProfileNormHoursLabel(normHours);
+        const normLabelHours = effectiveNormHours != null ? effectiveNormHours : normHours;
+        if (normHoursLabelEl) normHoursLabelEl.textContent = formatProfileNormHoursLabel(normLabelHours);
     }
 
     function buildProfilePayrollMonthDays(year, month, onlyUpToToday) {
@@ -25523,6 +26993,22 @@
         return days;
     }
 
+    function profileMonthNormReduction(year, monthIndex, preparedDays) {
+        const payrollRole = calendarIsAssistantPosition() ? 'assistant' : 'machinist';
+        const profile = window.DaPayrollProfile?.loadPayrollProfile?.() || {};
+        const days = preparedDays || buildProfilePayrollMonthDays(year, monthIndex, false);
+        const normReduction = window.DaPayrollEngine?.computeNormReductionFromPayrollDays
+            ? DaPayrollEngine.computeNormReductionFromPayrollDays(days, payrollRole, profile)
+            : 0;
+        return normReduction;
+    }
+
+    function profileMonthEffectiveNormHours(year, monthIndex, preparedDays) {
+        const rawNorm = calendarGetWorkHoursNorm(year, monthIndex);
+        const normReduction = profileMonthNormReduction(year, monthIndex, preparedDays);
+        return Math.max(0, Math.round((rawNorm - normReduction) * 10) / 10);
+    }
+
     function buildQuarterStatsForPayroll(year, monthIndex) {
         const months = [monthIndex - 2, monthIndex - 1, monthIndex];
         let factHours = 0;
@@ -25532,8 +27018,8 @@
             let y = year;
             let mi = mo;
             if (mi < 0) { mi += 12; y -= 1; }
-            normHours += calendarGetWorkHoursNorm(y, mi);
             const days = buildProfilePayrollMonthDays(y, mi, false);
+            normHours += profileMonthEffectiveNormHours(y, mi, days);
             days.forEach((day) => {
                 (day.shifts || []).forEach((shift) => {
                     if (shift?.isVirtualMorning) return;
@@ -25613,17 +27099,32 @@
         return digits ? Number(digits) : 0;
     }
 
+    let payrollDependentUiRefreshTimer = null;
+
+    function schedulePayrollDependentUiRefresh(delay = 60) {
+        clearTimeout(payrollDependentUiRefreshTimer);
+        payrollDependentUiRefreshTimer = setTimeout(() => {
+            payrollDependentUiRefreshTimer = null;
+            requestAnimationFrame(() => {
+                if (isProfileScreenVisible()) {
+                    applyProfileMoneyBreakdownNow();
+                }
+                refreshPayrollScreenIfVisible();
+            });
+        }, Math.max(0, Number(delay) || 0));
+    }
+
     function payrollProfileUiHooks() {
         return {
             getIsAssistant: () => calendarIsAssistantPosition(),
             formatAvgSalaryInputDisplay,
             parseMoney: parsePayrollMoneyInput,
+            onRoleChange: () => {
+                schedulePayrollDependentUiRefresh();
+            },
             onAfterChange: () => {
                 invalidatePayrollComputationCaches();
-                refreshProfileMonthEarningsUi();
-                refreshPayrollScreenIfVisible();
-                if (calendarSelectedDateKey) refreshCalendarConstructorForDate(calendarSelectedDateKey);
-                calendarRenderCalendar({ keepSelectedDay: true, skipConstructor: true });
+                schedulePayrollDependentUiRefresh(80);
             }
         };
     }
@@ -25639,6 +27140,12 @@
     }
 
     function getProfileMonthBreakdown(year, month) {
+        const shiftsHash = profileMonthShiftsHash(year, month);
+        const payrollRoleKey = calendarIsAssistantPosition() ? 'assistant' : 'machinist';
+        const cacheKey = `${year}-${month}:${shiftsHash}|${payrollProfileRevision}|${payrollRoleKey}`;
+        if (profileMonthBreakdownCacheKey === cacheKey && profileMonthBreakdownCacheValue) {
+            return profileMonthBreakdownCacheValue;
+        }
         const realToday = new Date();
         const todayDateOnly = new Date(realToday.getFullYear(), realToday.getMonth(), realToday.getDate());
         const isPastMonth = year < realToday.getFullYear()
@@ -25677,6 +27184,9 @@
 
         const normHours = calendarGetWorkHoursNorm(year, month);
         const fullMonthDetail = computeProfilePayrollDetailed(year, month, { onlyUpToToday: false });
+        const effectiveNormHours = fullMonthDetail?.effectiveNormHours != null
+            ? fullMonthDetail.effectiveNormHours
+            : profileMonthEffectiveNormHours(year, month);
         const totalPay = fullMonthDetail ? Math.round(fullMonthDetail.netPay || 0) : 0;
         let factPay = 0;
         let planPay = 0;
@@ -25691,7 +27201,7 @@
             planPay = Math.max(0, totalPay - factPay);
         }
 
-        return {
+        const result = {
             isPastMonth,
             isFutureMonth,
             isCurrentMonth: !isPastMonth && !isFutureMonth,
@@ -25702,8 +27212,12 @@
             planPay,
             totalPay,
             normHours,
+            effectiveNormHours,
             payrollMonth: null
         };
+        profileMonthBreakdownCacheKey = cacheKey;
+        profileMonthBreakdownCacheValue = result;
+        return result;
     }
 
     function applyProfilePayrollMonthToUi(payrollMonth) {
@@ -26043,7 +27557,7 @@
         });
     }
 
-    async function refreshProfileEmailFromServer() {
+    async function refreshProfileEmailFromServer(options = {}) {
         const el = document.getElementById('profileAccountEmail');
         if (!el) return null;
         const jwt = window.DaAuthSession?.getJwt?.();
@@ -26052,15 +27566,26 @@
             el.dataset.source = 'none';
             return null;
         }
+        const storedUser = window.DaAuthSession?.getStoredUser?.();
+        const storedEmail = String(storedUser?.email || '').trim();
+        const force = options.force === true;
+        const needFresh = force || !storedEmail || !window.DaAuthSession?.hasVerifiedEmailOnAccount?.();
+        if (storedEmail && !needFresh) {
+            el.textContent = storedEmail;
+            const receiptValue = document.getElementById('profileReceiptEmailValue');
+            if (receiptValue) receiptValue.textContent = storedEmail;
+            el.dataset.source = 'cache';
+            return { ok: true, user: storedUser };
+        }
         if (!window.DaAuthSession?.fetchMe) {
-            el.textContent = '—';
-            el.dataset.source = 'unsupported';
-            return null;
+            el.textContent = storedEmail || '—';
+            el.dataset.source = storedEmail ? 'cache' : 'unsupported';
+            return storedUser ? { ok: true, user: storedUser } : null;
         }
         el.dataset.state = 'loading';
         const started = performance.now();
         try {
-            const data = await window.DaAuthSession.fetchMe({ force: false });
+            const data = await window.DaAuthSession.fetchMe({ force });
             const email = String(data?.user?.email || '').trim();
             el.textContent = email || '—';
             const receiptValue = document.getElementById('profileReceiptEmailValue');
@@ -26079,17 +27604,26 @@
         }
     }
 
-    function updateProfileScreen() {
+    function updateProfileScreen(options = {}) {
         const tab = getAuthSessionTab();
         if (!tab) return;
 
-        loadUserShifts();
+        if (!calendarUserShiftsLoadedOnce) {
+            loadUserShifts();
+        }
 
         const fio = getStoredProfileName() || 'Сотрудник';
 
         const year = profileSelectedMonth.getFullYear();
         const month = profileSelectedMonth.getMonth();
-        refreshProfileMonthEarningsUi();
+        if (isProfileScreenVisible() || isPayrollScreenVisible()) {
+            if (options.skipProfileMoneySync) {
+                refreshProfileMonthEarningsUi();
+            } else {
+                applyProfileMoneyBreakdownNow();
+                void runProfileTabDataReconcile();
+            }
+        }
         updateProfileMonthSelectorUi();
 
         const nameInput = document.getElementById('profileUserNameInput');
@@ -26101,7 +27635,15 @@
         refreshProfileAvatarUi();
         syncProfilePositionUi();
         if (tabEl) tabEl.textContent = `Таб. № ${tab}`;
-        void refreshProfileEmailFromServer();
+        if (options.skipEmailRefresh) {
+            const storedEmail = String(window.DaAuthSession?.getStoredUser?.()?.email || '').trim();
+            const el = document.getElementById('profileAccountEmail');
+            if (el && storedEmail) el.textContent = storedEmail;
+        } else if (window.__daCalendarFirstPaintDone) {
+            scheduleAfterFirstPaint(() => void refreshProfileEmailFromServer());
+        } else {
+            void refreshProfileEmailFromServer();
+        }
         syncProfileEmailBindBanner();
 
         renderNearestShift();
@@ -26115,10 +27657,14 @@
         if (receiptInput && storedEmail && document.activeElement !== receiptInput) {
             receiptInput.value = storedEmail;
         }
-        if (!window.isHydratingFromServer) {
-            void window.DaSubscription?.refreshMe?.();
-        }
         window.DaSubscription?.updateHeaderPills?.();
+        if (!options.skipSubscriptionRefresh && !window.isHydratingFromServer && window.DaSubscription?.refreshMe) {
+            scheduleAfterFirstPaint(() => {
+                void window.DaSubscription.refreshMe({ force: false }).then(() => {
+                    window.DaSubscription?.updateHeaderPills?.();
+                });
+            });
+        }
         requestAnimationFrame(applyProfileTextFit);
     }
 

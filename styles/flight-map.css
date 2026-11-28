@@ -792,13 +792,13 @@
 }
 
 /* Шапка «Полётная»: 2 строки (часы+скорость | событие) */
-#screen-schedule .route-sticky-header-wrap .clock-wrap.is-flight-header {
+#globalAppHeader .clock-wrap.is-flight-header {
     padding: 6px 12px !important;
     gap: 1px;
     max-width: min(100%, 13.5rem);
 }
 
-#screen-schedule .clock-wrap__time-row {
+#globalAppHeader .clock-wrap__time-row {
     display: flex;
     align-items: center;
     justify-content: center;
@@ -806,14 +806,14 @@
     max-width: 100%;
 }
 
-#screen-schedule .clock-wrap.is-flight-header .clock-wrap__time {
+#globalAppHeader .clock-wrap.is-flight-header .clock-wrap__time {
     font-size: 1.05rem;
     font-weight: 700;
     font-variant-numeric: tabular-nums;
     line-height: 1.1;
 }
 
-#screen-schedule .clock-speed-pill {
+#globalAppHeader .clock-speed-pill {
     flex-shrink: 0;
     padding: 2px 7px;
     border-radius: 6px;
@@ -825,7 +825,7 @@
     line-height: 1.15;
 }
 
-#screen-schedule .clock-wrap.is-flight-header .clock-wrap__sub#scheduleMotionBadge {
+#globalAppHeader .clock-wrap.is-flight-header .clock-wrap__sub#scheduleMotionBadge {
     margin-top: 1px;
     max-width: 100%;
     font-size: 12px;
@@ -836,10 +836,10 @@
     text-overflow: ellipsis;
 }
 
-#screen-schedule .clock-wrap.is-flight-header .clock-wrap__sub#scheduleMotionBadge.clock-wrap__sub--dwell {
+#globalAppHeader .clock-wrap.is-flight-header .clock-wrap__sub#scheduleMotionBadge.clock-wrap__sub--dwell {
     color: rgba(56, 189, 248, 0.92);
 }
 
-#screen-schedule .clock-wrap.is-flight-header .clock-wrap__sub#scheduleMotionBadge.clock-wrap__sub--danger {
+#globalAppHeader .clock-wrap.is-flight-header .clock-wrap__sub#scheduleMotionBadge.clock-wrap__sub--danger {
     color: #f87171;
 }

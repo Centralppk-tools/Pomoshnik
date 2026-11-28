@@ -136,11 +136,21 @@
         }
     }
 
-    function persistAndRefresh(hooks) {
+    let afterChangeTimer = null;
+
+    function scheduleAfterChange(hooks, delay = 0) {
+        clearTimeout(afterChangeTimer);
+        afterChangeTimer = setTimeout(() => {
+            afterChangeTimer = null;
+            if (typeof hooks.onAfterChange === 'function') hooks.onAfterChange();
+        }, Math.max(0, Number(delay) || 0));
+    }
+
+    function persistAndRefresh(hooks, options = {}) {
         const state = readStateFromDom(hooks);
         global.DaPayrollProfile?.savePayrollProfile?.(state);
         renderLiveCard(computeLivePreview(state, hooks.getIsAssistant?.()), hooks);
-        if (typeof hooks.onAfterChange === 'function') hooks.onAfterChange();
+        scheduleAfterChange(hooks, options.delayHeavyRefresh);
         markPayrollSettingsUnsaved();
     }
 
@@ -163,7 +173,7 @@
         const state = readStateFromDom(hooks);
         global.DaPayrollProfile?.savePayrollProfile?.(state);
         renderLiveCard(computeLivePreview(state, hooks.getIsAssistant?.()), hooks);
-        if (typeof hooks.onAfterChange === 'function') hooks.onAfterChange();
+        scheduleAfterChange(hooks);
 
         if (!global.DaCrewApi?.isEnabled?.()) {
             setPayrollSaveStatus('Синхронизация с сервером отключена', 'is-error');
@@ -238,10 +248,10 @@
             const el = document.getElementById(id);
             if (!el || el.dataset.bound === '1') return;
             el.dataset.bound = '1';
-            const fire = () => persistAndRefresh(hooks);
+            const fire = () => persistAndRefresh(hooks, { delayHeavyRefresh: 220 });
             el.addEventListener('change', fire);
             el.addEventListener('blur', fire);
-            el.addEventListener('input', () => persistAndRefresh(hooks));
+            el.addEventListener('input', fire);
         });
     }
 
@@ -332,6 +342,7 @@
     function refreshForRoleChange(hooks) {
         syncRoleVisibility(hooks);
         fillUiFromProfile(hooks);
+        if (typeof hooks.onRoleChange === 'function') hooks.onRoleChange();
     }
 
     global.DaPayrollProfileUi = {

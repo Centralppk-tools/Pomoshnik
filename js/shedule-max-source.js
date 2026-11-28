@@ -28,6 +28,9 @@
     const dayStopsBundleUnavailable = Object.create(null);
     const FETCH_TIMEOUT_MS = 4500;
     const BUNDLE_FETCH_TIMEOUT_MS = 12000;
+    const STOPS_BUNDLE_SWR_MS = 3 * 60 * 60 * 1000;
+    const TRAINS_STOPS_SYNC_KEY = 'trains-stops';
+    const TRAINS_STOPS_SYNC_LABEL = 'Сверка ниток…';
     const DAY_CACHE_NAME = 'da_shedulemax_tpl_v3';
     const ROUTE_STOP_LS = 'da_route_stop_v1:';
     const ROUTE_UPDATED_LS = 'da_route_updated_at';
@@ -208,34 +211,173 @@
         return null;
     }
 
+    function todayIsoLocal() {
+        const d = new Date();
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, '0');
+        const dd = String(d.getDate()).padStart(2, '0');
+        return `${y}-${m}-${dd}`;
+    }
+
+    function isStopsBundleV1(bundle) {
+        return Boolean(bundle && bundle.format === 'stops_bundle_v1');
+    }
+
+    function armTrainsStopsSyncIndicator() {
+        global.setCrewSyncIndicator?.(true, TRAINS_STOPS_SYNC_LABEL, TRAINS_STOPS_SYNC_KEY);
+    }
+
+    function releaseTrainsStopsSyncIndicator() {
+        global.setCrewSyncIndicator?.(false, '', TRAINS_STOPS_SYNC_KEY);
+    }
+
+    function clearTrainStopsMemForDay(day) {
+        const prefix = `${String(day || '').trim().slice(0, 10)}|`;
+        if (!prefix || prefix === '|') return;
+        Object.keys(trainStopsMem).forEach((memKey) => {
+            if (memKey.startsWith(prefix)) delete trainStopsMem[memKey];
+        });
+    }
+
+    function invalidateDayBundleMemFromToday() {
+        const today = todayIsoLocal();
+        Object.keys(dayBundleMem).forEach((day) => {
+            if (String(day).slice(0, 10) >= today) delete dayBundleMem[day];
+        });
+    }
+
+    function applyStopsBundleToCaches(key, payload, oldBundle, contentChanged) {
+        global.DaReferenceCache?.putStopsBundleByDay?.(key, payload);
+        const storageKey = global.DaReferenceCache?.stopsBundleStorageKey?.(key);
+        const record = (storageKey && global.DaReferenceCache?.getSync)
+            ? global.DaReferenceCache.getSync(storageKey)
+            : { ...payload, cachedAt: Date.now() };
+        dayBundleMem[key] = record;
+        if (contentChanged) {
+            clearTrainStopsMemForDay(key);
+            global.SheduleMaxSource?.markRouteDataUpdated?.();
+            global.notifyStopsBundleRevalidated?.(key);
+        }
+    }
+
+    async function resolveStopsBundleFromCaches(key) {
+        if (isStopsBundleV1(dayBundleMem[key])) return dayBundleMem[key];
+        if (!global.DaReferenceCache?.getStopsBundleByDay) return null;
+        try {
+            const cached = await global.DaReferenceCache.getStopsBundleByDay(key);
+            if (isStopsBundleV1(cached)) {
+                dayBundleMem[key] = cached;
+                return cached;
+            }
+        } catch (_) { /* */ }
+        return null;
+    }
+
+    function scheduleStopsBundleBackgroundRevalidate(key, oldBundle) {
+        const online = typeof navigator === 'undefined' || navigator.onLine !== false;
+        if (!online || dayBundleInflight[key]) return;
+        void fetchDayStopsBundleFromNetwork(key, {
+            fresh: false,
+            background: true,
+            showSyncIndicator: true,
+            oldBundle,
+        });
+    }
+
     async function loadDayStopsBundle(day, fresh) {
         const key = String(day || '').trim().slice(0, 10);
         if (!key || !remoteStorageEnabled()) return null;
-        if (!fresh && dayStopsBundleUnavailable[key]) return null;
-        if (!fresh && dayBundleMem[key]) return dayBundleMem[key];
+        if (fresh) {
+            return fetchDayStopsBundleFromNetwork(key, {
+                fresh: true,
+                background: false,
+                showSyncIndicator: true,
+            });
+        }
+        if (dayStopsBundleUnavailable[key]) return null;
+
+        const today = todayIsoLocal();
+        const isPastDay = key < today;
+        let cached = await resolveStopsBundleFromCaches(key);
+
+        if (isPastDay) {
+            return cached;
+        }
+
+        if (isStopsBundleV1(cached)) {
+            const cachedAt = Number(cached.cachedAt) || 0;
+            const stale = Date.now() - cachedAt > STOPS_BUNDLE_SWR_MS;
+            if (stale) {
+                scheduleStopsBundleBackgroundRevalidate(key, cached);
+            }
+            return cached;
+        }
+
+        if (dayBundleInflight[key]) return dayBundleInflight[key];
+        const loadMissingBundle = ({ signal } = {}) => fetchDayStopsBundleFromNetwork(key, {
+            fresh: false,
+            background: false,
+            showSyncIndicator: true,
+            signal,
+        });
+        if (global.DaLoad?.runBlockingSession) {
+            return global.DaLoad.runBlockingSession({
+                id: `stops-${key}`,
+                title: 'Загрузка маршрута…',
+                label: TRAINS_STOPS_SYNC_LABEL,
+                offlineLabel: 'Открыть офлайн',
+            }, loadMissingBundle);
+        }
+        return loadMissingBundle();
+    }
+
+    function fetchDayStopsBundleFromNetwork(key, options = {}) {
+        const opts = options && typeof options === 'object' ? options : {};
+        const fresh = opts.fresh === true;
+        const background = opts.background === true;
+        const showSyncIndicator = opts.showSyncIndicator !== false;
         if (dayBundleInflight[key]) return dayBundleInflight[key];
         const path = stopsBundleObjectPath(key);
-        if (!path) return null;
+        if (!path) return Promise.resolve(null);
         const bust = fresh ? `?t=${Date.now()}` : '';
         const url = s3Url(`${path}${bust}`);
-        dayBundleInflight[key] = readJson(url, BUNDLE_FETCH_TIMEOUT_MS, { fresh: Boolean(fresh) })
-            .then((payload) => {
-                delete dayBundleInflight[key];
-                if (payload?.format === 'stops_bundle_v1') {
-                    dayBundleMem[key] = payload;
-                    return payload;
+        if (!url) return Promise.resolve(null);
+
+        dayBundleInflight[key] = (async () => {
+            let indicatorArmed = false;
+            if (showSyncIndicator) {
+                armTrainsStopsSyncIndicator();
+                indicatorArmed = true;
+            }
+            try {
+                const payload = await readJson(url, BUNDLE_FETCH_TIMEOUT_MS, {
+                    fresh: Boolean(fresh),
+                    signal: opts.signal,
+                });
+                if (!isStopsBundleV1(payload)) {
+                    if (!background) dayStopsBundleUnavailable[key] = true;
+                    return background ? (dayBundleMem[key] || null) : null;
                 }
-                dayStopsBundleUnavailable[key] = true;
-                return null;
-            })
-            .catch((err) => {
-                delete dayBundleInflight[key];
-                dayStopsBundleUnavailable[key] = true;
-                if (err?.code !== 'NOT_FOUND') {
-                    console.warn('[shedule-max] day bundle miss', key, err?.code || err?.message);
+                const oldBundle = opts.oldBundle || dayBundleMem[key]
+                    || await global.DaReferenceCache?.getStopsBundleByDay?.(key);
+                const contentChanged = String(oldBundle?.updatedAt || '') !== String(payload.updatedAt || '');
+                applyStopsBundleToCaches(key, payload, oldBundle, contentChanged);
+                delete dayStopsBundleUnavailable[key];
+                return dayBundleMem[key] || payload;
+            } catch (err) {
+                if (!background && err?.name !== 'AbortError') {
+                    dayStopsBundleUnavailable[key] = true;
+                    if (err?.code !== 'NOT_FOUND') {
+                        console.warn('[shedule-max] day bundle miss', key, err?.code || err?.message);
+                    }
                 }
-                return null;
-            });
+                return background ? (dayBundleMem[key] || null) : null;
+            } finally {
+                if (indicatorArmed) releaseTrainsStopsSyncIndicator();
+            }
+        })().finally(() => {
+            delete dayBundleInflight[key];
+        });
         return dayBundleInflight[key];
     }
 
@@ -520,7 +662,15 @@
     async function readJson(url, timeoutMs = FETCH_TIMEOUT_MS, options = {}) {
         const fresh = options.fresh === true;
         const controller = new AbortController();
-        const timer = global.setTimeout(() => controller.abort(), timeoutMs);
+        const externalSignal = options.signal;
+        let timedOut = false;
+        const forwardAbort = () => controller.abort(externalSignal?.reason);
+        if (externalSignal?.aborted) forwardAbort();
+        else externalSignal?.addEventListener?.('abort', forwardAbort, { once: true });
+        const timer = global.setTimeout(() => {
+            timedOut = true;
+            controller.abort();
+        }, timeoutMs);
         let res;
         const fetchFn = global.AppDataSource?.fetchResource || fetch;
         try {
@@ -530,6 +680,7 @@
                 timeoutMs,
             });
         } catch (err) {
+            if (err?.name === 'AbortError' && !timedOut) throw err;
             const fail = new Error(
                 err?.name === 'AbortError'
                     ? 'Превышено время ожидания расписания'
@@ -540,6 +691,7 @@
             throw fail;
         } finally {
             global.clearTimeout(timer);
+            externalSignal?.removeEventListener?.('abort', forwardAbort);
         }
         if (res.status === 404) {
             const miss = new Error('Файл расписания ещё не создан');
@@ -582,7 +734,10 @@
             const cached = await readCachedJson(url);
             if (cached) return cached;
         }
-        return readJson(url, FETCH_TIMEOUT_MS, { fresh: forceRefresh });
+        return readJson(url, FETCH_TIMEOUT_MS, {
+            fresh: forceRefresh,
+            signal: options.signal,
+        });
     }
 
     function mapBoardTrains(payload, date, direction) {
@@ -609,13 +764,32 @@
     }
 
     async function fetchYaroslavlBoard(date, options = {}) {
-        const errors = [];
-        const payloadTrains = await Promise.all(
-            DIRS.map((direction) => fetchBoardDirection(date, direction, errors, options)),
+        if (!remoteStorageEnabled()) throw new Error(`Табло ${date} недоступно`);
+        const url = s3Url(scheduleObjectPath(date));
+        const forceRefresh = options.forceRefresh === true;
+        const cached = forceRefresh ? null : await readCachedJson(url);
+        let payload = cached;
+        if (!payload) {
+            const loadBoard = ({ signal } = {}) => readBoardPayload(url, { ...options, signal });
+            payload = global.DaLoad?.runBlockingSession
+                ? await global.DaLoad.runBlockingSession({
+                    id: `board-${date}`,
+                    title: 'Загрузка табло…',
+                    label: TRAINS_STOPS_SYNC_LABEL,
+                    offlineLabel: 'Открыть офлайн',
+                }, loadBoard)
+                : await loadBoard();
+        } else if (!forceRefresh) {
+            armTrainsStopsSyncIndicator();
+            void readBoardPayload(url, { forceRefresh: true })
+                .catch(() => {})
+                .finally(releaseTrainsStopsSyncIndicator);
+        }
+        const schedule = mergeBoardTrainLists(
+            DIRS.map((direction) => mapBoardTrains(payload, date, direction)),
         );
-        const schedule = mergeBoardTrainLists(payloadTrains);
         if (schedule.length) return schedule;
-        throw errors[0] || new Error(`Табло ${date} недоступно`);
+        throw new Error(`Табло ${date} недоступно`);
     }
 
     function mergeBoardTrainLists(payloadTrains) {
@@ -1003,5 +1177,6 @@
         enabled() {
             return remoteStorageEnabled();
         },
+        invalidateDayBundleMemFromToday,
     };
 })(window);

@@ -82,7 +82,7 @@
     function absenceNormHours(kind, scheduled) {
         const h = scheduled > 0 ? scheduled : 8;
         if (['sick', 'vacation', 'study_leave', 'donor', 'medical', 'study', 'substitute'].includes(kind)) return h;
-        if (kind === 'od') return 0;
+        if (kind === 'od') return 8;
         if (kind === 'attendance' || kind === 'briefing') return Math.min(h, kind === 'attendance' ? 2 : h);
         return 0;
     }
@@ -132,12 +132,22 @@
         if (kind === 'briefing' || kind === 'attendance') {
             const capHours = kind === 'attendance' ? Math.min(workHours, 2) : workHours;
             const base = capHours * chts;
-            return { total: Math.round(base), components: { kind, tariff: base, baseBare: base } };
+            const holidayExtra = holidayH > 0 ? holidayH * chts * (C.holidayPremium || 1) : 0;
+            const subtotal = base + holidayExtra;
+            return {
+                total: Math.round(subtotal),
+                components: { kind, tariff: base, baseBare: base, holidayExtra }
+            };
         }
 
         if (kind === 'to') {
             const base = workHours * chts;
-            return { total: Math.round(base), components: { kind, tariff: base, baseBare: base } };
+            const holidayExtra = holidayH > 0 ? holidayH * chts * (C.holidayPremium || 1) : 0;
+            const subtotal = base + holidayExtra;
+            return {
+                total: Math.round(subtotal),
+                components: { kind, tariff: base, baseBare: base, holidayExtra }
+            };
         }
 
         const baseBare = workHours * chts;
@@ -271,6 +281,38 @@
         return ta - tb;
     }
 
+    function computeNormReductionFromPayrollDays(days, role, profile) {
+        const roleId = normalizeRole(role);
+        let normReduction = 0;
+        (days || []).forEach((day) => {
+            const h = day.hooks || {};
+            (day.shifts || []).forEach((shift) => {
+                if (shift?.isVirtualMorning) return;
+                const enriched = typeof h.enrichShift === 'function' ? h.enrichShift(shift, day.dateKey) : shift;
+                if (h.isAveragePay?.(enriched)) return;
+                const route = enriched?.route || enriched?.name || '';
+                const kind = classifyRoute(route);
+                const workH = Number(h.getWorkHours?.(enriched, day.dateKey)) || 0;
+                const parts = parseDateKeyParts(day.dateKey);
+                const accr = computeShiftAccrual({
+                    role: roleId,
+                    profile: profile || profileApi()?.loadPayrollProfile?.() || {},
+                    route,
+                    routeKind: kind,
+                    workHours: workH,
+                    nightHours: 0,
+                    holidayExtraHours: 0,
+                    isWorkShift: kind === 'work',
+                    mcdIntensity: false,
+                    averageHourly: 0,
+                    dayOfMonth: parts?.day || 0
+                });
+                if (accr.components?.normDelta) normReduction += accr.components.normDelta;
+            });
+        });
+        return normReduction;
+    }
+
     function collectSickEmployerPay(sickDates, profile, sickRate, avgDaily) {
         if (!sickDates.length || !(avgDaily > 0)) return { employer: 0, sfr: 0 };
         const sorted = sickDates.slice().sort(compareDateKeys);
@@ -392,10 +434,10 @@
                 const workH = Number(h.getWorkHours?.(enriched, day.dateKey)) || 0;
                 const nightH = Number(h.getNightHours?.(enriched, day.dateKey)) || 0;
                 let holidayH = 0;
-                if (kind === 'work' && !h.shiftSkipsRed?.(enriched)) {
+                if (!h.shiftSkipsRed?.(enriched)) {
                     if (typeof h.getHolidayExtraHours === 'function') {
                         holidayH = Number(h.getHolidayExtraHours(enriched, day.dateKey)) || 0;
-                    } else if (h.isRedDay?.(day.dateKey)) {
+                    } else if (kind === 'work' && h.isRedDay?.(day.dateKey)) {
                         holidayH = workH;
                     }
                 }
@@ -521,10 +563,12 @@
 
     global.DaPayrollEngine = {
         classifyRoute,
+        isDayRoute,
         computeShiftAccrual,
         computeShiftTotal,
         computeMonthPayroll,
         computePayrollMonthDetailed,
+        computeNormReductionFromPayrollDays,
         getRoleConfig,
         normalizeRole,
         progressiveNdfl,

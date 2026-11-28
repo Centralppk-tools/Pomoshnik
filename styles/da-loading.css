@@ -1,9 +1,17 @@
-/* Полноэкранный boot-shell снят — индикация в .crew-sync-badge у часов */
+/* Boot-shell только на старте с сохранённой сессией (html.da-auth-booting), иначе скрыт */
 #daLoadShell,
 .da-load-shell {
     display: none !important;
     visibility: hidden !important;
     pointer-events: none !important;
+}
+
+html.da-auth-booting #daLoadShell.da-load-shell,
+html.da-blocking-loading #daLoadShell.da-load-shell {
+    display: flex !important;
+    visibility: visible !important;
+    pointer-events: auto !important;
+    z-index: 5100;
 }
 
 .da-load-shell {
@@ -195,6 +203,24 @@
     color: #0f172a;
     cursor: pointer;
     background: linear-gradient(135deg, var(--brand-grad-light, #06c785), var(--brand-grad-dark, #024c4e));
+}
+
+.da-load-shell__offline {
+    appearance: none;
+    min-height: 42px;
+    padding: 10px 20px;
+    border: 1px solid rgba(6, 199, 133, 0.5);
+    border-radius: 999px;
+    background: rgba(6, 199, 133, 0.12);
+    color: #d1fae5;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.da-load-shell__offline[hidden] {
+    display: none !important;
 }
 
 .da-load-shell__reset:disabled {

@@ -1921,8 +1921,8 @@ body:has(#instrPdfOverlay:not([hidden])) .instr-fab-wrap {
     }
 
     #screen-instructions .instructions-app-wrap {
-        min-height: 100dvh;
-        max-height: 100dvh;
+        min-height: calc(100dvh - var(--global-header-h, 64px));
+        max-height: calc(100dvh - var(--global-header-h, 64px));
     }
 
     #screen-instructions .screen-card--instructions {
@@ -2023,8 +2023,8 @@ body:has(#instrPdfOverlay:not([hidden])) .instr-fab-wrap {
 }
 
 #screen-instructions .instr-sticky-header-wrap {
-    position: relative;
-    top: auto;
+    position: sticky;
+    top: var(--global-header-h, 64px);
     z-index: 30;
     grid-row: 1;
     flex-shrink: 0;
