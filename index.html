@@ -118,7 +118,7 @@
     .route-pending-mark__icon{color:#f59e0b}
     </style>
     <link rel="stylesheet" href="styles/schedule.css?v=5.3.4">
-    <link rel="stylesheet" href="styles/calendar.css?v=5.3.4">
+    <link rel="stylesheet" href="styles/calendar.css?v=5.5.0">
     <link rel="stylesheet" href="styles/profile.css?v=5.3.11">
     <link rel="stylesheet" href="styles/responsive.css?v=5.3.4">
     <link rel="stylesheet" href="styles/auth.css?v=5.3.6k">
@@ -225,10 +225,34 @@
 <div id="shiftHoursUpdateOverlay" class="app-release-overlay shift-hours-update-overlay" hidden aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="shiftHoursUpdateTitle">
     <div class="app-release-box">
         <p class="app-release-kicker">Справочник смен</p>
-        <h2 id="shiftHoursUpdateTitle" class="app-release-title">Обновлены часы смен</h2>
+        <h2 id="shiftHoursUpdateTitle" class="app-release-title">Обновление часы смен</h2>
         <p class="app-release-version" id="shiftHoursUpdateUntil"></p>
         <ul class="app-release-list" id="shiftHoursUpdateList"></ul>
         <button type="button" class="app-release-btn" id="shiftHoursUpdateDismissBtn">Понятно, проверю</button>
+    </div>
+</div>
+
+<div id="shiftSingleTimeModal" class="da-mini-modal-overlay" hidden aria-hidden="true">
+    <div class="da-mini-modal" role="dialog" aria-modal="true" aria-labelledby="shiftSingleTimeModalTitle">
+        <div class="da-mini-modal__head">
+            <h4 id="shiftSingleTimeModalTitle" class="da-mini-modal__title">Время смены Д</h4>
+            <button type="button" class="da-mini-modal__close" data-shift-single-time-close aria-label="Закрыть">✕</button>
+        </div>
+        <div class="da-mini-modal__inputs">
+            <label class="da-mini-modal__field">
+                <span class="da-mini-modal__label">Начало</span>
+                <input type="text" class="da-mini-modal__input" data-shift-time-input data-shift-single-start inputmode="numeric" maxlength="5" autocomplete="off" spellcheck="false" value="12:00">
+            </label>
+            <span class="da-mini-modal__dash" aria-hidden="true">—</span>
+            <label class="da-mini-modal__field">
+                <span class="da-mini-modal__label">Конец</span>
+                <input type="text" class="da-mini-modal__input" data-shift-time-input data-shift-single-end inputmode="numeric" maxlength="5" autocomplete="off" spellcheck="false" value="21:00">
+            </label>
+        </div>
+        <div class="da-mini-modal__actions">
+            <button type="button" class="da-mini-modal__btn-clear" data-shift-single-clear-lunch hidden>Без обеда</button>
+            <button type="button" class="da-mini-modal__btn-save" data-shift-single-save>Сохранить</button>
+        </div>
     </div>
 </div>
 
@@ -1704,8 +1728,8 @@
     const AVG_PAY_LOOKBACK_DAYS = 90;
     const AVG_PAY_MIN_CLOSED_SHIFTS = 5;
     const APP_LAST_SEEN_VERSION_KEY = 'appLastSeenVersion';
-    const APP_RELEASE_VERSION = '5.4.1';
-    const CLIENT_CACHE_VERSION = 'da_v5_4_0';
+    const APP_RELEASE_VERSION = '5.5.0';
+    const CLIENT_CACHE_VERSION = 'da_v5_5_0';
     /** Фаза 1: серверный расчёт — сверка с локальным движком, UI не меняется. */
     const ENABLE_SERVER_PREVIEW_SHADOW = false;
     let shiftPreviewShadowInflight = new Set();
@@ -2404,8 +2428,8 @@
         const morningTemplate = findShiftTemplate(depotShiftTemplates, morningRoute, dateKey);
         const base = {
             route: morningRoute,
-            startTime: localMorning?.startTime || morningTemplate?.startTime || '',
-            endTime: localMorning?.endTime || morningTemplate?.endTime || '',
+            startTime: nightShift.morningWorkStart || localMorning?.startTime || morningTemplate?.startTime || '',
+            endTime: nightShift.morningWorkEnd || localMorning?.endTime || morningTemplate?.endTime || '',
             lunch: localMorning?.lunch || morningTemplate?.lunch || '',
         };
         return enrichShiftFromDepotTemplate(base, dateKey);
@@ -5307,10 +5331,15 @@
         return { lunch: remainder, dutyPoint };
     }
 
+    function shiftHasNormativeLunchParameter(raw) {
+        const source = String(raw ?? '').trim();
+        return Boolean(source && source !== '—' && source !== '-');
+    }
+
     function isShiftLunchFieldEmpty(raw) {
         const source = String(raw ?? '').trim();
         if (!source || source === '—' || source === '-') return true;
-        if (/^\*+$/.test(source)) return true;
+        if (/^\*+$/.test(source)) return false;
         const { lunch } = parseShiftLunchField(source);
         if (!lunch) return true;
         const times = (String(lunch).match(/\d{1,2}:\d{2}/g) || []).map(normalizeShiftTimeToken);
@@ -11217,14 +11246,13 @@
         version: APP_RELEASE_VERSION,
         title: 'Что нового',
         tags: [
-            'Подписка',
-            'Маршрут'
+            'Календарь'
         ],
         highlights: [
-            'Фикс обеда — час не входит в рабочее время смены',
-            'Подписи маршрута туда/обратно на вкладке «Маршрут»',
-            'Смена маршрута в карточке дня без удаления смены',
-            'Рекуррент Robokassa отключён до подключения в кабинете'
+            'Проведена обширная работа с календарём',
+            'Созданы карточки со временем для более интуитивного ввода данных',
+            'Подчинены баги с обедами и двойными ночями (теперь всё работает идеально)',
+            'Обновлены часы смен'
         ],
         telegramUrl: APP_TELEGRAM_URL,
         telegramHint: 'Чтобы быть в курсе обновлений и не пропустить новые версии — присоединяйтесь к нашей группе в Telegram'
@@ -12285,7 +12313,7 @@
             window.location.reload();
         });
 
-        navigator.serviceWorker.register('./sw.js?v=5.4.1')
+        navigator.serviceWorker.register('./sw.js?v=5.5.0')
             .then((registration) => {
                 console.info('[ЦППК] Service Worker зарегистрирован:', registration.scope);
                 watchServiceWorkerUpdate(registration);
@@ -15839,6 +15867,7 @@
             loadedUntilLabel: cached.loadedUntilLabel || null,
             lastUploadLabel: cached.lastUploadLabel || null,
             activeNormativeId: cached.activeNormativeId || null,
+            activeNormativeFrom: cached.activeNormativeFrom || null,
             activeNormativeSummary: cached.activeNormativeSummary || null,
             lastWriteAt: cached.lastWriteAt || null,
         };
@@ -16109,13 +16138,20 @@
         const enriched = dateKey ? enrichShiftFromDepotTemplate(shift, dateKey) : shift;
         if (isMorningRoute(enriched?.route)) return '—';
 
-        const { lunch } = parseShiftLunchField(enriched?.lunch);
-        if (!lunch) return '—';
+        const lunchRaw = String(enriched?.lunch ?? '').trim();
+        if (!shiftHasNormativeLunchParameter(lunchRaw)) return '—';
 
-        const times = (String(lunch).match(/\d{1,2}:\d{2}/g) || []).map(normalizeShiftTimeToken);
+        const { lunch } = parseShiftLunchField(lunchRaw);
+        const times = (String(lunch || lunchRaw).match(/\d{1,2}:\d{2}/g) || []).map(normalizeShiftTimeToken);
         if (times.length >= 2 && times[0] !== times[1]) {
             return `${times[0]} – ${times[1]}`;
         }
+
+        const marker = getLunchExclusionMarker(lunchRaw);
+        if (marker === '*') return 'перерыв на РМ';
+        if (marker === '**') return 'обед вне смены';
+        if (marker === '***') return 'разделение смены';
+        if (shiftHasNormativeLunchParameter(lunchRaw)) return 'по нормативу';
         return '—';
     }
 
@@ -16238,40 +16274,107 @@
         return normalizeShiftBundleData(await res.json());
     }
 
-    function buildShiftHoursUpdateHighlights(meta) {
-        const untilLabel = meta?.loadedUntilLabel
-            || formatIsoToRuDateLabel(meta?.loadedUntilIso || getShiftDataLoadedUntilIso());
-        const bullets = [];
-        if (meta?.activeNormativeSummary) {
-            bullets.push(`Норматив: ${meta.activeNormativeSummary}.`);
-        } else if (meta?.activeNormativeFrom) {
-            bullets.push(`Норматив с ${formatIsoToRuDateLabel(meta.activeNormativeFrom)}.`);
+    const SHIFT_WEEKDAY_MARKER_ORDER = [
+        { key: 'пн-чт', label: 'Пн-чт' },
+        { key: 'пт', label: 'Пт' },
+        { key: 'сб', label: 'Сб' },
+        { key: 'вс', label: 'Вс' },
+    ];
+
+    function getShiftHoursUpdateKind(meta) {
+        const normId = String(meta?.activeNormativeId || meta?.version || '').trim();
+        const seenNorm = String(localStorage.getItem(SHIFT_HOURS_SEEN_NORMATIVE_KEY) || '').trim();
+        if (normId && normId !== seenNorm) return 'normative';
+        return 'dates';
+    }
+
+    function getActiveNormativeBlockForOverlay() {
+        ensureShiftTemplatesMemoryFromPersisted();
+        const meta = localShiftTemplatesMeta || {};
+        const activeId = String(meta.activeNormativeId || '').trim();
+        if (activeId) {
+            const byId = (localShiftNormatives || []).find((b) => b && String(b.id || '') === activeId);
+            if (byId) return byId;
         }
-        bullets.push(
-            `Разовые даты в базе до ${untilLabel}.`,
-            'На вкладке «Маршрут» под датой — подпись, какой норматив действует.',
-            'В конструкторе смены откройте день и убедитесь, что маршрут и поезда подтянулись.',
-        );
-        if (meta?.lastUploadLabel) {
-            bullets.splice(1, 0, `Последняя заливка: ${meta.lastUploadLabel}.`);
+        return (localShiftNormatives || []).find((b) => b && b.normativeFrom && !b.normativeTo)
+            || (localShiftNormatives || []).slice(-1)[0]
+            || null;
+    }
+
+    function getActiveNormativeWeekdayMarkerLabels() {
+        const block = getActiveNormativeBlockForOverlay();
+        const markerSet = new Set();
+        const fromStats = block?.stats?.markers;
+        if (Array.isArray(fromStats)) {
+            fromStats.forEach((m) => {
+                const key = String(m || '').trim().toLowerCase();
+                if (key) markerSet.add(key);
+            });
         }
+        if (!markerSet.size && Array.isArray(block?.shiftDetails)) {
+            block.shiftDetails.forEach((row) => {
+                const key = String(row?.date || '').trim().toLowerCase();
+                if (SHIFT_WEEKDAY_MARKER_ORDER.some((m) => m.key === key)) markerSet.add(key);
+            });
+        }
+        return SHIFT_WEEKDAY_MARKER_ORDER.filter((m) => markerSet.has(m.key)).map((m) => m.label);
+    }
+
+    function parseOneTimeUploadDateLabels(lastUploadLabel) {
+        const raw = String(lastUploadLabel || '').trim();
+        if (!raw) return [];
+        const tail = raw.replace(/^Разово\s*[·•\-]\s*/iu, '').trim();
+        if (!tail) return [];
+        return tail.split(/,\s*/).map((chunk) => {
+            const d = chunk.trim();
+            const m = d.match(/^(\d{2})-(\d{2})-(\d{4})$/);
+            if (m) return `${m[1]}.${m[2]}.${m[3]}`;
+            return d;
+        }).filter(Boolean);
+    }
+
+    function buildShiftHoursUpdateHighlights(meta, kind) {
+        const routeHint = 'На вкладке «Маршрут» под датой — подпись, какой норматив действует.';
+        if (kind === 'normative') {
+            const markers = getActiveNormativeWeekdayMarkerLabels();
+            const bullets = [];
+            if (markers.length) {
+                bullets.push(`Норматив по дням недели: ${markers.join(', ')}`);
+            }
+            bullets.push(routeHint);
+            return bullets;
+        }
+        const dates = parseOneTimeUploadDateLabels(meta?.lastUploadLabel);
+        const bullets = dates.map((d) => `${d} — Загружена разовая смена`);
+        if (!bullets.length) {
+            const fallback = meta?.loadedUntilLabel
+                || formatIsoToRuDateLabel(meta?.loadedUntilIso || getShiftDataLoadedUntilIso());
+            if (fallback) bullets.push(`${fallback} — Загружена разовая смена`);
+        }
+        bullets.push(routeHint);
         return bullets;
     }
 
     function showShiftHoursUpdateOverlay(meta) {
         const overlay = document.getElementById('shiftHoursUpdateOverlay');
+        const titleEl = document.getElementById('shiftHoursUpdateTitle');
         const untilEl = document.getElementById('shiftHoursUpdateUntil');
         const listEl = document.getElementById('shiftHoursUpdateList');
         if (!overlay || !listEl) return;
-        const untilLabel = meta?.loadedUntilLabel
-            || formatIsoToRuDateLabel(meta?.loadedUntilIso || getShiftDataLoadedUntilIso());
+        const kind = getShiftHoursUpdateKind(meta);
+        if (titleEl) titleEl.textContent = 'Обновление часы смен';
         if (untilEl) {
-            untilEl.textContent = meta?.activeNormativeSummary
-                || (meta?.activeNormativeFrom
-                    ? `Норматив с ${formatIsoToRuDateLabel(meta.activeNormativeFrom)}`
-                    : `Актуально до ${untilLabel}`);
+            if (kind === 'normative') {
+                const fromIso = meta?.activeNormativeFrom
+                    || meta?.activeNormativeId
+                    || getActiveNormativeBlockForOverlay()?.normativeFrom
+                    || '';
+                untilEl.textContent = fromIso ? `С ${formatIsoToRuDateLabel(fromIso)}` : '';
+            } else {
+                untilEl.textContent = '';
+            }
         }
-        listEl.innerHTML = buildShiftHoursUpdateHighlights(meta)
+        listEl.innerHTML = buildShiftHoursUpdateHighlights(meta, kind)
             .map(item => `<li>${escapeHtml(item)}</li>`)
             .join('');
         overlay.hidden = false;
@@ -16399,6 +16502,7 @@
                     normatives: localShiftNormatives,
                     version: picked.version || null,
                     activeNormativeId: localShiftTemplatesMeta?.activeNormativeId || null,
+                    activeNormativeFrom: localShiftTemplatesMeta?.activeNormativeFrom || null,
                     activeNormativeSummary: localShiftTemplatesMeta?.activeNormativeSummary || null,
                     loadedUntilIso: localShiftTemplatesMeta?.loadedUntilIso || computeShiftBundleLoadedUntilIso(picked),
                     loadedUntilLabel: localShiftTemplatesMeta?.loadedUntilLabel || null,
@@ -16499,32 +16603,48 @@
         });
     }
 
+    const QUICK_STATUS_PRESET_IDS = new Set(['v', 'bl']);
+
     function buildShiftQuickRouteGroupsHtml(workPresets, shift, presetActiveId, options = {}) {
         const includeStatus = options.includeStatus !== false;
+        const dateKey = options.dateKey || '';
         const workBtns = workPresets.map(preset => buildQuickPresetButtonHtml(preset, presetActiveId)).join('');
         const workGroup = workBtns
             ? `<div class="shift-card__quick-btns shift-card__quick-btns--work" role="group" aria-label="Поездные маршруты">${workBtns}</div>`
             : '';
 
         let statusGroup = '';
+        let divider = '';
         if (includeStatus) {
             const { rest } = getQuickPresetGroups(shift);
-            const restBtns = rest.map(preset => buildQuickPresetButtonHtml(preset, presetActiveId)).join('');
+            const restFiltered = rest.filter(preset => QUICK_STATUS_PRESET_IDS.has(String(preset.id || '').toLowerCase()));
+            let activeId = presetActiveId;
+            if (dateKey && isCalendarPersonalRestDay(dateKey) && !isAveragePayShift(shift)) {
+                activeId = 'v';
+            }
+            const restBtns = restFiltered.map(preset => buildQuickPresetButtonHtml(preset, activeId)).join('');
             const averageBtn = buildAveragePayQuickButtonHtml(shift || {});
             const statusBtns = `${restBtns}${averageBtn}`;
             if (statusBtns) {
                 statusGroup = `<div class="shift-card__quick-btns shift-card__quick-btns--status" role="group" aria-label="Статусы дня">${statusBtns}</div>`;
             }
+            if (workGroup && statusGroup) {
+                divider = '<span class="shift-card__quick-divider" aria-hidden="true"></span>';
+            }
         }
 
-        return `<div class="shift-card__quick-groups">${workGroup}${statusGroup}</div>`;
+        return `<div class="shift-card__quick-groups">${workGroup}${divider}${statusGroup}</div>`;
     }
 
     function buildShiftPanelQuickRoutesInline(selectedPresetId = '', shift = null, options = {}) {
         const mode = options.mode || (shift && isRestDayRoute(shift.route) ? 'replace' : 'default');
+        const dateKey = options.dateKey || '';
         const workPresets = mode === 'replace' ? getRestDayReplacePresets() : getQuickPresetGroups(shift).work;
         const presetActiveId = shift && isAveragePayShift(shift) ? '' : selectedPresetId;
-        const groupsHtml = buildShiftQuickRouteGroupsHtml(workPresets, shift, presetActiveId, { includeStatus: true });
+        const groupsHtml = buildShiftQuickRouteGroupsHtml(workPresets, shift, presetActiveId, {
+            includeStatus: true,
+            dateKey
+        });
 
         if (mode === 'replace') {
             return `
@@ -16533,11 +16653,7 @@
             </div>`;
         }
 
-        return `
-            <div class="shift-card__quick-routes">
-                <span class="shift-card__quick-label">Быстрые маршруты</span>
-                ${groupsHtml}
-            </div>`;
+        return `<div class="shift-card__quick-routes" aria-label="Быстрые маршруты и статусы">${groupsHtml}</div>`;
     }
 
     function buildShiftRestDayPanelHtml(dateKey, shiftIndex, editable) {
@@ -16681,7 +16797,12 @@
         const dateKey = dateKeyOverride || calendarSelectedDateKey || getRouteTabDateKey();
         if (!dateKey) return;
 
-        if (presetId === 'v' || isRestDayRoute(preset.route)) {
+        if (presetId === 'v') {
+            toggleCalendarPersonalRestDay(dateKey, !isCalendarPersonalRestDay(dateKey));
+            calendarNotifyShiftsChanged(dateKey);
+            return;
+        }
+        if (isRestDayRoute(preset.route)) {
             toggleCalendarPersonalRestDay(dateKey, true);
             calendarNotifyShiftsChanged(dateKey);
             return;
@@ -17356,11 +17477,14 @@
         const routeStr = String(shift.route || shift.name || '').trim();
         const routeLower = routeStr.toLowerCase();
         if (isRoute99Variant(routeStr)) {
-            return `has-route99-${getRoute99Kind(routeStr)}`;
+            const r99Kind = getRoute99Kind(routeStr);
+            if (r99Kind === 'morning') return 'has-study-shift';
+            return `has-route99-${r99Kind}`;
         }
         if (routeLower === 'в' || routeLower === 'выходной' || routeLower === 'бл' || routeLower === 'больничный') return 'has-rest-shift';
         if (routeLower === 'и' || routeLower.includes('то') || routeLower === 'то') return 'has-tech-shift';
-        if (routeLower.includes('н')) return 'has-night-shift';
+        if (isMorningRoute(routeStr)) return 'has-study-shift';
+        if (isNightRoute(routeStr)) return 'has-night-shift';
         if (routeLower.includes('д')) return 'has-day-shift';
         if (routeLower.includes('у') && routeLower !== 'отпуск') return 'has-study-shift';
         if (routeLower === 'отпуск' || routeLower === 'о') return 'has-vacation-shift';
@@ -18001,6 +18125,169 @@
         return { start, end: endExtended };
     }
 
+    function overlapMinuteRanges(rangeStart, rangeEnd, blockStart, blockEnd) {
+        return Math.max(0, Math.min(rangeEnd, blockEnd) - Math.max(rangeStart, blockStart));
+    }
+
+    function getLunchIntervalCandidates(lunchRaw) {
+        const { lunch } = parseShiftLunchField(lunchRaw);
+        if (!lunch) return [];
+        const times = (String(lunch).match(/\d{1,2}:\d{2}/g) || []).map(normalizeShiftTimeToken);
+        if (times.length < 2 || times[0] === times[1]) return [];
+        const lunchStart = parseTimeToMinutes(times[0]);
+        const lunchEnd = parseTimeToMinutes(times[1]);
+        if (lunchStart == null || lunchEnd == null) return [];
+        const endExtended = lunchEnd <= lunchStart ? lunchEnd + 1440 : lunchEnd;
+        return [
+            [lunchStart, endExtended],
+            [lunchStart + 1440, endExtended + 1440],
+            [lunchStart - 1440, endExtended - 1440]
+        ];
+    }
+
+    function getLunchOverlapMinutesOnRange(rangeStart, rangeEnd, lunchRaw) {
+        const candidates = getLunchIntervalCandidates(lunchRaw);
+        if (!candidates.length || rangeStart == null || rangeEnd == null || rangeEnd <= rangeStart) return 0;
+        let best = 0;
+        candidates.forEach(([lunchStart, lunchEnd]) => {
+            best = Math.max(best, overlapMinuteRanges(rangeStart, rangeEnd, lunchStart, lunchEnd));
+        });
+        return best;
+    }
+
+    function getLunchOverlapMinutesWithShift(startTime, endTime, lunchRaw) {
+        const span = getShiftSpanBoundsMinutes(startTime, endTime);
+        if (!span || span.end <= span.start) return 0;
+        return getLunchOverlapMinutesOnRange(span.start, span.end, lunchRaw);
+    }
+
+    function shiftLunchHasTimedInterval(lunchRaw) {
+        const { lunch } = parseShiftLunchField(lunchRaw);
+        if (!lunch) return false;
+        const times = (String(lunch).match(/\d{1,2}:\d{2}/g) || []).map(normalizeShiftTimeToken);
+        return times.length >= 2 && times[0] !== times[1];
+    }
+
+    function getDepotShiftTemplateRow(shift, dateKey) {
+        if (!shift?.route || !dateKey) return null;
+        loadGlobalShiftTemplates();
+        return findShiftTemplate(depotShiftTemplates, shift.route, dateKey) || null;
+    }
+
+    function resolveTemplateNetWorkHours(shift, dateKey) {
+        const tmpl = getDepotShiftTemplateRow(shift, dateKey);
+        if (!tmpl) return null;
+        const net = parseShiftHours(tmpl.workHours || tmpl.hours);
+        return net > 0 ? net : null;
+    }
+
+    function getTemplateLunchReserveMinutes(shift, dateKey) {
+        const tmpl = getDepotShiftTemplateRow(shift, dateKey);
+        if (!tmpl) return 0;
+        const lunchRaw = shift?.lunch || tmpl.lunch || '';
+        if (!shiftHasNormativeLunchParameter(lunchRaw)) return 0;
+        if (getLunchExclusionMarker(lunchRaw) === '**') return 0;
+        const timed = parseLunchDurationMinutes(lunchRaw);
+        if (timed > 0) return timed;
+        const spanMin = calculateShiftSpanMinutes(tmpl.startTime, tmpl.endTime);
+        const netMin = Math.round(parseShiftHours(tmpl.workHours || tmpl.hours) * 60);
+        if (spanMin == null || netMin <= 0) return 0;
+        return Math.max(0, spanMin - netMin);
+    }
+
+    function calculatedShiftIsUnadjustedGrossSpan(shift, calculatedHours) {
+        const start = shift?.startTime || shift?.reportTime || '';
+        const end = shift?.endTime || '';
+        const spanMin = calculateShiftSpanMinutes(start, end);
+        if (spanMin == null || calculatedHours == null) return false;
+        return Math.abs(calculatedHours - spanMin / 60) < 0.02;
+    }
+
+    function resolveNetWorkHoursWhenLunchInNormative(enriched, dateKey, calculated) {
+        if (!shiftHasNormativeLunchParameter(enriched?.lunch)) return null;
+        if (getLunchExclusionMarker(enriched.lunch) === '**') return null;
+        if (!calculatedShiftIsUnadjustedGrossSpan(enriched, calculated)) return null;
+        const tmplNet = resolveTemplateNetWorkHours(enriched, dateKey);
+        if (tmplNet == null) return null;
+        const reserveMin = getTemplateLunchReserveMinutes(enriched, dateKey);
+        if (reserveMin > 0) {
+            return Math.max(0, calculated - reserveMin / 60);
+        }
+        if (!shiftLunchHasTimedInterval(enriched.lunch)) {
+            const userSpanMin = calculateShiftSpanMinutes(
+                enriched.startTime || enriched.reportTime || '',
+                enriched.endTime || ''
+            );
+            if (userSpanMin != null && userSpanMin / 60 <= tmplNet + 0.02) {
+                return Math.min(tmplNet, userSpanMin / 60);
+            }
+            return tmplNet;
+        }
+        return null;
+    }
+
+    function getPayrollNightWindowMinuteBounds() {
+        const win = window.DaPayrollRules?.common?.nightWindow || {};
+        const from = parseTimeToMinutes(normalizeShiftTimeToken(win.from || '22:00'));
+        const to = parseTimeToMinutes(normalizeShiftTimeToken(win.to || '06:00'));
+        return {
+            from: from != null ? from : 22 * 60,
+            to: to != null ? to : 6 * 60
+        };
+    }
+
+    function getLunchNightOverlapMinutesOnShift(startTime, endTime, lunchRaw) {
+        const span = getShiftSpanBoundsMinutes(startTime, endTime);
+        if (!span || span.end <= span.start) return 0;
+        const lunchCandidates = getLunchIntervalCandidates(lunchRaw);
+        if (!lunchCandidates.length) return 0;
+        const { from: nightFrom, to: nightTo } = getPayrollNightWindowMinuteBounds();
+        const baseOffsets = [-1440, 0, 1440, 2880];
+        let best = 0;
+        lunchCandidates.forEach(([lunchStart, lunchEnd]) => {
+            let lunchOverlap = 0;
+            baseOffsets.forEach((offset) => {
+                const eveningStart = offset + nightFrom;
+                const eveningEnd = offset + 1440;
+                const morningStart = offset;
+                const morningEnd = offset + nightTo;
+                lunchOverlap += overlapMinuteRanges(lunchStart, lunchEnd, eveningStart, eveningEnd);
+                lunchOverlap += overlapMinuteRanges(lunchStart, lunchEnd, morningStart, morningEnd);
+            });
+            const shiftOverlap = overlapMinuteRanges(span.start, span.end, lunchStart, lunchEnd);
+            best = Math.max(best, Math.min(lunchOverlap, shiftOverlap));
+        });
+        return best;
+    }
+
+    function getShiftLunchDeductionMinutes(shift, startTime, endTime, dateKey) {
+        if (!shouldSubtractLunchFromShift(shift, startTime, endTime, dateKey)) return 0;
+        const overlapMin = getLunchOverlapMinutesWithShift(startTime, endTime, shift.lunch);
+        if (overlapMin > 0) return overlapMin;
+        if (shiftLunchHasTimedInterval(shift.lunch)) return 0;
+        const timed = parseLunchDurationMinutes(shift.lunch);
+        if (timed > 0) return timed;
+        if (dateKey) {
+            const reserve = getTemplateLunchReserveMinutes(shift, dateKey);
+            if (reserve > 0) return reserve;
+        }
+        return 0;
+    }
+
+    function getShiftLunchNightDeductionMinutes(shift, startTime, endTime, dateKey) {
+        if (!shouldSubtractLunchFromShift(shift, startTime, endTime, dateKey)) return 0;
+        const overlapMin = getLunchNightOverlapMinutesOnShift(startTime, endTime, shift.lunch);
+        if (overlapMin > 0) return overlapMin;
+        if (shiftLunchHasTimedInterval(shift.lunch)) return 0;
+        const totalDeduct = parseLunchDurationMinutes(shift.lunch);
+        if (totalDeduct <= 0) return 0;
+        const span = getShiftSpanBoundsMinutes(startTime, endTime);
+        if (!span || span.end <= span.start) return 0;
+        const { from: nightFrom, to: nightTo } = getPayrollNightWindowMinuteBounds();
+        const nightWeight = (1440 - nightFrom + nightTo) / 1440;
+        return Math.min(totalDeduct, Math.round(totalDeduct * nightWeight));
+    }
+
     function lunchBreakOverlapsShift(startTime, endTime, lunchRaw) {
         const span = getShiftSpanBoundsMinutes(startTime, endTime);
         if (!span) return false;
@@ -18026,36 +18313,63 @@
         );
     }
 
-    function shouldSubtractLunchFromShift(shift, startTime, endTime) {
+    function shouldSubtractLunchFromShift(shift, startTime, endTime, dateKey) {
         if (!shift) return false;
-        const marker = getLunchExclusionMarker(shift.lunch);
-        if (marker === '**') return false;
-        const lunchMin = parseLunchDurationMinutes(shift.lunch);
-        if (lunchMin <= 0) return false;
+        if (getLunchExclusionMarker(shift.lunch) === '**') return false;
         const spanMin = calculateShiftSpanMinutes(startTime, endTime);
-        if (spanMin == null) return false;
-        if (spanMin <= 0) return false;
-        if (lunchBreakOverlapsShift(startTime, endTime, shift.lunch)) return true;
-        // Обед задан (интервал или длительность) — вычитаем даже если интервал не попал в проверку пересечения.
-        return true;
+        if (spanMin == null || spanMin <= 0) return false;
+        if (getLunchOverlapMinutesWithShift(startTime, endTime, shift.lunch) > 0) return true;
+        if (parseLunchDurationMinutes(shift.lunch) > 0) return true;
+        if (dateKey && getTemplateLunchReserveMinutes(shift, dateKey) > 0) return true;
+        if (shiftHasNormativeLunchParameter(shift.lunch) && !shiftLunchHasTimedInterval(shift.lunch)) return true;
+        return false;
     }
 
-    function calculateShiftWorkHoursFromTimes(shift) {
-        if (!shift) return null;
-        if (isMorningRoute(shift.route)) {
-            const startRaw = shift.startTime || shift.reportTime || '';
-            const endRaw = shift.endTime || '';
-            const spanMin = calculateShiftSpanMinutes(startRaw, endRaw);
-            return spanMin == null ? null : spanMin / 60;
+    function getNightShiftMorningWorkSpanMinutes(shift, dateKey) {
+        if (!shift || !dateKey || !isNightShiftRoute(shift.route)) return 0;
+        if (!resolveMorningRouteForNight(shift.route, dateKey, shift)) return 0;
+        const morning = getEnrichedMorningShiftForNight(shift, dateKey);
+        if (!morning) return 0;
+        const mStart = morning.startTime || morning.reportTime || '';
+        const mEnd = morning.endTime || '';
+        const mSpan = calculateShiftSpanMinutes(mStart, mEnd);
+        return mSpan != null && mSpan > 0 ? mSpan : 0;
+    }
+
+    function getShiftLunchDeductionBounds(shift, dateKey) {
+        const startRaw = shift.startTime || shift.reportTime || '';
+        let endRaw = shift.endTime || '';
+        if (dateKey && isNightShiftRoute(shift.route) && resolveMorningRouteForNight(shift.route, dateKey, shift)) {
+            const morning = getEnrichedMorningShiftForNight(shift, dateKey);
+            if (morning?.endTime) endRaw = morning.endTime;
         }
+        return { startRaw, endRaw };
+    }
+
+    function calculateShiftWorkHoursFromTimes(shift, dateKey) {
+        if (!shift) return null;
         const startRaw = shift.startTime || shift.reportTime || '';
         const endRaw = shift.endTime || '';
         const spanMin = calculateShiftSpanMinutes(startRaw, endRaw);
         if (spanMin == null) return null;
+        if (isMorningRoute(shift.route)) return spanMin / 60;
 
-        const shouldSubtractLunch = shouldSubtractLunchFromShift(shift, startRaw, endRaw);
-        const lunchMin = shouldSubtractLunch ? parseLunchDurationMinutes(shift.lunch) : 0;
-        return Math.max(0, spanMin - lunchMin) / 60;
+        let grossMin = spanMin;
+        if (dateKey) grossMin += getNightShiftMorningWorkSpanMinutes(shift, dateKey);
+        const gross = grossMin / 60;
+        const lunchBounds = getShiftLunchDeductionBounds(shift, dateKey);
+        const lunchMin = getShiftLunchDeductionMinutes(
+            shift,
+            lunchBounds.startRaw,
+            lunchBounds.endRaw,
+            dateKey
+        );
+        if (lunchMin > 0) return Math.max(0, gross - lunchMin / 60);
+        if (dateKey) {
+            const netPick = resolveNetWorkHoursWhenLunchInNormative(shift, dateKey, gross);
+            if (netPick != null) return netPick;
+        }
+        return gross;
     }
 
     function applyLocalPresetDefaults(shift) {
@@ -18126,8 +18440,11 @@
         if (!merged.morningRoute) merged.morningRoute = tmpl.morningRoute || '';
 
         const tmplWork = tmpl.workHours || tmpl.hours || '';
-        if (tmplWork && shiftRecordTimesMatchTemplate(merged, tmpl)) {
-            merged.hours = tmplWork;
+        if (tmplWork) {
+            const hoursEmpty = merged.hours == null || String(merged.hours).trim() === '';
+            if (hoursEmpty || shiftRecordTimesMatchTemplate(merged, tmpl)) {
+                merged.hours = tmplWork;
+            }
         }
 
         return merged;
@@ -18147,7 +18464,13 @@
         if (!shift) return 0;
         if (isAveragePayShift(shift)) return 0;
 
-        const enriched = dateKey ? enrichShiftFromDepotTemplate(shift, dateKey) : shift;
+        let enriched = dateKey ? enrichShiftFromDepotTemplate(shift, dateKey) : shift;
+        if (shift.lunchBreakVisible === false) {
+            const storedLunch = String(shift.lunch ?? '').trim();
+            if (storedLunch === '—' || storedLunch === '-') {
+                enriched = { ...enriched, lunch: '—' };
+            }
+        }
         if (isRestDayRoute(enriched.route)) return 0;
 
         const presetHours = getLocalPresetFixedHours(enriched);
@@ -18155,9 +18478,13 @@
 
         const normativeHours = parseShiftHours(enriched.hours || enriched.workHours);
         const lunchMarker = getLunchExclusionMarker(enriched.lunch);
-        const calculated = calculateShiftWorkHoursFromTimes(enriched);
-        const lunchBreakMin = parseLunchDurationMinutes(enriched.lunch);
-        const hasExplicitLunchBreak = lunchBreakMin > 0 && lunchMarker !== '**';
+        const calculated = calculateShiftWorkHoursFromTimes(enriched, dateKey);
+        const lunchBreakMin = Math.max(
+            parseLunchDurationMinutes(enriched.lunch),
+            getTemplateLunchReserveMinutes(enriched, dateKey)
+        );
+        const hasExplicitLunchBreak = (lunchBreakMin > 0 || shiftHasNormativeLunchParameter(enriched.lunch))
+            && lunchMarker !== '**';
 
         if (hasExplicitLunchBreak && calculated != null) {
             return Math.max(0, calculated);
@@ -18173,14 +18500,34 @@
             if (calculated != null && calculated > 0) return calculated;
         }
 
-        if (calculated != null && calculated > 0) return calculated;
+        if (calculated != null && calculated > 0) {
+            const netPick = resolveNetWorkHoursWhenLunchInNormative(enriched, dateKey, calculated);
+            if (netPick != null) return netPick;
+            return calculated;
+        }
         // Нулевая длительность по времени (напр. У92 23:00–23:00) важнее устаревших hours в storage.
         if (calculated === 0) return 0;
 
-        if (normativeHours > 0) return normativeHours;
+        if (normativeHours > 0) {
+            if (hasExplicitLunchBreak) {
+                const startRaw = enriched.startTime || enriched.reportTime || '';
+                const endRaw = enriched.endTime || '';
+                const lunchMin = getShiftLunchDeductionMinutes(enriched, startRaw, endRaw, dateKey);
+                if (lunchMin > 0) return Math.max(0, normativeHours - lunchMin / 60);
+            }
+            return normativeHours;
+        }
 
         const nightVal = parseShiftHours(enriched.nightHours);
-        if (nightVal > 0) return nightVal;
+        if (nightVal > 0) {
+            if (hasExplicitLunchBreak) {
+                const startRaw = enriched.startTime || enriched.reportTime || '';
+                const endRaw = enriched.endTime || '';
+                const lunchMin = getShiftLunchDeductionMinutes(enriched, startRaw, endRaw, dateKey);
+                if (lunchMin > 0) return Math.max(0, nightVal - lunchMin / 60);
+            }
+            return nightVal;
+        }
 
         return 0;
     }
@@ -18226,8 +18573,15 @@
         if (endMin == null || endMin > startMin) return resolveCalendarShiftHours(shift, dateKey);
 
         let minutesOnDay = 1440 - startMin;
-        const shouldSubtractLunch = shouldSubtractLunchFromShift(enriched, startRaw, endRaw);
-        if (shouldSubtractLunch) minutesOnDay -= parseLunchDurationMinutes(enriched.lunch);
+        const span = getShiftSpanBoundsMinutes(startRaw, endRaw);
+        if (shouldSubtractLunchFromShift(enriched, startRaw, endRaw, dateKey)) {
+            let lunchOnDay = getLunchOverlapMinutesOnRange(startMin, 1440, enriched.lunch);
+            if (lunchOnDay <= 0 && !shiftLunchHasTimedInterval(enriched.lunch) && span && span.end > span.start) {
+                const totalDeduct = getShiftLunchDeductionMinutes(enriched, startRaw, endRaw, dateKey);
+                lunchOnDay = Math.round(totalDeduct * ((1440 - startMin) / (span.end - span.start)));
+            }
+            minutesOnDay -= lunchOnDay;
+        }
         return Math.max(0, minutesOnDay) / 60;
     }
 
@@ -18560,8 +18914,21 @@
     }
 
     function getPayrollNightHours(shift, dateKey) {
-        const enriched = enrichShiftFromDepotTemplate(shift, dateKey);
-        return parseShiftHours(enriched.nightHours);
+        let enriched = dateKey ? enrichShiftFromDepotTemplate(shift, dateKey) : shift;
+        if (shift?.lunchBreakVisible === false) {
+            const storedLunch = String(shift.lunch ?? '').trim();
+            if (storedLunch === '—' || storedLunch === '-') {
+                enriched = { ...enriched, lunch: '—' };
+            }
+        }
+        const startRaw = enriched.startTime || enriched.reportTime || '';
+        const endRaw = enriched.endTime || '';
+        let nightH = parseShiftHours(enriched.nightHours);
+        if (nightH <= 0) return 0;
+        const lunchNightMin = getShiftLunchNightDeductionMinutes(enriched, startRaw, endRaw, dateKey);
+        if (lunchNightMin > 0) nightH = Math.max(0, nightH - lunchNightMin / 60);
+        const workH = resolveCalendarShiftHours(shift, dateKey);
+        return Math.min(workH, nightH);
     }
 
     function resolveShiftMcdIntensity(shift, dateKey) {
@@ -19126,24 +19493,19 @@
 
     function buildShiftDayRestToggleHtml(dateKey) {
         const isHoliday = isCalendarStatutoryHoliday(dateKey);
-        const isPersonal = isCalendarPersonalRestDay(dateKey);
         if (isHoliday) {
             return '<button type="button" class="shift-day-rest-toggle is-holiday is-active" disabled '
                 + 'aria-label="Праздничный день">Праздничный день · ×2</button>';
         }
-        const active = isPersonal ? ' is-active' : '';
-        const ariaLabel = isPersonal
-            ? 'Выходной (×2). Нажмите, чтобы снять'
-            : 'Отметить выходной В (×2)';
-        return `<button type="button" class="shift-day-rest-toggle${active}" data-action="toggle-rest-day" `
-            + `aria-pressed="${isPersonal ? 'true' : 'false'}" aria-label="${escapeAttr(ariaLabel)}">В</button>`;
+        return '';
     }
 
     function canAddSecondShiftToDay(existingShifts, newRoute) {
         if (existingShifts.some(s => isAveragePayShift(s))) return false;
         if (isRestDayRoute(newRoute)) return false;
         if (existingShifts.length !== 1) return false;
-        if (!isMorningRoute(existingShifts[0].route)) return false;
+        if (!findMorningShiftOnDay(existingShifts)) return false;
+        if (findNightShiftOnDay(existingShifts)) return false;
         return isNightRoute(newRoute);
     }
 
@@ -19262,9 +19624,10 @@
     }
 
     function resolveShiftsForCalendarDay(dateKey) {
+        ensureStoredMorningFromPreviousNight(dateKey);
         const stored = sortDayShiftsForDisplay(getStoredDayShifts(dateKey))
             .filter(s => !isRestDayRoute(s.route));
-        if (stored.length) return stored;
+        if (stored.length) return stored.slice(0, 2);
 
         const prevDateKey = calendarKeyAddDays(dateKey, -1);
         if (!prevDateKey) return [];
@@ -19470,6 +19833,50 @@
     function formatShiftSummaryHoursValue(hours) {
         const compact = formatShiftHoursCompact(hours);
         return compact === '0' ? '0:00' : compact;
+    }
+
+    function formatShiftDurationHuman(hours) {
+        const raw = Number(hours);
+        if (!Number.isFinite(raw) || raw <= 0) return '—';
+        const totalMinutes = Math.round(raw * 60);
+        const h = Math.floor(totalMinutes / 60);
+        const m = totalMinutes % 60;
+        if (h > 0 && m > 0) return `${h} ч ${m} м`;
+        if (h > 0) return `${h} ч`;
+        return `${m} м`;
+    }
+
+    function computeLunchIntervalHoursFromInputs(startRaw, endRaw) {
+        const start = parseTimeToMinutes(parseShiftTimeInputValue(startRaw));
+        const end = parseTimeToMinutes(parseShiftTimeInputValue(endRaw));
+        if (start == null || end == null) return 0;
+        let diff = end - start;
+        if (diff <= 0) diff += 1440;
+        return diff / 60;
+    }
+
+    function syncShiftSummaryTimeDurations(panelRoot, draftShift, dateKey) {
+        const panel = panelRoot?.querySelector('[data-shift-summary-panel]') || panelRoot;
+        if (!panel) return;
+        let shiftForCalc = draftShift;
+        if (draftShift && panelRoot.querySelector('[data-shift-summary-panel]')) {
+            const live = collectShiftDraftFromSummaryPanel(panelRoot, draftShift, dateKey);
+            if (live && !live.__restDayOnly) shiftForCalc = live;
+        }
+        const mainEl = panel.querySelector('[data-shift-duration-kind="shift"]');
+        if (mainEl && shiftForCalc) {
+            const enriched = enrichShiftFromDepotTemplate(shiftForCalc, dateKey);
+            mainEl.textContent = formatShiftDurationHuman(getCalendarShiftHours(enriched, dateKey));
+        }
+        const lunchEl = panel.querySelector('[data-shift-duration-kind="lunch"]');
+        const lunchRange = panel.querySelector('[data-shift-lunch-range]');
+        if (lunchEl && lunchRange) {
+            const lunchStart = lunchRange.querySelector('[data-summary-lunch-start]')?.value || '';
+            const lunchEnd = lunchRange.querySelector('[data-summary-lunch-end]')?.value || '';
+            lunchEl.textContent = formatShiftDurationHuman(
+                computeLunchIntervalHoursFromInputs(lunchStart, lunchEnd)
+            );
+        }
     }
 
     function formatShiftSummaryPayValue(amount) {
@@ -20509,7 +20916,13 @@
         }
         const { lunch, dutyPoint } = parseShiftLunchField(enriched?.lunch);
         const display = formatShiftLunchTimeDisplay(enriched, dateKey);
-        if (!lunch || display === '—') {
+        if (display === '—') {
+            return { start: '', end: '', noLunch: true, dutyPoint };
+        }
+        if (!lunch && shiftHasNormativeLunchParameter(enriched?.lunch)) {
+            return { start: '', end: '', noLunch: false, dutyPoint, markerLabel: display };
+        }
+        if (!lunch) {
             return { start: '', end: '', noLunch: true, dutyPoint };
         }
         const times = (String(lunch).match(/\d{1,2}:\d{2}/g) || []).map(normalizeShiftTimeToken);
@@ -20523,27 +20936,485 @@
 
     function shiftSummaryLunchIsConfigured(lunch, hideLunch) {
         if (hideLunch) return false;
-        return !lunch.noLunch && Boolean(lunch.start && lunch.end);
+        if (!lunch.noLunch && (Boolean(lunch.start && lunch.end) || Boolean(lunch.markerLabel))) return true;
+        return false;
+    }
+
+    function shiftIsUtrennyayaOnlyRoute(shift, dateKey) {
+        const enriched = enrichShiftFromDepotTemplate(shift, dateKey);
+        const route = String(enriched?.route || shift?.route || '').trim();
+        if (isMorningRoute(route)) return true;
+        const mainTag = getShiftTimePillMainTag(route);
+        if (mainTag === 'У' && !shiftTimeCapsuleIsTripleColumn(enriched, dateKey)) return true;
+        return false;
+    }
+
+    function shouldShowShiftTimeLunchPill(shift, dateKey) {
+        return !shiftIsUtrennyayaOnlyRoute(shift, dateKey);
+    }
+
+    function shouldShowLunchBreakBand(shift, dateKey) {
+        if (!shift) return false;
+        if (shiftIsUtrennyayaOnlyRoute(shift, dateKey)) return false;
+        if (shift.lunchBreakVisible === false) {
+            const storedLunch = String(shift.lunch ?? '').trim();
+            if (storedLunch === '—' || storedLunch === '-') return false;
+        }
+        const lunch = extractLunchTimesForEditor(shift, dateKey);
+        return shiftSummaryLunchIsConfigured(lunch, false);
     }
 
     function canShowLunchAddPlus(shift, dateKey, editable = true) {
         if (!editable) return false;
+        if (shiftIsUtrennyayaOnlyRoute(shift, dateKey)) return false;
+        return !shouldShowLunchBreakBand(shift, dateKey);
+    }
+
+    let shiftSingleTimeModalCtx = null;
+    let shiftSingleTimeModalBound = false;
+
+    function shiftTimeCapsuleIsTripleColumn(shift, dateKey) {
         const enriched = enrichShiftFromDepotTemplate(shift, dateKey);
-        if (isMorningRoute(enriched?.route)) return false;
-        const lunch = extractLunchTimesForEditor(shift, dateKey);
-        return !shiftSummaryLunchIsConfigured(lunch, false);
+        const route = String(enriched.route || '').trim();
+        if (!route || isMorningRoute(route)) return false;
+        if (isRoute99Variant(route)) return getRoute99Kind(route) === 'night';
+        if (isNightShiftRoute(route)) {
+            return Boolean(resolveMorningRouteForNight(route, dateKey, enriched));
+        }
+        return false;
+    }
+
+    function formatShiftTimePillRange(start, end) {
+        const s = normalizeShiftTimeToken(start || '');
+        const e = normalizeShiftTimeToken(end || '');
+        if (!s && !e) return '—';
+        return `${s || '—'} – ${e || '—'}`;
+    }
+
+    function getShiftTimePillMainTag(route) {
+        const raw = String(route || '').trim();
+        if (!raw) return '—';
+        const upper = raw.toUpperCase();
+        if (isRoute99Variant(raw)) {
+            const kind = getRoute99Kind(raw);
+            if (kind === 'night') return 'Н';
+            if (kind === 'day') return 'Д';
+            if (kind === 'morning') return 'У';
+        }
+        if (/^ТО/i.test(upper) || upper === 'ТО') return 'ТО';
+        if (/^[НN]/.test(upper)) return 'Н';
+        if (/^[ДD]/.test(upper)) return 'Д';
+        if (/^[ИI]/.test(upper)) return 'И';
+        if (/^[УU]/.test(upper) || /У$/.test(upper)) return 'У';
+        return 'И';
+    }
+
+    function shiftTimePillsIsNightRoute(shift, dateKey) {
+        const enriched = enrichShiftFromDepotTemplate(shift, dateKey);
+        const route = String(enriched.route || '').trim();
+        if (!route) return false;
+        if (isRoute99Variant(route)) return getRoute99Kind(route) === 'night';
+        if (getShiftTimePillMainTag(route) === 'Н') return true;
+        return isNightRoute(route);
+    }
+
+    function syncShiftTimePillsThemeClasses(panelRoot, shift, dateKey) {
+        const panel = panelRoot?.querySelector('[data-shift-summary-panel]') || panelRoot;
+        const wrap = panelRoot?.querySelector('[data-shift-time-pills-wrap]')
+            || panel?.querySelector('[data-shift-time-pills-wrap]');
+        const isMorningOnly = shiftIsUtrennyayaOnlyRoute(shift, dateKey);
+        const isNight = !isMorningOnly && shiftTimePillsIsNightRoute(shift, dateKey);
+        const timeRow = panel?.querySelector('[data-shift-time-row]');
+        timeRow?.classList.toggle('is-single-row', isMorningOnly);
+        if (!wrap) return;
+        const pillsEl = wrap.querySelector('[data-shift-time-pills]') || wrap.querySelector('#shiftTimePillsContainer');
+        pillsEl?.classList.toggle('is-night', isNight);
+        pillsEl?.classList.toggle('is-morning', isMorningOnly);
+        wrap.querySelectorAll('.da-time-pill--shift').forEach((el) => {
+            el.classList.toggle('is-night', isNight);
+            el.classList.toggle('is-morning', isMorningOnly);
+        });
+    }
+
+    function formatShiftLunchCapsuleDisplay(shift, dateKey) {
+        const full = formatShiftLunchTimeDisplay(shift, dateKey);
+        if (!full || full === '—') return '—';
+        if (full === 'перерыв на РМ' || /^перерыв\s+на\s+рм$/i.test(full.trim())) return 'РМ';
+        const marker = getLunchExclusionMarker(shift?.lunch);
+        if (marker === '*' && !shiftLunchHasTimedInterval(shift?.lunch)) return 'РМ';
+        return full.replace(/\s*[-–]\s*/g, '–');
+    }
+
+    function buildShiftTimePillsDisplayData(shift, dateKey) {
+        const enriched = enrichShiftFromDepotTemplate(shift, dateKey);
+        const hasMorning = shiftTimeCapsuleIsTripleColumn(enriched, dateKey);
+        const morning = hasMorning ? getEnrichedMorningShiftForNight(enriched, dateKey) : null;
+        const lunchVal = formatShiftLunchCapsuleDisplay(enriched, dateKey);
+        return {
+            hasMorning,
+            mainTag: getShiftTimePillMainTag(enriched.route),
+            mainRange: formatShiftTimePillRange(
+                enriched.startTime || enriched.reportTime,
+                enriched.endTime
+            ),
+            morningRange: morning
+                ? formatShiftTimePillRange(
+                    shift.morningWorkStart || morning.startTime || morning.reportTime,
+                    shift.morningWorkEnd || morning.endTime
+                )
+                : '—',
+            lunch: lunchVal
+        };
+    }
+
+    function syncShiftTimePillsDisplay(panelRoot, shift, dateKey) {
+        const wrap = panelRoot?.querySelector('[data-shift-time-pills-wrap]')
+            || panelRoot?.querySelector('[data-shift-summary-panel]')?.querySelector('[data-shift-time-pills-wrap]');
+        if (!wrap) return;
+        const display = buildShiftTimePillsDisplayData(shift, dateKey);
+        const tagEl = wrap.querySelector('[data-pill-main-tag]');
+        const mainValEl = wrap.querySelector('[data-pill-main-val]');
+        const lunchValEl = wrap.querySelector('[data-pill-lunch-val]');
+        const morningValEl = wrap.querySelector('[data-pill-morning-val]');
+        const morningBtn = wrap.querySelector('[data-pill-morning]');
+        if (tagEl) tagEl.textContent = display.mainTag;
+        if (mainValEl) mainValEl.textContent = display.mainRange;
+        if (lunchValEl) {
+            lunchValEl.textContent = display.lunch;
+            const full = formatShiftLunchTimeDisplay(enrichShiftFromDepotTemplate(shift, dateKey), dateKey);
+            if (display.lunch === 'РМ' && full && full !== '—') lunchValEl.title = full;
+            else lunchValEl.removeAttribute('title');
+        }
+        if (morningValEl) morningValEl.textContent = display.morningRange;
+        if (morningBtn) morningBtn.hidden = !display.hasMorning;
+        const lunchPill = wrap.querySelector('[data-pill-lunch]')
+            || wrap.querySelector('[data-time-target="lunch"]');
+        const showLunchPill = shouldShowShiftTimeLunchPill(shift, dateKey);
+        if (lunchPill) lunchPill.hidden = !showLunchPill;
+        syncShiftTimePillsThemeClasses(panelRoot, shift, dateKey);
+    }
+
+    function buildShiftTimePillHtml(kind, tag, value, editable, hidden = false, isNightShift = false, isMorningShift = false) {
+        const tagClass = kind === 'shift' ? 'da-time-pill--shift'
+            : kind === 'lunch' ? 'da-time-pill--lunch' : 'da-time-pill--morning';
+        const shiftThemeClass = kind === 'shift'
+            ? (isMorningShift ? ' is-morning' : (isNightShift ? ' is-night' : ''))
+            : '';
+        const target = kind === 'morning' ? 'morning' : kind === 'lunch' ? 'lunch' : 'main';
+        const valAttr = kind === 'shift' ? 'data-pill-main-val'
+            : kind === 'lunch' ? 'data-pill-lunch-val' : 'data-pill-morning-val';
+        const tagAttr = kind === 'shift' ? ' data-pill-main-tag' : '';
+        const inner = `<span class="da-time-pill__tag"${tagAttr}>${escapeHtml(tag)}</span>
+            <span class="da-time-pill__val" ${valAttr}>${escapeHtml(value)}</span>`;
+        if (!editable) {
+            const lunchAttr = kind === 'lunch' ? ' data-pill-lunch' : '';
+            const hiddenAttr = hidden ? ' hidden' : '';
+            return `<div class="da-time-pill ${tagClass}${shiftThemeClass}" data-pill-kind="${escapeAttr(kind)}"${lunchAttr}${hiddenAttr}>${inner}</div>`;
+        }
+        const morningAttr = kind === 'morning' ? ' data-pill-morning' : '';
+        const lunchAttr = kind === 'lunch' ? ' data-pill-lunch' : '';
+        const hiddenAttr = hidden ? ' hidden' : '';
+        return `<button type="button" class="da-time-pill ${tagClass}${shiftThemeClass}" data-time-target="${target}"${morningAttr}${lunchAttr}${hiddenAttr}>${inner}</button>`;
     }
 
     function buildShiftSummaryTimeFieldHtml(shift, dateKey, startTime, endTime, editable) {
-        const timeRangeHtml = buildShiftSummaryTimeRangeHtml(startTime, endTime, editable);
-        if (!editable) return timeRangeHtml;
+        const display = buildShiftTimePillsDisplayData(shift, dateKey);
+        const lunch = extractLunchTimesForEditor(shift, dateKey);
+        const morning = getEnrichedMorningShiftForNight(shift, dateKey);
+        const startVal = timeInputValueFromShift(startTime);
+        const endVal = timeInputValueFromShift(endTime);
+        const lunchStart = lunch.markerLabel ? '' : timeInputValueFromShift(lunch.start);
+        const lunchEnd = lunch.markerLabel ? '' : timeInputValueFromShift(lunch.end);
+        const mStart = timeInputValueFromShift(shift.morningWorkStart || morning?.startTime || morning?.reportTime || '');
+        const mEnd = timeInputValueFromShift(shift.morningWorkEnd || morning?.endTime || '');
+        const showLunchPill = shouldShowShiftTimeLunchPill(shift, dateKey);
+        const lunchFlag = shouldShowLunchBreakBand(shift, dateKey) ? '1' : '0';
+        const isMorningOnly = shiftIsUtrennyayaOnlyRoute(shift, dateKey);
+        const isNight = !isMorningOnly && shiftTimePillsIsNightRoute(shift, dateKey);
+        const pillsExtraClass = [
+            isNight ? 'is-night' : '',
+            isMorningOnly ? 'is-morning' : ''
+        ].filter(Boolean).join(' ');
 
-        const showLunchPlus = canShowLunchAddPlus(shift, dateKey, editable);
-        return `<div class="shift-card__time-line" data-shift-time-line>
-            ${timeRangeHtml}
-            <button type="button" class="shift-card__time-add-btn" data-summary-lunch-add-btn
-                aria-label="Добавить обед"${showLunchPlus ? '' : ' hidden'}></button>
+        const pills = `<div class="da-time-pills${pillsExtraClass ? ` ${pillsExtraClass}` : ''}" id="shiftTimePillsContainer" data-shift-time-pills>
+            ${buildShiftTimePillHtml('shift', display.mainTag, display.mainRange, editable, false, isNight, isMorningOnly)}
+            ${buildShiftTimePillHtml('lunch', 'Обед', display.lunch, editable, !showLunchPill)}
+            ${buildShiftTimePillHtml('morning', 'У', display.morningRange, editable, !display.hasMorning)}
         </div>`;
+
+        const syncHidden = editable ? `<div class="shift-time-capsule__sync" data-shift-time-sync data-lunch-enabled="${lunchFlag}" aria-hidden="true">
+            <input ${shiftSummaryTimeInputAttrs()} data-summary-start value="${escapeAttr(startVal)}">
+            <input ${shiftSummaryTimeInputAttrs()} data-summary-end value="${escapeAttr(endVal)}">
+            <input ${shiftSummaryTimeInputAttrs()} data-summary-lunch-start value="${escapeAttr(lunchStart)}">
+            <input ${shiftSummaryTimeInputAttrs()} data-summary-lunch-end value="${escapeAttr(lunchEnd)}">
+            <input ${shiftSummaryTimeInputAttrs()} data-summary-morning-start value="${escapeAttr(mStart)}">
+            <input ${shiftSummaryTimeInputAttrs()} data-summary-morning-end value="${escapeAttr(mEnd)}">
+        </div>` : '';
+
+        return `<div class="shift-time-pills-wrap" data-shift-time-pills-wrap>
+            ${pills}
+            ${syncHidden}
+        </div>`;
+    }
+
+    function buildShiftLunchTimeBandHtml(lunch, dateKey, shift, editable) {
+        const startVal = timeInputValueFromShift(lunch.start);
+        const endVal = timeInputValueFromShift(lunch.end);
+        const markerLabel = String(lunch.markerLabel || '').trim();
+        const durationText = markerLabel
+            ? ''
+            : formatShiftDurationHuman(computeLunchIntervalHoursFromInputs(startVal, endVal));
+        const displayText = markerLabel || formatShiftTimeRangeDisplay(startVal, endVal);
+
+        if (markerLabel && !startVal && !endVal) {
+            const markerRow = `<div class="shift-card__time-row shift-card__time-row--lunch-marker" data-shift-lunch-band>
+                <div class="shift-card__time-range shift-card__time-range--readonly" aria-label="Обеденное время">
+                    <span class="shift-card__time-display shift-card__lunch-marker">${escapeHtml(markerLabel)}</span>
+                </div>
+            </div>`;
+            if (!editable) return markerRow;
+        }
+
+        if (!editable) {
+            return `<div class="shift-card__time-row" data-shift-lunch-band>
+                <div class="shift-card__time-range shift-card__time-range--readonly" aria-label="Обеденное время">
+                    <span class="shift-card__time-display">${escapeHtml(displayText)}</span>
+                </div>
+                <div class="shift-card__time-tail">
+                    <span class="shift-card__time-dur" data-shift-time-duration data-shift-duration-kind="lunch">${escapeHtml(durationText || displayText)}</span>
+                </div>
+            </div>`;
+        }
+
+        if (markerLabel && !startVal && !endVal) {
+            return `<div class="shift-card__time-row shift-card__time-row--lunch-marker" data-shift-lunch-band>
+                <div class="shift-card__time-range shift-card__time-range--readonly" aria-label="Обеденное время">
+                    <span class="shift-card__time-display shift-card__lunch-marker">${escapeHtml(markerLabel)}</span>
+                </div>
+                <div class="shift-card__time-tail">
+                    <button type="button" class="shift-card__time-del" data-summary-lunch-remove-btn
+                        aria-label="Скрыть обед">×</button>
+                </div>
+            </div>`;
+        }
+
+        return `<div class="shift-card__time-row" data-shift-lunch-band>
+            <div class="shift-card__time-range" data-shift-lunch-range aria-label="Обеденное время">
+                <input ${shiftSummaryTimeInputAttrs()}
+                    data-summary-lunch-start value="${escapeAttr(startVal)}" placeholder="12:00" aria-label="Начало обеда">
+                <span class="shift-card__time-sep" aria-hidden="true">–</span>
+                <input ${shiftSummaryTimeInputAttrs()}
+                    data-summary-lunch-end value="${escapeAttr(endVal)}" placeholder="13:00" aria-label="Конец обеда">
+            </div>
+            <div class="shift-card__time-tail">
+                <span class="shift-card__time-dur" data-shift-time-duration data-shift-duration-kind="lunch">${escapeHtml(durationText)}</span>
+                <button type="button" class="shift-card__time-del" data-summary-lunch-remove-btn
+                    aria-label="Удалить обед">×</button>
+            </div>
+        </div>`;
+    }
+
+    function getShiftSingleTimeModal() {
+        return document.getElementById('shiftSingleTimeModal');
+    }
+
+    function ensureShiftSingleTimeModalBound() {
+        if (shiftSingleTimeModalBound) return;
+        shiftSingleTimeModalBound = true;
+        const modal = getShiftSingleTimeModal();
+        if (!modal) return;
+
+        modal.querySelectorAll('[data-shift-single-time-close]').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                e.preventDefault();
+                closeShiftSingleTimeModal();
+            });
+        });
+        modal.querySelector('[data-shift-single-save]')?.addEventListener('click', (e) => {
+            e.preventDefault();
+            saveShiftSingleTimeModal();
+        });
+        modal.querySelector('[data-shift-single-clear-lunch]')?.addEventListener('click', (e) => {
+            e.preventDefault();
+            clearLunchFromSingleTimeModal();
+        });
+        modal.addEventListener('click', (e) => {
+            if (e.target === modal) closeShiftSingleTimeModal();
+        });
+        document.addEventListener('keydown', (e) => {
+            if (e.key !== 'Escape') return;
+            const m = getShiftSingleTimeModal();
+            if (m && !m.hidden) closeShiftSingleTimeModal();
+        });
+        bindShiftSummaryTimeInputs(modal);
+    }
+
+    function applyTimePillsDraftToPanelSync(panelRoot, draft, dateKey) {
+        const panel = panelRoot?.querySelector('[data-shift-summary-panel]') || panelRoot;
+        const sync = panel?.querySelector('[data-shift-time-sync]');
+        if (!sync || !draft) return;
+        const lunch = extractLunchTimesForEditor(draft, dateKey);
+        const lunchVisible = shouldShowLunchBreakBand(draft, dateKey);
+        sync.dataset.lunchEnabled = lunchVisible ? '1' : '0';
+        const setVal = (sel, v) => {
+            const el = sync.querySelector(sel);
+            if (el) el.value = v;
+        };
+        setVal('[data-summary-start]', timeInputValueFromShift(draft.startTime || draft.reportTime));
+        setVal('[data-summary-end]', timeInputValueFromShift(draft.endTime));
+        setVal('[data-summary-lunch-start]', lunchVisible && !lunch.markerLabel ? timeInputValueFromShift(lunch.start) : '');
+        setVal('[data-summary-lunch-end]', lunchVisible && !lunch.markerLabel ? timeInputValueFromShift(lunch.end) : '');
+        setVal('[data-summary-morning-start]', timeInputValueFromShift(draft.morningWorkStart || ''));
+        setVal('[data-summary-morning-end]', timeInputValueFromShift(draft.morningWorkEnd || ''));
+    }
+
+    function populateShiftSingleTimeModal(target, panelRoot, storedShift, dateKey) {
+        const modal = getShiftSingleTimeModal();
+        if (!modal || !storedShift) return;
+        const draft = collectShiftDraftFromSummaryPanel(panelRoot, storedShift, dateKey) || storedShift;
+        const enriched = enrichShiftFromDepotTemplate(draft, dateKey);
+        const mainTag = getShiftTimePillMainTag(enriched.route);
+        const morning = getEnrichedMorningShiftForNight(enriched, dateKey);
+        const lunch = extractLunchTimesForEditor(draft, dateKey);
+        const titleEl = modal.querySelector('#shiftSingleTimeModalTitle');
+        const clearBtn = modal.querySelector('[data-shift-single-clear-lunch]');
+        const startInp = modal.querySelector('[data-shift-single-start]');
+        const endInp = modal.querySelector('[data-shift-single-end]');
+
+        modal.dataset.singleTarget = target;
+        if (target === 'main') {
+            if (titleEl) titleEl.textContent = `Время смены ${mainTag}`;
+            if (clearBtn) clearBtn.hidden = true;
+            if (startInp) startInp.value = timeInputValueFromShift(enriched.startTime || enriched.reportTime);
+            if (endInp) endInp.value = timeInputValueFromShift(enriched.endTime);
+        } else if (target === 'morning') {
+            if (titleEl) titleEl.textContent = 'Время смены У';
+            if (clearBtn) clearBtn.hidden = true;
+            if (startInp) {
+                startInp.value = timeInputValueFromShift(
+                    draft.morningWorkStart || morning?.startTime || morning?.reportTime || ''
+                );
+            }
+            if (endInp) endInp.value = timeInputValueFromShift(draft.morningWorkEnd || morning?.endTime || '');
+        } else if (target === 'lunch') {
+            if (titleEl) titleEl.textContent = 'Время обеда';
+            if (clearBtn) clearBtn.hidden = false;
+            if (startInp) startInp.value = lunch.markerLabel ? '' : timeInputValueFromShift(lunch.start);
+            if (endInp) endInp.value = lunch.markerLabel ? '' : timeInputValueFromShift(lunch.end);
+        }
+    }
+
+    function openShiftSingleTimeModal(target, panelRoot, dayPanel, dateKey, shiftIndex, tabDateKey) {
+        const modal = getShiftSingleTimeModal();
+        const stored = getStoredDayShifts(tabDateKey || dateKey)?.[shiftIndex];
+        if (!modal || !stored || isAveragePayShift(stored)) return;
+        ensureShiftSingleTimeModalBound();
+        shiftSingleTimeModalCtx = {
+            panelRoot,
+            dayPanel,
+            dateKey,
+            tabDateKey: tabDateKey || dateKey,
+            shiftIndex,
+            target
+        };
+        populateShiftSingleTimeModal(target, panelRoot, stored, tabDateKey || dateKey);
+        modal.hidden = false;
+        modal.setAttribute('aria-hidden', 'false');
+        document.body.classList.add('shift-time-edit-modal-open');
+        modal.querySelector('[data-shift-single-start]')?.focus();
+    }
+
+    function closeShiftSingleTimeModal() {
+        const modal = getShiftSingleTimeModal();
+        if (!modal) return;
+        modal.hidden = true;
+        modal.setAttribute('aria-hidden', 'true');
+        document.body.classList.remove('shift-time-edit-modal-open');
+        shiftSingleTimeModalCtx = null;
+    }
+
+    function buildDraftFromSingleTimeModal(ctx) {
+        const modal = getShiftSingleTimeModal();
+        const stored = getStoredDayShifts(ctx.tabDateKey)?.[ctx.shiftIndex];
+        if (!modal || !stored) return null;
+        const target = modal.dataset.singleTarget || ctx.target;
+        const startRaw = modal.querySelector('[data-shift-single-start]')?.value || '';
+        const endRaw = modal.querySelector('[data-shift-single-end]')?.value || '';
+        const draft = collectShiftDraftFromSummaryPanel(ctx.panelRoot, stored, ctx.tabDateKey) || { ...stored };
+
+        if (target === 'main') {
+            const startTime = normalizeShiftTimeToken(startRaw);
+            const endTime = normalizeShiftTimeToken(endRaw);
+            draft.startTime = startTime;
+            draft.reportTime = startTime;
+            draft.endTime = endTime;
+        } else if (target === 'morning') {
+            const mStart = normalizeShiftTimeToken(startRaw);
+            const mEnd = normalizeShiftTimeToken(endRaw);
+            if (mStart) draft.morningWorkStart = mStart;
+            else delete draft.morningWorkStart;
+            if (mEnd) draft.morningWorkEnd = mEnd;
+            else delete draft.morningWorkEnd;
+        } else if (target === 'lunch') {
+            const existingLunch = extractLunchTimesForEditor(stored, ctx.tabDateKey);
+            draft.lunch = composeLunchFieldFromEditor(
+                startRaw,
+                endRaw,
+                false,
+                existingLunch.dutyPoint,
+                draft.route
+            );
+            draft.lunchBreakVisible = true;
+        }
+        return draft;
+    }
+
+    function saveShiftSingleTimeModal() {
+        const ctx = shiftSingleTimeModalCtx;
+        if (!ctx) return;
+        const draft = buildDraftFromSingleTimeModal(ctx);
+        if (!draft) return;
+        applyTimePillsDraftToPanelSync(ctx.panelRoot, draft, ctx.tabDateKey);
+        syncShiftTimePillsDisplay(ctx.panelRoot, draft, ctx.tabDateKey);
+        updateShiftSummaryCalcDisplay(ctx.panelRoot, draft, ctx.tabDateKey);
+        scheduleShiftSummarySave(ctx.dayPanel, ctx.panelRoot, ctx.dateKey, ctx.shiftIndex, ctx.tabDateKey);
+        closeShiftSingleTimeModal();
+    }
+
+    function clearLunchFromSingleTimeModal() {
+        const ctx = shiftSingleTimeModalCtx;
+        if (!ctx) return;
+        const stored = getStoredDayShifts(ctx.tabDateKey)?.[ctx.shiftIndex];
+        if (!stored) return;
+        const draft = collectShiftDraftFromSummaryPanel(ctx.panelRoot, stored, ctx.tabDateKey) || { ...stored };
+        draft.lunchBreakVisible = false;
+        draft.lunch = composeLunchFieldFromEditor('', '', true, null, draft.route);
+        applyTimePillsDraftToPanelSync(ctx.panelRoot, draft, ctx.tabDateKey);
+        syncShiftTimePillsDisplay(ctx.panelRoot, draft, ctx.tabDateKey);
+        updateShiftSummaryCalcDisplay(ctx.panelRoot, draft, ctx.tabDateKey);
+        scheduleShiftSummarySave(ctx.dayPanel, ctx.panelRoot, ctx.dateKey, ctx.shiftIndex, ctx.tabDateKey);
+        closeShiftSingleTimeModal();
+    }
+
+    function bindShiftTimePillsUi(panelRoot, dayPanel, dateKey, shiftIndex, tabDateKey) {
+        const panel = panelRoot?.querySelector('[data-shift-summary-panel]') || panelRoot;
+        if (!panel || panelRoot.dataset?.readonly === '1') return;
+        if (panel.dataset.timePillsBound === '1') return;
+        panel.dataset.timePillsBound = '1';
+        panel.addEventListener('click', (e) => {
+            const pill = e.target.closest('[data-time-target]');
+            if (!pill || !panel.contains(pill)) return;
+            e.preventDefault();
+            e.stopPropagation();
+            openShiftSingleTimeModal(
+                pill.dataset.timeTarget,
+                panelRoot,
+                dayPanel,
+                dateKey,
+                shiftIndex,
+                tabDateKey
+            );
+        });
     }
 
     function syncLunchAddButtonUi(panel, shift, dateKey, editable = true) {
@@ -20569,6 +21440,7 @@
             tmplLunch.dutyPoint,
             draft.route
         );
+        draft.lunchBreakVisible = true;
 
         syncLunchRangeUi(panel, draft, tabDateKey, true);
         syncLunchAddButtonUi(panel, draft, tabDateKey, true);
@@ -20577,7 +21449,7 @@
         scheduleShiftSummarySave(dayPanel, panelEl, dateKey, shiftIndex, tabDateKey);
 
         const lunchRange = panel.querySelector('[data-shift-lunch-range]');
-        if (lunchRange) openShiftTimeRangePicker(lunchRange, 'start');
+        lunchRange?.querySelector('[data-summary-lunch-start]')?.focus();
     }
 
     function buildShiftSummaryLunchRangeHtml(shift, dateKey, editable) {
@@ -20603,13 +21475,14 @@
                 </div>
             </div>`
             : `<div class="shift-card__time-line shift-card__time-line--lunch" data-shift-lunch-line>
-                <div class="shift-card__time-range" data-shift-lunch-range>
-                    <button type="button" class="shift-card__time-slot shift-card__time-slot--lunch" data-shift-lunch-slot-trigger
-                        aria-label="Выбрать обеденное время" aria-expanded="false" aria-haspopup="dialog">
-                        ${slotInner}
-                    </button>
-                    <input type="hidden" data-summary-lunch-start value="${escapeAttr(startVal)}">
-                    <input type="hidden" data-summary-lunch-end value="${escapeAttr(endVal)}">
+                <div class="shift-card__time-range shift-card__time-range--inline" data-shift-lunch-range>
+                    <div class="shift-card__time-slot shift-card__time-slot--inline shift-card__time-slot--lunch" aria-label="Обеденное время">
+                        <input ${shiftSummaryTimeInputAttrs()}
+                            data-summary-lunch-start value="${escapeAttr(startVal)}" placeholder="12:00" aria-label="Начало обеда">
+                        <span class="shift-card__time-inline-sep" aria-hidden="true">–</span>
+                        <input ${shiftSummaryTimeInputAttrs()}
+                            data-summary-lunch-end value="${escapeAttr(endVal)}" placeholder="13:00" aria-label="Конец обеда">
+                    </div>
                 </div>
                 <button type="button" class="shift-card__time-remove-btn" data-summary-lunch-remove-btn
                     aria-label="Удалить обед"></button>
@@ -20633,6 +21506,8 @@
         if (!draft) return;
 
         draft.lunch = composeLunchFieldFromEditor('', '', true, null, draft.route);
+        draft.lunchBreakVisible = false;
+        panel.querySelector('[data-shift-lunch-band]')?.remove();
         panel.querySelector('[data-summary-lunch-wrap]')?.remove();
         syncLunchAddButtonUi(panel, draft, tabDateKey, true);
         updateShiftSummaryCalcDisplay(panelEl, draft, tabDateKey);
@@ -20659,46 +21534,74 @@
 
     function syncLunchRangeUi(panel, shift, dateKey, editable = true) {
         if (!panel) return;
+        if (panel.querySelector('[data-shift-time-pills-wrap]')) {
+            syncShiftTimePillsDisplay(panel, shift, dateKey);
+            const syncWrap = panel.querySelector('[data-shift-time-sync]');
+            if (syncWrap) {
+                const lunch = extractLunchTimesForEditor(shift, dateKey);
+                const lunchVisible = shouldShowLunchBreakBand(shift, dateKey);
+                syncWrap.dataset.lunchEnabled = lunchVisible ? '1' : '0';
+                const lunchStart = syncWrap.querySelector('[data-summary-lunch-start]');
+                const lunchEnd = syncWrap.querySelector('[data-summary-lunch-end]');
+                if (lunchStart) {
+                    lunchStart.value = lunchVisible && !lunch.markerLabel ? timeInputValueFromShift(lunch.start) : '';
+                }
+                if (lunchEnd) {
+                    lunchEnd.value = lunchVisible && !lunch.markerLabel ? timeInputValueFromShift(lunch.end) : '';
+                }
+            }
+            syncLunchAddButtonUi(panel, shift, dateKey, editable);
+            return;
+        }
 
         const enriched = enrichShiftFromDepotTemplate(shift, dateKey);
         const route = String(enriched.route || '').trim();
         const lunch = extractLunchTimesForEditor(shift, dateKey);
-        const shouldShow = !isMorningRoute(route) && shiftSummaryLunchIsConfigured(lunch, false);
+        const shouldShow = shouldShowLunchBreakBand(shift, dateKey);
 
-        let wrap = panel.querySelector('[data-summary-lunch-wrap]');
+        const capsule = panel.querySelector('[data-shift-time-capsule]');
+        let band = panel.querySelector('[data-shift-lunch-band]');
+        const legacyWrap = panel.querySelector('[data-summary-lunch-wrap]');
+
         if (!shouldShow) {
-            wrap?.remove();
+            band?.remove();
+            legacyWrap?.remove();
+            syncLunchAddButtonUi(panel, shift, dateKey, editable);
             return;
         }
 
-        if (!wrap) {
-            const timeRow = panel.querySelector('[data-shift-time-row]')
-                || panel.querySelector('[data-shift-time-range]')?.closest('.shift-card__row');
-            const lunchHtml = buildShiftSummaryLunchRangeHtml(shift, dateKey, editable);
-            if (!lunchHtml) return;
-            timeRow?.insertAdjacentHTML('afterend', lunchHtml);
+        if (!capsule) {
+            if (!legacyWrap) {
+                const timeRow = panel.querySelector('[data-shift-time-row]');
+                const lunchHtml = buildShiftSummaryLunchRangeHtml(shift, dateKey, editable);
+                if (!lunchHtml) return;
+                timeRow?.insertAdjacentHTML('afterend', lunchHtml);
+                const panelRoot = panel.closest('[data-shift-tab-panel]') || panel.closest('#constructorContent') || panel;
+                bindShiftSummaryTimeInputs(panelRoot);
+            }
+            return;
+        }
+
+        const bandHtml = buildShiftLunchTimeBandHtml(lunch, dateKey, shift, editable);
+        if (!band) {
+            capsule.insertAdjacentHTML('beforeend', bandHtml);
+            legacyWrap?.remove();
             const panelRoot = panel.closest('[data-shift-tab-panel]') || panel.closest('#constructorContent') || panel;
             bindShiftSummaryTimeInputs(panelRoot);
-            return;
+        } else {
+            const range = band.querySelector('[data-shift-lunch-range]');
+            if (range) {
+                const startInput = range.querySelector('[data-summary-lunch-start]');
+                const endInput = range.querySelector('[data-summary-lunch-end]');
+                if (startInput) startInput.value = timeInputValueFromShift(lunch.start);
+                if (endInput) endInput.value = timeInputValueFromShift(lunch.end);
+                syncShiftLunchRangeDisplay(range);
+            }
         }
 
-        const range = wrap.querySelector('[data-shift-lunch-range]');
-        if (range) {
-            const startInput = range.querySelector('[data-summary-lunch-start]');
-            const endInput = range.querySelector('[data-summary-lunch-end]');
-            if (startInput) startInput.value = timeInputValueFromShift(lunch.start);
-            if (endInput) endInput.value = timeInputValueFromShift(lunch.end);
-            syncShiftLunchRangeDisplay(range);
-            return;
-        }
-
-        const display = wrap.querySelector('.shift-card__time-display');
-        if (display) {
-            display.textContent = formatShiftTimeRangeDisplay(
-                timeInputValueFromShift(lunch.start),
-                timeInputValueFromShift(lunch.end)
-            );
-        }
+        syncLunchAddButtonUi(panel, shift, dateKey, editable);
+        const panelRoot = panel.closest('[data-shift-tab-panel]') || panel.closest('#constructorContent') || panel;
+        syncShiftSummaryTimeDurations(panelRoot || panel, shift, dateKey);
     }
 
     function composeLunchFieldFromEditor(start, end, noLunch, dutyPoint, route) {
@@ -20883,15 +21786,12 @@
             </div>`;
         }
 
-        return `<div class="shift-card__time-range" data-shift-time-range>
-            <button type="button" class="shift-card__time-slot" data-shift-time-slot-trigger
-                aria-label="Выбрать время явки и сдачи" aria-expanded="false" aria-haspopup="dialog">
-                <span class="shift-card__time-display" data-shift-time-display>${escapeHtml(displayText)}</span>
-                <span class="shift-card__time-divider" aria-hidden="true"></span>
-                <span class="shift-card__time-icon" aria-hidden="true"></span>
-            </button>
-            <input type="hidden" data-summary-start value="${escapeAttr(startVal)}">
-            <input type="hidden" data-summary-end value="${escapeAttr(endVal)}">
+        return `<div class="shift-card__time-range" data-shift-time-range aria-label="Время явки и сдачи">
+            <input ${shiftSummaryTimeInputAttrs()}
+                data-summary-start value="${escapeAttr(startVal)}" placeholder="07:00" aria-label="Явка">
+            <span class="shift-card__time-sep" aria-hidden="true">–</span>
+            <input ${shiftSummaryTimeInputAttrs()}
+                data-summary-end value="${escapeAttr(endVal)}" placeholder="21:00" aria-label="Сдача">
         </div>`;
     }
 
@@ -21170,10 +22070,13 @@
             rangeEl.dataset[bindKey] = '1';
             syncShiftTimeRangeDisplayFor(rangeEl);
             const { trigger } = getShiftTimeRangeInputs(rangeEl);
-            trigger?.addEventListener('click', (e) => {
-                e.preventDefault();
-                openShiftTimeRangePicker(rangeEl, 'start');
-            });
+            const inlineInputs = rangeEl.querySelector('[data-shift-time-input]');
+            if (trigger && !inlineInputs) {
+                trigger.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    openShiftTimeRangePicker(rangeEl, 'start');
+                });
+            }
         });
         root?.querySelectorAll('[data-shift-time-trigger]').forEach(trigger => {
             if (trigger.dataset.shiftTimeTriggerBound === '1') return;
@@ -21189,7 +22092,7 @@
 
     function shiftSummaryTimeInputAttrs(extra = '') {
         return `type="text" inputmode="numeric" autocomplete="off" spellcheck="false"
-            class="shift-summary__time-input shift-summary__time-input--24h"
+            class="shift-summary__time-input shift-summary__time-input--24h shift-card__time-input"
             placeholder="07:50" maxlength="5" pattern="\\d{2}:\\d{2}"
             data-shift-time-input${extra ? ` ${extra}` : ''}`;
     }
@@ -22426,7 +23329,7 @@
                                     </div>
                                     <ul id="constructorRouteList" class="route-combobox-list shift-summary__route-list" role="listbox" hidden></ul>
                                 </div>
-                                ${buildShiftPanelQuickRoutesInline('')}
+                                ${buildShiftPanelQuickRoutesInline('', null, { dateKey })}
                             </div>
                         </div>
                     </div>
@@ -22808,19 +23711,26 @@
     }
 
     function buildShiftSummaryRouteFieldHtml(route, dateKey, shift, options = {}) {
+        const editable = options.editable === true;
         if (isAveragePayShift(shift)) {
+            if (editable) {
+                return `<div class="shift-card__route-area shift-card__route-area--average-pay">${buildShiftPanelQuickRoutesInline('', shift, { dateKey })}</div>`;
+            }
             return '<span class="shift-card__route-readonly">О — оплата по среднему</span>';
         }
         const routeVal = String(route || '').trim();
-        const label = formatCalendarShiftLabel(route) || routeVal || '—';
-        if (options.editable !== true) {
+        const label = formatCalendarShiftLabel(routeVal) || routeVal || '—';
+        if (!editable) {
             return `<span class="shift-card__route-readonly">${escapeHtml(label)}</span>`;
         }
         const matched = findConstructorRouteOption(dateKey, routeVal, shift);
         const signature = matched?.signature || '';
         const presetId = resolveLocalPresetIdForShift(shift) || '';
-        return `
-            <div class="shift-card__route-area">
+        const showQuickRoutes = !isMorningRoute(routeVal) && !shift?.isVirtualMorning;
+        const showAddNightPlus = canShowMorningAddNightPlus(shift, dateKey, editable);
+
+        const routeAreaHtml = `
+            <div class="shift-card__route-area${showQuickRoutes ? '' : ' shift-card__route-area--solo'}">
                 <div class="shift-card__route-picker">
                     <div class="shift-card__route-pill">
                         <div class="route-combobox shift-summary__route" data-summary-route-combobox>
@@ -22834,7 +23744,19 @@
                     </div>
                     <ul class="route-combobox-list shift-summary__route-list" data-summary-route-list role="listbox" hidden></ul>
                 </div>
-                ${buildShiftPanelQuickRoutesInline(presetId, shift)}
+                ${showQuickRoutes ? buildShiftPanelQuickRoutesInline(presetId, shift, { dateKey }) : ''}
+            </div>`;
+
+        if (!showAddNightPlus) return routeAreaHtml;
+
+        return `
+            <div class="shift-card__route-stack" data-morning-add-night-wrap data-add-night-date-key="${escapeAttr(dateKey)}">
+                <div class="shift-card__route-line">
+                    ${routeAreaHtml}
+                    <button type="button" class="shift-card__route-add-btn" data-morning-add-night-toggle
+                        aria-label="Добавить ночную смену" aria-expanded="false" title="Вторая ночь (Н)"></button>
+                </div>
+                ${buildMorningAddNightRowHtml(dateKey)}
             </div>`;
     }
 
@@ -22880,13 +23802,12 @@
                     <span class="shift-card__label">Маршрут</span>
                     <div class="shift-card__field">${routeField}</div>
                 </div>
-                <div class="shift-card__row shift-card__row--time" data-shift-time-row>
-                    <span class="shift-card__label">Время</span>
+                <div class="shift-card__row shift-card__row--time shift-card__row--time-pills${shiftIsUtrennyayaOnlyRoute(enriched, dateKey) ? ' is-single-row' : ''}" data-shift-time-row>
+                    <span class="shift-card__label">Время работы</span>
                     <div class="shift-card__field">
                         ${buildShiftSummaryTimeFieldHtml(enriched, dateKey, enriched.startTime || enriched.reportTime, enriched.endTime, editable)}
                     </div>
                 </div>
-                ${buildShiftSummaryLunchRangeHtml(enriched, dateKey, editable)}
                 <div class="shift-card__row shift-card__row--trains">
                     <span class="shift-card__label">Поезда</span>
                     <div class="shift-card__field">
@@ -22926,15 +23847,23 @@
 
         const startRaw = panel.querySelector('[data-summary-start]')?.value || '';
         const endRaw = panel.querySelector('[data-summary-end]')?.value || '';
+        const syncWrap = panel.querySelector('[data-shift-time-sync]');
         const lunchWrap = panel.querySelector('[data-summary-lunch-wrap]');
         const lunchRange = panel.querySelector('[data-shift-lunch-range]');
-        const lunchStart = lunchRange?.querySelector('[data-summary-lunch-start]')?.value || '';
-        const lunchEnd = lunchRange?.querySelector('[data-summary-lunch-end]')?.value || '';
+        const lunchStartEl = lunchRange?.querySelector('[data-summary-lunch-start]')
+            || syncWrap?.querySelector('[data-summary-lunch-start]');
+        const lunchEndEl = lunchRange?.querySelector('[data-summary-lunch-end]')
+            || syncWrap?.querySelector('[data-summary-lunch-end]');
+        const lunchStart = lunchStartEl?.value || '';
+        const lunchEnd = lunchEndEl?.value || '';
+        const lunchEnabled = syncWrap ? syncWrap.dataset.lunchEnabled !== '0' : true;
         const existingLunch = extractLunchTimesForEditor(storedShift, dateKey);
         const hasTimeEditor = Boolean(
             panel.querySelector('[data-summary-start]') || panel.querySelector('[data-shift-time-range]')
         );
-        const hasLunchEditor = Boolean(lunchWrap || lunchRange);
+        const hasLunchEditor = Boolean(lunchWrap || lunchRange || panel.querySelector('[data-shift-lunch-band]') || syncWrap);
+        const morningStartEl = syncWrap?.querySelector('[data-summary-morning-start]');
+        const morningEndEl = syncWrap?.querySelector('[data-summary-morning-end]');
 
         let nextShift = { ...storedShift };
         if (isAveragePayShift(storedShift)) {
@@ -22963,22 +23892,39 @@
             nextShift.startTime = startTime;
             nextShift.reportTime = startTime;
             nextShift.endTime = endTime;
+            if (morningStartEl || morningEndEl) {
+                const mStart = morningStartEl?.value ? normalizeShiftTimeToken(morningStartEl.value) : '';
+                const mEnd = morningEndEl?.value ? normalizeShiftTimeToken(morningEndEl.value) : '';
+                if (mStart) nextShift.morningWorkStart = mStart;
+                else delete nextShift.morningWorkStart;
+                if (mEnd) nextShift.morningWorkEnd = mEnd;
+                else delete nextShift.morningWorkEnd;
+            }
         }
 
         if (hasLunchEditor) {
-            nextShift.lunch = composeLunchFieldFromEditor(
-                lunchStart,
-                lunchEnd,
-                false,
-                existingLunch.dutyPoint,
-                nextShift.route
-            );
+            if (!lunchEnabled) {
+                nextShift.lunchBreakVisible = false;
+                nextShift.lunch = composeLunchFieldFromEditor('', '', true, null, nextShift.route);
+            } else if (existingLunch.markerLabel && !lunchStart.trim() && !lunchEnd.trim()) {
+                nextShift.lunchBreakVisible = true;
+            } else {
+                nextShift.lunch = composeLunchFieldFromEditor(
+                    lunchStart,
+                    lunchEnd,
+                    false,
+                    existingLunch.dutyPoint,
+                    nextShift.route
+                );
+                nextShift.lunchBreakVisible = true;
+            }
         } else if (isMorningRoute(nextShift.route)) {
             nextShift.lunch = '';
-        } else if (isShiftLunchFieldEmpty(nextShift.lunch) && routeChanged && route) {
-            loadGlobalShiftTemplates();
-            const tmpl = findShiftTemplate(depotShiftTemplates, nextShift.route, dateKey);
-            if (tmpl?.lunch) nextShift.lunch = tmpl.lunch;
+            delete nextShift.lunchBreakVisible;
+        } else if (nextShift.lunchBreakVisible === false) {
+            nextShift.lunch = composeLunchFieldFromEditor('', '', true, null, nextShift.route);
+        } else if (routeChanged && route) {
+            nextShift.lunchBreakVisible = false;
         }
         copyShiftNotesFromSource(nextShift, storedShift);
 
@@ -23006,6 +23952,7 @@
                 : '';
             payEl.innerHTML = `${formatShiftSummaryPayHtml(getCalendarShiftPayment(enriched, dateKey))}${badge}`;
         }
+        syncShiftSummaryTimeDurations(panelRoot, draftShift, dateKey);
     }
 
     function fillShiftSummaryPanelFromShift(panelRoot, shift, dateKey) {
@@ -23038,7 +23985,26 @@
             if (endInput) endInput.value = timeInputValueFromShift(enriched.endTime);
         }
 
-        syncLunchRangeUi(panel, shift, dateKey, panelRoot.dataset?.readonly !== '1');
+        const syncWrap = panel.querySelector('[data-shift-time-sync]');
+        if (syncWrap) {
+            const lunch = extractLunchTimesForEditor(shift, dateKey);
+            const lunchVisible = shouldShowLunchBreakBand(shift, dateKey);
+            syncWrap.dataset.lunchEnabled = lunchVisible ? '1' : '0';
+            const morning = getEnrichedMorningShiftForNight(enriched, dateKey);
+            const setVal = (sel, v) => {
+                const el = syncWrap.querySelector(sel);
+                if (el) el.value = v;
+            };
+            setVal('[data-summary-start]', timeInputValueFromShift(enriched.startTime || enriched.reportTime));
+            setVal('[data-summary-end]', timeInputValueFromShift(enriched.endTime));
+            setVal('[data-summary-lunch-start]', lunchVisible && !lunch.markerLabel ? timeInputValueFromShift(lunch.start) : '');
+            setVal('[data-summary-lunch-end]', lunchVisible && !lunch.markerLabel ? timeInputValueFromShift(lunch.end) : '');
+            setVal('[data-summary-morning-start]', timeInputValueFromShift(shift.morningWorkStart || morning?.startTime || morning?.reportTime || ''));
+            setVal('[data-summary-morning-end]', timeInputValueFromShift(shift.morningWorkEnd || morning?.endTime || ''));
+            syncShiftTimePillsDisplay(panelRoot, shift, dateKey);
+        } else {
+            syncLunchRangeUi(panel, shift, dateKey, panelRoot.dataset?.readonly !== '1');
+        }
         syncLunchAddButtonUi(panel, shift, dateKey, panelRoot.dataset?.readonly !== '1');
         updateShiftSummaryCalcDisplay(panelRoot, enriched, dateKey);
         refreshShiftNotesListUi(panelRoot, getShiftNotesList(shift));
@@ -23209,6 +24175,7 @@
 
             bindShiftSummaryPanelLiveCalc(panelEl, dayPanel, dateKey, shiftIndex, tabDateKey);
             bindShiftSummaryTimeInputs(panelEl);
+            bindShiftTimePillsUi(panelEl, dayPanel, dateKey, shiftIndex, tabDateKey);
             bindShiftSummaryNoteInput(panelEl, dayPanel, dateKey, shiftIndex, tabDateKey);
 
             panelEl.querySelectorAll('.shift-card__route-picker').forEach(picker => {
@@ -23673,6 +24640,8 @@
             const r = String(s.route || s.name || '').trim().toLowerCase();
             return r !== 'в' && r !== 'выходной';
         });
+        const storedCount = getStoredDayShifts(key).filter(s => !isRestDayRoute(s.route)).length;
+        const multiCount = Math.max(shifts.length, storedCount);
 
         const isHoliday = isCalendarStatutoryHoliday(key);
         const isPersonalRest = isCalendarPersonalRestDay(key);
@@ -23697,7 +24666,7 @@
             div.innerHTML = `<div class="day-header"><span class="day-number">${d}</span>${badgeHtml}</div>`;
         } else {
             div.classList.add('day--has-shift');
-            if (shifts.length >= 2) div.classList.add('day--multi');
+            if (multiCount >= 2) div.classList.add('day--multi');
             div.innerHTML = renderDayCellContent(d, shifts, key, badgeHtml);
         }
     }

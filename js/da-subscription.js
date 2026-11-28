@@ -897,10 +897,20 @@
         let last = null;
         for (let i = 0; i < attempts; i += 1) {
             // eslint-disable-next-line no-await-in-loop
-            const detail = await apiFetch('/api/v1/payments/sync-invoice', {
-                method: 'POST',
-                body,
-            });
+            let detail = await apiFetch(
+                `/api/v1/payments/robokassa/success-return?${new URLSearchParams({
+                    InvId: String(rb.inv),
+                    ...(rb.outSum ? { OutSum: String(rb.outSum) } : {}),
+                    ...(rb.sig ? { SignatureValue: String(rb.sig) } : {}),
+                }).toString()}`,
+                { method: 'GET' },
+            );
+            if (!detail?.ok) {
+                detail = await apiFetch('/api/v1/payments/sync-invoice', {
+                    method: 'POST',
+                    body,
+                });
+            }
             last = detail;
             if (detail?.user) global.DaAuthSession.persistSession(null, detail.user);
             if (detail?.confirmed) return detail;
