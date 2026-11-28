@@ -118,7 +118,7 @@
     .route-pending-mark__icon{color:#f59e0b}
     </style>
     <link rel="stylesheet" href="styles/schedule.css?v=5.3.4">
-    <link rel="stylesheet" href="styles/calendar.css?v=5.5.0">
+    <link rel="stylesheet" href="styles/calendar.css?v=5.5.1">
     <link rel="stylesheet" href="styles/profile.css?v=5.3.11">
     <link rel="stylesheet" href="styles/responsive.css?v=5.3.4">
     <link rel="stylesheet" href="styles/auth.css?v=5.3.6k">
@@ -1728,8 +1728,8 @@
     const AVG_PAY_LOOKBACK_DAYS = 90;
     const AVG_PAY_MIN_CLOSED_SHIFTS = 5;
     const APP_LAST_SEEN_VERSION_KEY = 'appLastSeenVersion';
-    const APP_RELEASE_VERSION = '5.5.0';
-    const CLIENT_CACHE_VERSION = 'da_v5_5_0';
+    const APP_RELEASE_VERSION = '5.5.1';
+    const CLIENT_CACHE_VERSION = 'da_v5_5_1';
     /** Фаза 1: серверный расчёт — сверка с локальным движком, UI не меняется. */
     const ENABLE_SERVER_PREVIEW_SHADOW = false;
     let shiftPreviewShadowInflight = new Set();
@@ -11249,10 +11249,9 @@
             'Календарь'
         ],
         highlights: [
-            'Проведена обширная работа с календарём',
-            'Созданы карточки со временем для более интуитивного ввода данных',
-            'Подчинены баги с обедами и двойными ночями (теперь всё работает идеально)',
-            'Обновлены часы смен'
+            'Ускорена работа календаря на телефоне — меньше подвисаний при вводе времени',
+            'Сохранение карточки смены без лишней перерисовки всего месяца',
+            'Мини-окно времени на Android без тяжёлого размытия фона'
         ],
         telegramUrl: APP_TELEGRAM_URL,
         telegramHint: 'Чтобы быть в курсе обновлений и не пропустить новые версии — присоединяйтесь к нашей группе в Telegram'
@@ -12313,7 +12312,7 @@
             window.location.reload();
         });
 
-        navigator.serviceWorker.register('./sw.js?v=5.5.0')
+        navigator.serviceWorker.register('./sw.js?v=5.5.1')
             .then((registration) => {
                 console.info('[ЦППК] Service Worker зарегистрирован:', registration.scope);
                 watchServiceWorkerUpdate(registration);
@@ -16861,10 +16860,17 @@
     }
 
     function calendarNotifyShiftsChanged(dateKey, options = {}) {
-        calendarRenderCalendar({ skipConstructor: true });
+        const gridRefresh = options.refreshCalendarGrid;
+        if (gridRefresh === 'day' && dateKey) {
+            calendarRefreshDayCell(dateKey);
+        } else if (gridRefresh !== false) {
+            calendarRenderCalendar({ skipConstructor: true });
+        }
         reapplyCalendarDaySelection?.();
         syncCalendarChipSelection?.();
-        updateProfileScreen?.();
+        if (options.skipProfileRefresh !== true) {
+            updateProfileScreen?.();
+        }
         if (dateKey && options.refreshConstructor !== false && calendarSelectedDateKey === dateKey) {
             refreshCalendarConstructorForDate(dateKey);
         }
@@ -22714,9 +22720,26 @@
     let calendarConstructorOpenedDateKey = null;
     let calendarConstructorKeepTab = false;
 
+    const shiftSummarySaveTimers = new Map();
+    const shiftSummarySaveJobs = new Map();
+
     function cancelShiftSummarySaveTimers() {
-        shiftSummarySaveTimers.forEach(timer => clearTimeout(timer));
+        shiftSummarySaveTimers.forEach((timer) => clearTimeout(timer));
         shiftSummarySaveTimers.clear();
+        shiftSummarySaveJobs.clear();
+    }
+
+    function flushShiftSummarySaves() {
+        const jobs = [...shiftSummarySaveJobs.values()];
+        cancelShiftSummarySaveTimers();
+        jobs.forEach((run) => {
+            try { run(); } catch (e) { console.error(e); }
+        });
+    }
+
+    function shiftSummarySaveTimerKey(dayPanel, panelRoot, dateKey, shiftIndex, targetDateKey) {
+        const tabDateKey = targetDateKey || dateKey;
+        return `${tabDateKey}::${shiftIndex}`;
     }
 
     function resolveAveragePayToggleContext(avgBtn) {
@@ -23829,7 +23852,6 @@
     }
 
     let shiftSummaryEditorDocBound = false;
-    const shiftSummarySaveTimers = new Map();
 
     function collectShiftDraftFromSummaryPanel(panelRoot, storedShift, dateKey) {
         const panel = panelRoot?.querySelector('[data-shift-summary-panel]') || panelRoot;
@@ -24034,10 +24056,15 @@
         }
         if (!draft.route && !isAveragePayShift(draft)) return;
 
+        const routeChanged = String(storedShift.route || '').trim() !== String(draft.route || '').trim();
         const fromRouteEditor = dayPanel?.getAttribute('data-route-shift-editor') === '1';
         calendarConstructorKeepTab = true;
         applyShiftToCalendarDay(tabDateKey, draft);
-        calendarNotifyShiftsChanged(tabDateKey, { refreshConstructor: !fromRouteEditor });
+        calendarNotifyShiftsChanged(tabDateKey, {
+            refreshConstructor: routeChanged && !fromRouteEditor,
+            refreshCalendarGrid: 'day',
+            skipProfileRefresh: !routeChanged
+        });
 
         const savedShifts = getStoredDayShifts(tabDateKey);
         const savedShift = savedShifts[shiftIndex] || draft;
@@ -24052,8 +24079,19 @@
         }
     }
 
+    const SHIFT_SUMMARY_SAVE_DEBOUNCE_MS = 400;
+
     function scheduleShiftSummarySave(dayPanel, panelRoot, dateKey, shiftIndex, targetDateKey) {
-        persistShiftSummaryPanel(dayPanel, panelRoot, dateKey, shiftIndex, targetDateKey);
+        const key = shiftSummarySaveTimerKey(dayPanel, panelRoot, dateKey, shiftIndex, targetDateKey);
+        const run = () => {
+            shiftSummarySaveTimers.delete(key);
+            shiftSummarySaveJobs.delete(key);
+            persistShiftSummaryPanel(dayPanel, panelRoot, dateKey, shiftIndex, targetDateKey);
+        };
+        const prev = shiftSummarySaveTimers.get(key);
+        if (prev) clearTimeout(prev);
+        shiftSummarySaveJobs.set(key, run);
+        shiftSummarySaveTimers.set(key, setTimeout(run, SHIFT_SUMMARY_SAVE_DEBOUNCE_MS));
     }
 
     function bindShiftSummaryPanelLiveCalc(panelRoot, dayPanel, dateKey, shiftIndex, targetDateKey) {
@@ -24061,30 +24099,27 @@
         if (!panel) return;
 
         const tabDateKey = targetDateKey || dateKey;
+        let calcRaf = null;
         const refreshCalc = () => {
             const stored = getStoredDayShifts(tabDateKey)[shiftIndex];
             if (!stored) return;
             const draft = collectShiftDraftFromSummaryPanel(panelRoot, stored, tabDateKey);
             if (draft) updateShiftSummaryCalcDisplay(panelRoot, draft, tabDateKey);
         };
-
-        const onChange = () => {
-            refreshCalc();
-            const stored = getStoredDayShifts(tabDateKey)[shiftIndex];
-            if (!stored) return;
-            const draft = collectShiftDraftFromSummaryPanel(panelRoot, stored, tabDateKey);
-            if (!draft || (!draft.route && !isAveragePayShift(draft))) return;
-            calendarConstructorKeepTab = true;
-            applyShiftToCalendarDay(tabDateKey, draft);
-            calendarNotifyShiftsChanged(tabDateKey, { refreshConstructor: false });
+        const refreshCalcOnNextFrame = () => {
+            if (calcRaf != null) return;
+            calcRaf = requestAnimationFrame(() => {
+                calcRaf = null;
+                refreshCalc();
+            });
         };
 
         panel.querySelectorAll('[data-summary-start], [data-summary-end], [data-summary-lunch-start], [data-summary-lunch-end]').forEach(input => {
-            input.addEventListener('change', onChange);
-            input.addEventListener('input', () => {
+            input.addEventListener('change', () => {
                 refreshCalc();
-                onChange();
+                scheduleShiftSummarySave(dayPanel, panelRoot, dateKey, shiftIndex, targetDateKey);
             });
+            input.addEventListener('input', refreshCalcOnNextFrame);
         });
     }
 
@@ -24154,7 +24189,7 @@
         switchConstructorShiftTab(dayPanel, activeIndex, tabs);
 
         dayPanel.querySelectorAll('[data-shift-tab]').forEach(tabBtn => {
-            tabBtn.addEventListener('mousedown', () => cancelShiftSummarySaveTimers());
+            tabBtn.addEventListener('mousedown', () => flushShiftSummarySaves());
             tabBtn.addEventListener('click', () => {
                 switchConstructorShiftTab(dayPanel, Number(tabBtn.dataset.tabIndex), tabs);
             });

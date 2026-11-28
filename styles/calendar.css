@@ -3799,6 +3799,7 @@ button.da-time-pill:active {
   z-index: 14500;
   background: rgba(0, 0, 0, 0.74);
   backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -3808,6 +3809,14 @@ button.da-time-pill:active {
 
 #shiftSingleTimeModal[hidden] {
     display: none !important;
+}
+
+@media (max-width: 900px), (hover: none) and (pointer: coarse) {
+    #shiftSingleTimeModal {
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
+        background: rgba(0, 0, 0, 0.82);
+    }
 }
 
 #shiftSingleTimeModal .da-mini-modal {
