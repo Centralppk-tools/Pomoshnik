@@ -1439,7 +1439,7 @@
     border-radius: 10px;
     background: rgba(255, 255, 255, 0.1);
     font-size: 22px;
-    font-weight: 800;
+    font-weight: 700;
     line-height: 1;
     color: #ffe8e8;
     letter-spacing: 0.04em;
@@ -1473,7 +1473,7 @@
     padding: 1px 6px;
     border-radius: 6px;
     font-size: 10px;
-    font-weight: 800;
+    font-weight: 700;
     line-height: 1.4;
     vertical-align: middle;
     background: rgba(200, 60, 60, 0.28);
@@ -3696,7 +3696,7 @@ button.da-time-pill:active {
 
 .da-time-pill__tag {
     font-size: 13px;
-    font-weight: 800;
+    font-weight: 700;
     letter-spacing: 0.02em;
     line-height: 1.1;
 }

@@ -477,6 +477,18 @@
         return `<span class="fm-station-line__times${single}">${chips.join('')}</span>`;
     }
 
+    function hasBrakeTransitPoint(stopIndex) {
+        if (stopIndex == null) return false;
+        const plan = global.DaBrakeTransit?.getCurrentPlan?.();
+        return Boolean(plan?.enabled && plan.pointsByStopIndex?.has(stopIndex));
+    }
+
+    function renderBrakeTransitBadgeHtml(stopIndex) {
+        return hasBrakeTransitPoint(stopIndex)
+            ? '<span class="da-pt-badge da-pt-badge--fm" title="Проверка тормозов в пути (ПТ)">ПТ</span>'
+            : '';
+    }
+
     function renderRowInfo(ev, displayStops) {
         if (ev.type === 'speed') return '';
         if (ev.type === 'brake') {
@@ -484,9 +496,11 @@
             return `<span class="fm-row__title ${cls}">${escapeText(ev.title)}</span>`;
         }
         if (ev.type === 'pass') {
+            const ptBadge = renderBrakeTransitBadgeHtml(ev.stopIndex);
             return `
                 <div class="fm-pass-line">
                     <span class="fm-row__title fm-row__title--pass">${escapeText(ev.title)}</span>
+                    ${ptBadge}
                     <span class="fm-row__pass-tag">без остановки</span>
                 </div>`;
         }
@@ -497,9 +511,10 @@
             const { arr, dep } = formatStopTimesParts(item, ev.stopIndex, total);
             const dwell = formatDwellForStop(stop, ev.stopIndex, total);
             const times = renderStationTimesBlock(arr, dep, dwell, ev.stopIndex, total);
+            const ptBadge = renderBrakeTransitBadgeHtml(ev.stopIndex);
             return `
                 <div class="fm-station-line">
-                    <span class="fm-station-line__name">${escapeText(ev.title)}</span>
+                    <span class="fm-station-line__name">${escapeText(ev.title)}${ptBadge}</span>
                     ${times}
                 </div>`;
         }
@@ -896,10 +911,11 @@
                 `);
             }
 
+            const ptBadge = renderBrakeTransitBadgeHtml(index);
             rows.push(`
                 <div class="fm-stop ${pass ? 'is-pass' : ''}" role="listitem" data-index="${index}">
                     <span class="fm-stop__dot" aria-hidden="true"></span>
-                    <span class="fm-stop__name">${escapeText(title)}</span>
+                    <span class="fm-stop__name">${escapeText(title)}${ptBadge}</span>
                     <span class="fm-stop__km">${km != null ? escapeText(formatChainage(km)) : ''}</span>
                 </div>
             `);
@@ -1041,6 +1057,14 @@
     }
 
     ensurePathPickerDelegation();
+
+    if (typeof global.addEventListener === 'function') {
+        global.addEventListener('da:brake-transit-updated', () => {
+            if (isFlightTabVisible()) {
+                refreshIfVisible();
+            }
+        });
+    }
 
     global.DaFlightMap = {
         speedLimitsRef: () => global.FLIGHT_SPEED_LIMITS,

@@ -6,6 +6,9 @@
     const MS_HOUR = 60 * MS_MIN;
 
     const SUB_ACCENT_CLASSES = ['ok', 'muted', 'warn', 'danger', 'dwell'];
+    const BRAKE_TRANSIT_WARN_MS = 2 * MS_MIN;
+    const BRAKE_TRANSIT_GRACE_MS = 2 * MS_MIN;
+    const routeDisplayStopsCache = typeof WeakMap === 'function' ? new WeakMap() : null;
     let deps = null;
 
     function pad2(n) {
@@ -73,6 +76,143 @@
         el.hidden = false;
         el.textContent = text;
         el.classList.add(`clock-wrap__sub--${accent || 'muted'}`);
+    }
+
+    function syncGlobalHeaderHeightVar() {
+        const header = document.getElementById('globalAppHeader');
+        if (!header || header.hidden) return;
+        const h = Math.ceil(header.getBoundingClientRect().height || 0);
+        if (h > 0) {
+            document.documentElement.style.setProperty('--global-header-h', `${h}px`);
+        }
+    }
+
+    function setBrakeTransitBadge(text, warn = false, due = false) {
+        const el = document.getElementById('scheduleBrakeTransitBadge');
+        if (!el) return;
+        const wasHidden = el.hidden;
+        if (!text) {
+            el.hidden = true;
+            el.textContent = '';
+            el.classList.remove('is-warn', 'is-due');
+            if (!wasHidden) syncGlobalHeaderHeightVar();
+            return;
+        }
+        el.hidden = false;
+        el.textContent = text;
+        el.classList.toggle('is-warn', Boolean(warn) && !due);
+        el.classList.toggle('is-due', Boolean(due));
+        if (wasHidden) syncGlobalHeaderHeightVar();
+    }
+
+    function getRouteTrainDisplayStops(train) {
+        if (!train || !Array.isArray(train.stops) || train.stops.length < 2) return null;
+        if (typeof deps?.buildScheduleDisplayStops !== 'function') return null;
+        if (routeDisplayStopsCache?.has(train.stops)) {
+            return routeDisplayStopsCache.get(train.stops);
+        }
+        const built = deps.buildScheduleDisplayStops(train.stops);
+        if (Array.isArray(built) && routeDisplayStopsCache) {
+            routeDisplayStopsCache.set(train.stops, built);
+        }
+        return built;
+    }
+
+    function isDwellingAtNow(displayStops, selectedDate, nowDate) {
+        if (!deps?.findTimelineStationPhases || !deps?.buildStopLiveWindow) return false;
+        const { currentIndex } = deps.findTimelineStationPhases(displayStops, selectedDate, nowDate);
+        if (currentIndex < 0) return false;
+        const win = deps.buildStopLiveWindow(displayStops, currentIndex, selectedDate);
+        const arrStart = win?.start?.getTime() ?? win?.arrDt?.getTime();
+        const depEnd = win?.end?.getTime();
+        const nowMs = nowDate.getTime();
+        return arrStart != null && depEnd != null && depEnd > arrStart && nowMs >= arrStart && nowMs < depEnd;
+    }
+
+    function resolveBrakeTransitState(nowDate, displayStops, selectedDate, plan) {
+        const empty = { nextPoint: null, duePoint: null };
+        if (!nowDate || !plan?.enabled || !Array.isArray(plan.points) || !plan.points.length) {
+            return empty;
+        }
+        if (!Array.isArray(displayStops) || displayStops.length < 2 || !deps?.buildStopLiveWindow) {
+            return empty;
+        }
+        if (selectedDate && deps.isScheduleContextActive && !deps.isScheduleContextActive(nowDate, selectedDate)) {
+            return empty;
+        }
+
+        const nowMs = nowDate.getTime();
+        const segWindowCache = new Map();
+        let nextPoint = null;
+        let duePoint = null;
+
+        for (let i = 0; i < plan.points.length; i += 1) {
+            const point = plan.points[i];
+            const segKey = `${point.segmentFromIndex}:${point.segmentToIndex}`;
+            let segWin = segWindowCache.get(segKey);
+            if (!segWin) {
+                const startWin = deps.buildStopLiveWindow(displayStops, point.segmentFromIndex, selectedDate);
+                const endWin = deps.buildStopLiveWindow(displayStops, point.segmentToIndex, selectedDate);
+                const segStartMs = startWin?.end?.getTime() ?? startWin?.start?.getTime() ?? null;
+                const segEndMs = endWin?.arrDt?.getTime() ?? endWin?.start?.getTime() ?? null;
+                segWin = { segStartMs, segEndMs };
+                segWindowCache.set(segKey, segWin);
+            }
+
+            const { segStartMs, segEndMs } = segWin;
+            if (segStartMs == null || segEndMs == null || segEndMs <= segStartMs) continue;
+            if (nowMs < segStartMs || nowMs >= segEndMs) continue;
+
+            const offsetSec = Number.isFinite(point.offsetFromDepartureSec)
+                ? point.offsetFromDepartureSec
+                : (Number(point.offsetFromDepartureMin) || 0) * 60;
+            const pointTargetMs = segStartMs + offsetSec * 1000;
+            const diffMs = pointTargetMs - nowMs;
+
+            if (diffMs > 0 && !nextPoint) {
+                nextPoint = {
+                    ...point,
+                    remainingMs: diffMs,
+                    targetMs: pointTargetMs,
+                };
+            }
+            if (diffMs <= 0 && diffMs >= -BRAKE_TRANSIT_GRACE_MS && !duePoint) {
+                duePoint = {
+                    ...point,
+                    targetMs: pointTargetMs,
+                    trainNumber: plan.trainNumber || '',
+                    selectedDate: plan.selectedDate || selectedDate || '',
+                };
+            }
+        }
+
+        return { nextPoint, duePoint };
+    }
+
+    function isSameStationAsMotionBadge(stationTitle) {
+        const motionEl = document.getElementById('scheduleMotionBadge');
+        if (!motionEl || motionEl.hidden) return false;
+        const raw = String(motionEl.textContent || '').trim();
+        if (!raw) return false;
+        const motionLabel = raw.replace(/\s+\d{1,2}:\d{2}(?::\d{2})?$/, '').trim().toLowerCase();
+        if (!motionLabel) return false;
+        const full = String(stationTitle || '').trim().toLowerCase();
+        const short = shortStationLabel(stationTitle, 9).trim().toLowerCase();
+        return motionLabel === full || (short && short !== '—' && motionLabel === short);
+    }
+
+    function applyBrakeTransitHeaderAndAlert(btState) {
+        if (btState?.duePoint) {
+            setBrakeTransitBadge('ПТ', false, true);
+            deps?.onBrakeTransitDue?.(btState.duePoint);
+            return;
+        }
+        if (btState?.nextPoint) {
+            const warn = btState.nextPoint.remainingMs <= BRAKE_TRANSIT_WARN_MS;
+            setBrakeTransitBadge(`ПТ ${formatMmSs(btState.nextPoint.remainingMs)}`, warn, false);
+        } else {
+            setBrakeTransitBadge('', false, false);
+        }
     }
 
     function resolveActiveTurnaround(nowDate, trains) {
@@ -387,6 +527,7 @@
         if (turnaround) {
             const header = buildTurnaroundHeaderBadge(turnaround);
             setBadge(badgeEl, header?.text, header?.accent);
+            setBrakeTransitBadge('', false);
             clearInactiveTurnaroundLabels(turnaround.trainIndex);
             applyRoutePhaseFill(turnaround.trainIndex, turnaround.progress, { breathe: true });
             applyRouteTurnaroundCountdown(turnaround.trainIndex, turnaround.remainingMs);
@@ -411,7 +552,10 @@
             el.classList.remove('route-live-travel--active');
         });
 
-        if (!active?.train) return;
+        if (!active?.train) {
+            setBrakeTransitBadge('', false);
+            return;
+        }
 
         const idx = active.train.index ?? 0;
         if (active.phase === 'transit') {
@@ -427,15 +571,35 @@
                     applyRoutePhaseFill(idx, (elapsedMs / totalMs) * 100, { breathe: true });
                 }
             }
+            let btState = null;
+            const routeStops = getRouteTrainDisplayStops(active.train);
+            if (routeStops && global.DaBrakeTransit?.computePlan) {
+                const plan = global.DaBrakeTransit.computePlan({
+                    displayStops: routeStops,
+                    trainNumber: active.train.number,
+                    selectedDate: context.selectedDate,
+                    getChainage: deps.getChainage,
+                });
+                btState = resolveBrakeTransitState(nowDate, routeStops, context.selectedDate, plan);
+            }
+            applyBrakeTransitHeaderAndAlert(btState);
             if (!arrDt) return;
             const rem = arrDt.getTime() - nowDate.getTime();
             const travelEl = document.querySelector(`.route-live-travel[data-train-index="${idx}"]`);
             if (travelEl) {
-                travelEl.textContent = `В пути: ${formatMmSs(Math.max(0, rem))}`;
+                const baseText = `В пути: ${formatMmSs(Math.max(0, rem))}`;
+                if (btState?.nextPoint) {
+                    const warn = btState.nextPoint.remainingMs <= BRAKE_TRANSIT_WARN_MS;
+                    travelEl.innerHTML = `${baseText}<span class="route-live-pt${warn ? ' is-warn' : ''}"> · до ПТ ${formatMmSs(btState.nextPoint.remainingMs)}</span>`;
+                } else {
+                    travelEl.textContent = baseText;
+                }
                 travelEl.classList.add('route-live-travel--active');
             }
             return;
         }
+
+        setBrakeTransitBadge('', false);
 
         if (active.phase === 'before' && active.depDt) {
             const wait = buildWaitProgress(
@@ -504,17 +668,29 @@
         });
     }
 
+    function updateBrakeTransitForScheduleContext(nowDate, context) {
+        if (!context.synced || !context.displayStops?.length || !global.DaBrakeTransit?.getCurrentPlan) {
+            setBrakeTransitBadge('', false);
+            return;
+        }
+        const plan = global.DaBrakeTransit.getCurrentPlan();
+        const btState = resolveBrakeTransitState(nowDate, context.displayStops, context.selectedDate, plan);
+        applyBrakeTransitHeaderAndAlert(btState);
+    }
+
     function updateTimers(context) {
         if (!deps || !context?.nowDate) {
             clearTimelineMotion();
             resetRouteCardLiveFooters();
             setBadge(document.getElementById('scheduleMotionBadge'), '', 'muted');
+            setBrakeTransitBadge('', false);
             return;
         }
 
         const screenSchedule = document.getElementById('screen-schedule');
         if (!screenSchedule || screenSchedule.classList.contains('hidden')) {
             setBadge(document.getElementById('scheduleMotionBadge'), '', 'muted');
+            setBrakeTransitBadge('', false);
             clearTimelineMotion();
             resetRouteCardLiveFooters();
             return;
@@ -525,9 +701,16 @@
             clearTimelineMotion();
         } else if (context.tab === 'tab-schedule') {
             updateScheduleMotion(context.nowDate, context);
+            updateBrakeTransitForScheduleContext(context.nowDate, context);
+            resetRouteCardLiveFooters();
+        } else if (context.tab === 'tab-flight-map') {
+            setBadge(document.getElementById('scheduleMotionBadge'), '', 'muted');
+            updateBrakeTransitForScheduleContext(context.nowDate, context);
+            clearTimelineMotion();
             resetRouteCardLiveFooters();
         } else {
             setBadge(document.getElementById('scheduleMotionBadge'), '', 'muted');
+            setBrakeTransitBadge('', false);
             clearTimelineMotion();
             resetRouteCardLiveFooters();
         }
@@ -537,6 +720,7 @@
         clearTimelineMotion();
         resetRouteCardLiveFooters();
         setBadge(document.getElementById('scheduleMotionBadge'), '', 'muted');
+        setBrakeTransitBadge('', false);
     }
 
     global.TrainMotionTimer = {

@@ -179,7 +179,7 @@
   padding: 0 2px !important;
   border-radius: 5px !important;
   font-size: 10.5px !important;
-  font-weight: 800 !important;
+  font-weight: 700 !important;
   line-height: 17px !important;
   text-align: center !important;
   white-space: nowrap !important;
@@ -476,7 +476,7 @@
 
 #screen-calendar .cal-clean-date-main {
   font-size: 14px;
-  font-weight: 800;
+  font-weight: 700;
   color: #f1f5f9;
   white-space: nowrap;
 }
@@ -546,7 +546,7 @@
   border: none;
   color: #f1f5f9;
   font-size: 13px;
-  font-weight: 800;
+  font-weight: 700;
   padding: 0 24px 0 9px;
   outline: none;
 }
@@ -749,7 +749,7 @@
 
 #screen-calendar .cal-clean-total-item strong {
   font-size: 13.5px;
-  font-weight: 800;
+  font-weight: 700;
   color: #f1f5f9;
   font-variant-numeric: tabular-nums;
 }
@@ -779,7 +779,7 @@
   background: #10b981;
   border-color: #10b981;
   color: #042f1e;
-  font-weight: 800;
+  font-weight: 700;
 }
 
 #screen-calendar .cal-clean-btn.is-danger {
@@ -814,7 +814,7 @@
   border-radius: 8px;
   background: rgba(16, 185, 129, 0.2);
   color: #34d399;
-  font-weight: 800;
+  font-weight: 700;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -1058,7 +1058,7 @@ body:has(#screen-calendar:not(.hidden)),
 
 #constructorContent .cal-clean-date-main {
   font-size: 15px !important;
-  font-weight: 800 !important;
+  font-weight: 700 !important;
   color: #f8fafc !important;
   letter-spacing: -0.2px;
 }
@@ -1094,7 +1094,7 @@ body:has(#screen-calendar:not(.hidden)),
 #constructorContent .cal-clean-route-input {
   color: #6ee7b7 !important;
   font-size: 13.5px !important;
-  font-weight: 800 !important;
+  font-weight: 700 !important;
 }
 
 #constructorContent .cal-clean-tabs {
@@ -1256,7 +1256,7 @@ body:has(#screen-calendar:not(.hidden)),
 
 #constructorContent .cal-clean-total-item strong {
   font-size: 15px !important;
-  font-weight: 800 !important;
+  font-weight: 700 !important;
   color: #f8fafc !important;
 }
 
@@ -1458,7 +1458,7 @@ body:has(#screen-calendar:not(.hidden)),
 
 #constructorContent .cal-clean-date-main {
   font-size: 18px !important;
-  font-weight: 800 !important;
+  font-weight: 700 !important;
   color: #ffffff !important;
 }
 
@@ -1823,7 +1823,7 @@ body:has(#screen-calendar:not(.hidden)) #constructorContent .cal-clean-body {
 
 #constructorContent .cal-clean-total-item strong {
   font-size: 13px !important;
-  font-weight: 800 !important;
+  font-weight: 700 !important;
 }
 
 #constructorContent .cal-clean-total-item strong.is-money {
@@ -2039,7 +2039,7 @@ body:has(#screen-calendar:not(.hidden)) #constructorContent .cal-clean-body {
   color: #0f172a !important;
   border-radius: 6px !important;
   font-size: 12px !important;
-  font-weight: 800 !important;
+  font-weight: 700 !important;
   padding: 3px 8px !important;
   box-shadow: 0 1px 0 rgba(0, 0, 0, 0.15) !important;
 }
@@ -2077,7 +2077,7 @@ body:has(#screen-calendar:not(.hidden)) #constructorContent .cal-clean-body {
 
 #constructorContent .cal-clean-totals--rows .cal-clean-total-item strong {
   font-size: 14px !important;
-  font-weight: 800 !important;
+  font-weight: 700 !important;
   color: #f8fafc !important;
 }
 
@@ -2934,7 +2934,7 @@ body:has(#screen-calendar:not(.hidden)) .shift-time-picker__save-btn[data-shift-
   background: linear-gradient(180deg, #34d399 0%, #10b981 100%) !important;
   color: #042f1e !important;
   font-size: 13.5px !important;
-  font-weight: 800 !important;
+  font-weight: 700 !important;
   border-radius: 12px !important;
   border: 1px solid #059669 !important;
   cursor: pointer !important;
@@ -2998,7 +2998,7 @@ body:has(#screen-calendar:not(.hidden)) .shift-time-picker {
   color: #34d399 !important;
   font-family: monospace, inherit !important;
   font-size: 13px !important;
-  font-weight: 800 !important;
+  font-weight: 700 !important;
   padding: 3px 6px !important;
   width: 58px !important;
   min-width: 58px !important;

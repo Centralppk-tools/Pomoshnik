@@ -98,7 +98,7 @@
 
 .fm-path__label {
     font-size: 10px;
-    font-weight: 800;
+    font-weight: 700;
     letter-spacing: 0.08em;
     text-transform: uppercase;
     color: rgba(240, 244, 248, 0.88);
@@ -142,7 +142,7 @@
     padding: 4px 10px;
     border-radius: 999px;
     font-size: 11px;
-    font-weight: 800;
+    font-weight: 700;
     letter-spacing: 0.04em;
     text-transform: uppercase;
     color: #d1fae5;
@@ -562,7 +562,7 @@
     position: relative;
     z-index: 2;
     font-size: 15px;
-    font-weight: 800;
+    font-weight: 700;
     color: #fff;
     line-height: 1;
     background: none;
@@ -735,7 +735,7 @@
 
 .fm-row--dwelling .fm-station-line__dep {
     color: #fff;
-    font-weight: 800;
+    font-weight: 700;
 }
 
 /* Будущие — без фона, белый текст */
@@ -793,8 +793,8 @@
 
 /* Шапка «Полётная»: 2 строки (часы+скорость | событие) */
 #globalAppHeader .clock-wrap.is-flight-header {
-    padding: 6px 12px !important;
-    gap: 1px;
+    padding: 3px 10px !important;
+    gap: 2px;
     max-width: min(100%, 13.5rem);
 }
 
@@ -842,4 +842,26 @@
 
 #globalAppHeader .clock-wrap.is-flight-header .clock-wrap__sub#scheduleMotionBadge.clock-wrap__sub--danger {
     color: #f87171;
+}
+
+.da-pt-badge--fm {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-left: 6px;
+    padding: 1px 5px;
+    border-radius: 5px;
+    border: 1px solid rgba(245, 158, 11, 0.45);
+    background: rgba(245, 158, 11, 0.16);
+    color: #fbbf24;
+    font-size: 10px;
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: 0.04em;
+    vertical-align: middle;
+    flex-shrink: 0;
+}
+
+.fm-row--passed .da-pt-badge--fm {
+    opacity: 0.42;
 }

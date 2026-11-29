@@ -72,6 +72,22 @@
     }
 }
 
+.sub-header-pill--warn {
+    border-color: rgba(245, 158, 11, 0.45);
+    background: #181a1c;
+    color: #fde68a;
+}
+
+.sub-header-pill--warn::before {
+    background: #f59e0b;
+    box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.22);
+}
+
+.sub-header-pill--warn:hover {
+    border-color: rgba(245, 158, 11, 0.65);
+    background: #1d1f22;
+}
+
 .sub-header-pill--pay {
     border-color: rgba(248, 113, 113, 0.4);
     background: #181d21;
@@ -81,6 +97,11 @@
 .sub-header-pill--pay::before {
     background: #f87171;
     box-shadow: 0 0 0 2px rgba(248, 113, 113, 0.2);
+}
+
+.sub-header-pill--pay:hover {
+    border-color: rgba(248, 113, 113, 0.6);
+    background: #1e2327;
 }
 
 .sub-soft-banner {
@@ -318,6 +339,142 @@
     color: #cfe8df;
 }
 
+.sub-status-card[data-sub-tone="warn"] {
+    border-color: rgba(245, 158, 11, 0.28);
+}
+
+.sub-status-card[data-sub-tone="warn"] .sub-status-card__dot {
+    background: #f59e0b;
+    box-shadow: 0 0 10px rgba(245, 158, 11, 0.45);
+}
+
+.sub-status-card[data-sub-tone="warn"] .sub-status-card__text {
+    color: #fde68a;
+}
+
+.sub-status-card[data-sub-tone="danger"] {
+    border-color: rgba(248, 113, 113, 0.3);
+}
+
+.sub-status-card[data-sub-tone="danger"] .sub-status-card__dot {
+    background: #f87171;
+    box-shadow: 0 0 10px rgba(248, 113, 113, 0.45);
+}
+
+.sub-status-card[data-sub-tone="danger"] .sub-status-card__text {
+    color: #fecaca;
+}
+
+.sub-plan-ref {
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.sub-plan-ref__compact {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.sub-plan-ref__info {
+    min-width: 0;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.sub-plan-ref__title-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.sub-plan-ref__title {
+    margin: 0;
+    font-size: 13px;
+    font-weight: 600;
+    color: #e8edf5;
+}
+
+.sub-plan-ref__badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 7px;
+    border-radius: 999px;
+    border: 1px solid rgba(0, 229, 155, 0.35);
+    background: rgba(0, 229, 155, 0.12);
+    color: #00e59b;
+    font-size: 10px;
+    font-weight: 600;
+    line-height: 1.25;
+}
+
+.sub-plan-ref__stat {
+    margin: 0;
+    font-size: 11px;
+    line-height: 1.3;
+    color: rgba(232, 237, 245, 0.5);
+}
+
+.sub-plan-ref__actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+}
+
+.sub-plan-ref__share-btn {
+    height: 32px;
+    padding: 0 10px;
+    border-radius: 9px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    background: rgba(255, 255, 255, 0.05);
+    color: #e8edf5;
+    font-size: 11px;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.15s ease, transform 0.1s ease;
+}
+
+.sub-plan-ref__share-btn:active {
+    transform: scale(0.97);
+    background: rgba(255, 255, 255, 0.1);
+}
+
+.sub-plan-ref__copy {
+    flex-shrink: 0;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border: 1px solid rgba(0, 229, 155, 0.35);
+    border-radius: 9px;
+    background: rgba(0, 229, 155, 0.1);
+    color: #00e59b;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+}
+
+.sub-plan-ref__copy:active {
+    transform: scale(0.96);
+}
+
+.sub-plan-ref__copy.is-copied {
+    background: rgba(0, 229, 155, 0.22);
+    border-color: var(--sub-neon);
+}
+
 .sub-autorenew-row {
     display: flex;
     align-items: flex-start;
@@ -479,17 +636,19 @@
     display: flex;
     flex-direction: column;
     align-items: flex-start;
-    gap: 6px;
+    gap: 5px;
     width: 100%;
-    padding: 18px 14px 16px;
+    height: 100%;
+    box-sizing: border-box;
+    padding: 16px 14px 14px;
     border-radius: var(--sub-radius);
-    border: var(--sub-border);
+    border: 1px solid rgba(255, 255, 255, 0.1);
     background: var(--sub-graphite-2);
     cursor: pointer;
     text-align: left;
     font-family: inherit;
     color: #f4f7fa;
-    transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.1s ease;
+    transition: border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease, transform 0.1s ease;
 }
 
 .sub-tariff-card:active {
@@ -497,17 +656,20 @@
 }
 
 .sub-tariff-card.is-selected {
-    border-color: rgba(0, 229, 155, 0.45);
-    background: rgba(0, 229, 155, 0.06);
+    border-color: var(--sub-neon);
+    background: rgba(0, 229, 155, 0.1);
+    box-shadow: 0 0 22px rgba(0, 229, 155, 0.16);
 }
 
 .sub-tariff-card--best {
-    border-color: rgba(0, 229, 155, 0.35);
-    box-shadow: var(--sub-neon-glow);
+    border-color: rgba(255, 255, 255, 0.1);
+    box-shadow: none;
 }
 
 .sub-tariff-card--best.is-selected {
     border-color: var(--sub-neon);
+    background: rgba(0, 229, 155, 0.1);
+    box-shadow: 0 0 22px rgba(0, 229, 155, 0.16);
 }
 
 .sub-tariff-card--hero {
@@ -968,6 +1130,60 @@ body.subscription-blocking #subPlanModal[data-sub-nodismiss="1"] {
     text-align: center;
     font-size: 12px;
     color: #94a3b8;
+}
+
+#subPlanModal .sub-plan-cards--landing {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: stretch;
+    gap: 10px;
+    padding-top: 2px;
+}
+
+#subPlanModal .sub-plan-cards--with-trial [data-sub-plan="trial_bind"] {
+    grid-column: 1 / -1;
+}
+
+#subPlanModal .sub-tariff-card:not(.sub-tariff-card--hero) {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: flex-start;
+    text-align: left;
+    gap: 6px;
+    padding: 14px 12px;
+}
+
+#subPlanModal .sub-tariff-card__head-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 4px 6px;
+    width: 100%;
+}
+
+#subPlanModal .sub-tariff-card__badge--inline {
+    position: static;
+    padding: 2px 6px;
+    border-radius: 999px;
+    background: rgba(0, 229, 155, 0.14);
+    border: 1px solid rgba(0, 229, 155, 0.4);
+    color: #00e59b;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    line-height: 1.2;
+}
+
+#subPlanModal .sub-tariff-card:not(.sub-tariff-card--hero) .sub-tariff-card__price {
+    align-self: flex-start;
+    justify-self: start;
+    text-align: left;
+}
+
+#subPlanModal .sub-tariff-card:not(.sub-tariff-card--hero) .sub-tariff-card__desc {
+    padding-right: 0;
+    text-align: left;
 }
 
 .sub-legal-links a {

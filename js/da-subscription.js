@@ -18,8 +18,6 @@
     const TRUST_GATE_TEXT =
         'После пробного периода спишется 300 ₽ за 3 месяца. '
         + 'Отключить автопродление можно в профиле в один клик.';
-    const AUTORENEW_ON_TITLE = 'Автопродление · 300 ₽ раз в 3 мес.';
-    const AUTORENEW_OFF_TITLE = 'Автопродление выключено';
     const EXPIRED_PLAN_STATUS =
         'Доступ приостановлен — оформите подписку: 300 ₽ за 3 месяца или 150 ₽ за 30 дней';
     const GRACE_BANNER_TEXT =
@@ -72,9 +70,84 @@
         return `ещё ${num} ${word}`;
     }
 
+    function getSubscriptionDisplayState(user) {
+        const kind = uiKind(user);
+        const trialDays = trialDaysLeft(user) || 14;
+        const trialEndIso = user?.trial_ends_at || null;
+        const paidEndIso = user?.subscription_ends_at || user?.subscription_expires_at || null;
+        const graceEndIso = user?.subscription_ui?.grace_ends_at || null;
+
+        let paidDaysLeft = null;
+        if (kind === 'paid') {
+            if (user?.subscription_status === 'lifetime') {
+                paidDaysLeft = Infinity;
+            } else if (user?.subscription_ui?.daysLeft != null) {
+                paidDaysLeft = Math.max(0, Number(user.subscription_ui.daysLeft) || 0);
+            } else if (paidEndIso) {
+                paidDaysLeft = Math.max(0, Math.ceil((new Date(paidEndIso).getTime() - Date.now()) / 86400000));
+            }
+        }
+
+        let tone = 'neutral';
+        if (kind === 'trial' || kind === 'bind' || kind === 'grace') {
+            tone = 'warn';
+        } else if (kind === 'paid') {
+            tone = (paidDaysLeft !== null && paidDaysLeft <= 7) ? 'warn' : 'ok';
+        } else if (kind === 'expired') {
+            tone = 'danger';
+        }
+
+        let modalStatusText = 'Пробный период завершён — оформите подписку';
+        let profileBadgeText = '—';
+
+        if (kind === 'loading' || kind === 'unknown') {
+            modalStatusText = 'Загрузка статуса подписки…';
+            profileBadgeText = 'Загрузка…';
+        } else if (kind === 'bind') {
+            modalStatusText = 'Привяжите карту за 1 ₽ — старт пробного периода 14 дн.';
+            profileBadgeText = 'Пробный период';
+        } else if (kind === 'trial') {
+            modalStatusText = `Пробный период · осталось ${trialDays} дн.`;
+            profileBadgeText = `Пробный · ${trialDays} дн.`;
+        } else if (kind === 'paid') {
+            if (paidDaysLeft === Infinity) {
+                modalStatusText = 'Подписка активна · бессрочно';
+                profileBadgeText = 'Активна';
+            } else {
+                const endShort = formatShortDate(paidEndIso);
+                modalStatusText = `Подписка активна · до ${endShort}`;
+                profileBadgeText = paidDaysLeft !== null
+                    ? `До ${endShort} · ${paidDaysLeft} дн.`
+                    : `До ${endShort}`;
+            }
+        } else if (kind === 'grace') {
+            modalStatusText = graceEndIso
+                ? `Льготный доступ · до ${formatShortDate(graceEndIso)}`
+                : GRACE_BANNER_TEXT;
+            const gDays = user?.subscription_ui?.daysLeft;
+            profileBadgeText = gDays != null && Number(gDays) > 0
+                ? `Льгота · ${gDays} дн.`
+                : 'Льготный доступ';
+        } else if (kind === 'expired') {
+            modalStatusText = EXPIRED_PLAN_STATUS;
+            profileBadgeText = 'Истекла';
+        }
+
+        return {
+            kind,
+            tone,
+            trialDays,
+            trialEndIso,
+            paidEndIso,
+            paidDaysLeft,
+            graceEndIso,
+            modalStatusText,
+            profileBadgeText,
+        };
+    }
+
     function freeTrialStatusLabel(user) {
-        const days = trialDaysLeft(user) || 14;
-        return `Бесплатный доступ · ${ruDaysPhrase(days)}`;
+        return getSubscriptionDisplayState(user).modalStatusText;
     }
 
     function getUser() {
@@ -274,10 +347,11 @@
     function updateHeaderPills() {
         const user = getUser();
         const label = pillLabel(user);
+        const display = getSubscriptionDisplayState(user);
         document.querySelectorAll('[data-subscription-pill]').forEach((el) => {
             el.textContent = label;
-            const kind = uiKind(user);
-            el.classList.toggle('sub-header-pill--pay', kind === 'expired' || kind === 'grace');
+            el.classList.toggle('sub-header-pill--warn', display.tone === 'warn');
+            el.classList.toggle('sub-header-pill--pay', display.tone === 'danger');
         });
         syncPlanModal();
         syncProfileSubscriptionBlock();
@@ -452,19 +526,6 @@
         return true;
     }
 
-    function showPlanAutorenewRow(user) {
-        if (!user) return false;
-        return Boolean(
-            user.autorenew_enabled
-            || user.trial_card_bound_at
-            || user.card_bound
-            || user.has_bound_card
-            || (user.robokassa_mother_inv_id != null && Number(user.robokassa_mother_inv_id) > 0),
-        );
-    }
-
-    let autorenewSwitchBusy = false;
-
     function syncPaymentConsentUi() {
         const user = getUser();
         const bindGate = needsBindGate();
@@ -498,80 +559,24 @@
         return uiKind(user) === 'bind';
     }
 
-    function autorenewRowCopy(user, autorenewOn) {
-        const kind = uiKind(user);
-        const paidAccess = kind === 'paid';
-        if (autorenewOn) {
-            let subtitle = 'Спишется после пробного периода';
-            if (paidAccess) {
-                const end = user?.subscription_ends_at || user?.subscription_expires_at;
-                subtitle = end
-                    ? `Следующее списание — ${formatRuDateFull(end)}`
-                    : 'Спишется после пробного периода';
-            }
-            return { title: AUTORENEW_ON_TITLE, hint: subtitle };
-        }
-        const hint = paidAccess
-            ? 'Доступ действует до конца оплаченного периода'
-            : 'Доступ закроется после пробного периода';
-        return { title: AUTORENEW_OFF_TITLE, hint };
-    }
-
-    function syncPlanAutorenewRow(user) {
-        const arRow = document.getElementById('subPlanAutorenewRow');
-        const arTitle = document.getElementById('subPlanAutorenewTitle');
-        const arHint = document.getElementById('subPlanAutorenewHint');
-        const sw = document.getElementById('subPlanAutorenewSwitch');
-        if (!arRow) return;
-        const visible = showPlanAutorenewRow(user);
-        applyElHidden(arRow, !visible);
-        arRow.classList.toggle('is-loading', autorenewSwitchBusy);
-        if (!visible) return;
-        const on = Boolean(user?.autorenew_enabled);
-        const copy = autorenewRowCopy(user, on);
-        if (arTitle) arTitle.textContent = copy.title;
-        if (arHint) arHint.textContent = copy.hint;
-        const swWrap = sw?.closest?.('.da-switch');
-        if (sw) {
-            sw.checked = on;
-            sw.disabled = autorenewSwitchBusy;
-            sw.setAttribute('aria-checked', on ? 'true' : 'false');
-        }
-        if (swWrap) swWrap.classList.toggle('is-on', on);
-    }
-
-    function planPayButtonLabel(plan) {
+    function planPayButtonLabel(plan, user) {
         if (plan === 'trial_bind') return 'Привязать карту за 1 ₽';
         const sum = PLAN_AMOUNTS[plan] || PLAN_AMOUNTS.month;
-        return `Оплатить ${sum} ₽`;
+        const kind = uiKind(user || getUser());
+        return kind === 'paid' ? `Продлить за ${sum} ₽` : `Оплатить ${sum} ₽`;
     }
 
     function syncPlanModal() {
         const user = getUser();
-        const kind = uiKind(user);
+        const display = getSubscriptionDisplayState(user);
+        const statusCard = document.getElementById('subPlanStatusCard');
         const statusEl = document.getElementById('subPlanStatus');
-        if (statusEl) {
-            if (kind === 'loading' || kind === 'unknown') {
-                statusEl.textContent = 'Загрузка статуса подписки…';
-            } else if (kind === 'bind') {
-                statusEl.textContent = 'Привяжите карту за 1 ₽ — старт триала 14 дней';
-            } else if (kind === 'trial') {
-                statusEl.textContent = freeTrialStatusLabel(user);
-            } else if (kind === 'paid') {
-                const end = user.subscription_ends_at || user.subscription_expires_at;
-                statusEl.textContent = `Подписка активна до ${formatShortDate(end)}`;
-            } else if (kind === 'grace') {
-                const gEnd = user?.subscription_ui?.grace_ends_at;
-                statusEl.textContent = gEnd
-                    ? `Льготный доступ до ${formatShortDate(gEnd)} — ${GRACE_BANNER_TEXT}`
-                    : GRACE_BANNER_TEXT;
-            } else if (kind === 'expired') {
-                statusEl.textContent = EXPIRED_PLAN_STATUS;
-            } else {
-                statusEl.textContent = 'Пробный период завершён — оформите подписку';
-            }
+        if (statusCard) {
+            statusCard.setAttribute('data-sub-tone', display.tone);
         }
-        syncPlanAutorenewRow(user);
+        if (statusEl) {
+            statusEl.textContent = display.modalStatusText;
+        }
         const showTrial = shouldShowTrialPlanCard(user);
         const trialCard = document.getElementById('subPlanTrialBind');
         applyElHidden(trialCard, !showTrial);
@@ -747,8 +752,7 @@
 
     function pickDefaultPlan(user) {
         if (shouldShowTrialPlanCard(user)) return 'trial_bind';
-        if (uiKind(user) === 'expired') return 'quarter';
-        return 'month';
+        return 'quarter';
     }
 
     function selectPayPlan(plan, opts) {
@@ -763,7 +767,7 @@
             c.classList.toggle('is-selected', c.getAttribute('data-sub-plan') === plan);
         });
         const btn = document.getElementById('subPayGoBtn');
-        if (btn) btn.textContent = planPayButtonLabel(plan);
+        if (btn) btn.textContent = planPayButtonLabel(plan, user);
         if (!opts?.skipTrialToggle) {
             const trialCard = document.getElementById('subPlanTrialBind');
             applyElHidden(trialCard, !showTrial);
@@ -778,7 +782,6 @@
         );
         applyElHidden(document.getElementById('subPlanConsent'), !showConsent);
         syncPaymentConsentUi();
-        syncPlanAutorenewRow(user);
     }
 
     async function openPaywall() {
@@ -1030,30 +1033,6 @@
         showPaymentSuccessModal(detail);
     }
 
-    function profileSubStatusBadgeText(user, kind) {
-        if (kind === 'loading' || kind === 'unknown') return 'Загрузка…';
-        if (kind === 'bind') return 'Триал · привязка 1 ₽';
-        if (kind === 'trial') {
-            const trialIso = user?.trial_ends_at;
-            const days = trialDaysLeft(user) || 14;
-            return trialIso
-                ? `Триал до ${formatShortDate(trialIso)} · ${days} дн.`
-                : `Триал · ${days} дн.`;
-        }
-        if (kind === 'paid') {
-            const end = user.subscription_ends_at || user.subscription_expires_at;
-            return `Активна до ${formatShortDate(end)}`;
-        }
-        if (kind === 'grace') {
-            const gEnd = user?.subscription_ui?.grace_ends_at;
-            return gEnd
-                ? `Льгота до ${formatShortDate(gEnd)}`
-                : 'Льготный доступ';
-        }
-        if (kind === 'expired') return 'Не оплачена';
-        return '—';
-    }
-
     function syncProfileReceiptEmailUi() {
         const user = getUser();
         const email = String(user?.email || '').trim();
@@ -1270,24 +1249,23 @@
 
     function syncProfileSubscriptionBlock() {
         const user = getUser();
-        const renewBtn = document.getElementById('profileSubRenewBtn');
         const refStat = document.getElementById('profileSubRefStat');
-        const refInput = document.getElementById('profileSubRefUrlInput');
-        const autorenewRow = document.getElementById('profileSubAutorenewRow');
-        const kind = uiKind(user);
-        const badgeText = profileSubStatusBadgeText(user, kind);
+        const shareBtn = document.getElementById('profileSubShareRefBtn');
+        const copyBtn = document.getElementById('profileSubCopyRefBtn');
+        const display = getSubscriptionDisplayState(user);
         const badgeEl = document.getElementById('profileSubStatusBadge');
-        if (badgeEl) badgeEl.textContent = badgeText;
-        if (renewBtn) {
-            renewBtn.textContent = kind === 'paid' ? 'Продлить' : 'Оплатить';
+        if (badgeEl) {
+            badgeEl.textContent = display.profileBadgeText;
+            badgeEl.setAttribute('data-sub-tone', display.tone);
         }
         const invited = referralsCache.rewards_count != null
             ? referralsCache.rewards_count
             : (referralsCache.paid || referralsCache.invited || 0);
         const max = referralsCache.rewards_max || REF_REWARDS_MAX;
-        if (refStat) refStat.textContent = `Приглашено: ${invited} из ${max}`;
-        if (refInput) refInput.value = referralLink(user) || '';
-        if (autorenewRow) autorenewRow.hidden = !user?.autorenew_enabled;
+        if (refStat) refStat.textContent = `Приглашено ${invited} из ${max} · бонус после первой оплаты`;
+        const link = referralLink(user) || '';
+        if (shareBtn) shareBtn.dataset.refUrl = link;
+        if (copyBtn) copyBtn.dataset.refUrl = link;
         syncProfileReceiptEmailUi();
         if (userHasBoundCard(user)) {
             boundCardsCache.has_bound_card = true;
@@ -1345,44 +1323,6 @@
         if (!editor) return;
         const nextOpen = typeof forceOpen === 'boolean' ? forceOpen : !editor.classList.contains('is-open');
         setProfileReceiptEmailEditorOpen(nextOpen);
-    }
-
-    async function setAutorenew(enabled) {
-        try {
-            const data = await apiFetch('/api/v1/me/autorenew', {
-                method: 'POST',
-                body: { enabled: Boolean(enabled) },
-            });
-            if (data.user) global.DaAuthSession.persistSession(null, data.user);
-            updateHeaderPills();
-            syncPlanAutorenewRow(data.user || getUser());
-            syncProfileSubscriptionBlock();
-            global.showDaActionToast?.(enabled ? 'Автопродление включено' : 'Автопродление отключено');
-        } catch (err) {
-            global.showDaErrorToast?.('Не удалось изменить автопродление');
-            throw err;
-        }
-    }
-
-    async function setAutorenewFromPlanSwitch(enabled) {
-        if (autorenewSwitchBusy) return;
-        const sw = document.getElementById('subPlanAutorenewSwitch');
-        const arRow = document.getElementById('subPlanAutorenewRow');
-        const prev = Boolean(getUser()?.autorenew_enabled);
-        if (prev === Boolean(enabled)) return;
-        autorenewSwitchBusy = true;
-        if (sw) sw.disabled = true;
-        if (arRow) arRow.classList.add('is-loading');
-        try {
-            await setAutorenew(enabled);
-        } catch (_) {
-            if (sw) sw.checked = prev;
-        } finally {
-            autorenewSwitchBusy = false;
-            if (sw) sw.disabled = false;
-            if (arRow) arRow.classList.remove('is-loading');
-            syncPlanAutorenewRow(getUser());
-        }
     }
 
     async function clearAppCache() {
@@ -1490,16 +1430,13 @@
                 selectPayPlan(card.getAttribute('data-sub-plan') || 'month');
             });
         });
-        document.getElementById('subPlanAutorenewSwitch')?.addEventListener('change', (ev) => {
-            const on = Boolean(ev.currentTarget?.checked);
-            void setAutorenewFromPlanSwitch(on);
-        });
-        document.getElementById('profileSubRenewBtn')?.addEventListener('click', () => openPaywall());
-        document.getElementById('profileSubCopyRefBtn')?.addEventListener('click', async (ev) => {
-            const btn = ev.currentTarget;
-            const link = referralLink(getUser())
-                || document.getElementById('profileSubRefUrlInput')?.value;
+        document.getElementById('profileSubRowBtn')?.addEventListener('click', () => openPaywall());
+        const copyRefIconSvg = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
+        const checkRefIconSvg = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>';
+        let copyRefResetTimer = null;
+        const copyReferralToClipboard = async (link) => {
             if (!link) return;
+            const copyBtn = document.getElementById('profileSubCopyRefBtn');
             try {
                 await global.navigator.clipboard.writeText(link);
                 global.showDaActionToast?.('Ссылка скопирована');
@@ -1507,13 +1444,36 @@
                 global.showDaActionToast?.(link);
                 return;
             }
-            btn.classList.add('is-copied');
-            global.setTimeout(() => btn.classList.remove('is-copied'), 2000);
-        });
-        document.getElementById('profileSubAutorenewBtn')?.addEventListener('click', () => {
-            if (global.confirm('Отключить автопродление? Следующее списание не произойдёт без вашего подтверждения.')) {
-                void setAutorenew(false);
+            if (copyBtn) {
+                copyBtn.classList.add('is-copied');
+                copyBtn.innerHTML = checkRefIconSvg;
+                if (copyRefResetTimer) global.clearTimeout(copyRefResetTimer);
+                copyRefResetTimer = global.setTimeout(() => {
+                    copyBtn.classList.remove('is-copied');
+                    copyBtn.innerHTML = copyRefIconSvg;
+                }, 2000);
             }
+        };
+        document.getElementById('profileSubShareRefBtn')?.addEventListener('click', async (ev) => {
+            const link = referralLink(getUser()) || ev.currentTarget?.dataset?.refUrl || '';
+            if (!link) return;
+            if (typeof global.navigator?.share === 'function') {
+                try {
+                    await global.navigator.share({
+                        title: 'Цифровой помощник',
+                        text: 'Присоединяйся к приложению «Цифровой помощник»',
+                        url: link,
+                    });
+                    return;
+                } catch (err) {
+                    if (err && err.name === 'AbortError') return;
+                }
+            }
+            await copyReferralToClipboard(link);
+        });
+        document.getElementById('profileSubCopyRefBtn')?.addEventListener('click', async (ev) => {
+            const link = referralLink(getUser()) || ev.currentTarget?.dataset?.refUrl || '';
+            await copyReferralToClipboard(link);
         });
         document.getElementById('profileReceiptEmailToggle')?.addEventListener('click', () => {
             toggleProfileReceiptEmailEditor();

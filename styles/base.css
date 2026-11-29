@@ -244,7 +244,7 @@ body {
 
 .app-brand-text {
     font-size: clamp(12px, 3.2vw, 14px);
-    font-weight: 800;
+    font-weight: 700;
     letter-spacing: -0.02em;
     color: rgba(176, 187, 204, 0.92);
     text-transform: uppercase;
@@ -1312,8 +1312,8 @@ body {
     z-index: 1200;
     width: 100%;
     max-width: 640px;
-    min-height: var(--global-header-h);
-    padding: calc(10px + env(safe-area-inset-top, 0px)) 12px 0;
+    min-height: 54px;
+    padding: calc(8px + env(safe-area-inset-top, 0px)) 12px 8px;
     box-sizing: border-box;
     background: #0b0e14;
 }
@@ -1330,11 +1330,11 @@ body.auth-locked #globalAppHeader {
     display: grid !important;
     grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
     align-items: center !important;
-    gap: 8px !important;
+    gap: 6px !important;
     width: 100% !important;
-    min-height: 44px !important;
+    min-height: 40px !important;
     height: auto !important;
-    margin: 0 0 10px !important;
+    margin: 0 !important;
     padding: 0 !important;
     border: 0 !important;
     border-radius: 0 !important;
@@ -1347,9 +1347,12 @@ body.auth-locked #globalAppHeader {
 #globalAppHeader .route-header-brand {
     grid-column: 1;
     justify-self: start;
+    align-self: center !important;
     display: inline-flex !important;
     align-items: center !important;
     gap: 8px !important;
+    max-width: 100%;
+    overflow: hidden;
     height: 40px !important;
     padding: 0 10px !important;
     border-radius: 12px !important;
@@ -1378,14 +1381,17 @@ body.auth-locked #globalAppHeader {
 #globalAppHeader .clock-wrap.time-box {
     grid-column: 2;
     justify-self: center;
+    align-self: center !important;
     display: inline-flex !important;
     flex-direction: column !important;
     align-items: center !important;
     justify-content: center !important;
+    gap: 1px;
     min-height: 40px !important;
     height: auto !important;
     max-height: none !important;
-    padding: 4px 12px !important;
+    max-width: min(100%, 11.5rem);
+    padding: 2px 10px !important;
     border: 1px solid rgba(148, 163, 184, 0.22) !important;
     border-radius: 12px !important;
     background: rgba(14, 20, 32, 0.92) !important;
@@ -1397,14 +1403,16 @@ body.auth-locked #globalAppHeader {
     border: 0 !important;
     background: transparent !important;
     color: #34d399 !important;
-    font-size: 1.15rem !important;
+    font-size: 1.05rem !important;
     font-weight: 700 !important;
+    line-height: 1.05 !important;
     font-variant-numeric: tabular-nums !important;
 }
 
 #globalAppHeader .clock-wrap__sub {
-    font-size: 0.68rem !important;
-    line-height: 1.15;
+    margin-top: 0;
+    font-size: 10.5px !important;
+    line-height: 1.1;
     white-space: nowrap;
 }
 
@@ -1412,16 +1420,55 @@ body.auth-locked #globalAppHeader {
     display: none !important;
 }
 
-#globalAppHeader:not([data-active-screen="schedule"]) #scheduleMotionBadge {
+#globalAppHeader:not([data-active-screen="schedule"]) #scheduleMotionBadge,
+#globalAppHeader:not([data-active-screen="schedule"]) #scheduleBrakeTransitBadge {
     display: none !important;
+}
+
+#globalAppHeader .clock-wrap__sub--brake-transit {
+    margin-top: 1px;
+    padding: 0;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    border: none;
+    border-radius: 0;
+    background: transparent;
+    color: #fbbf24;
+    font-size: 10.5px !important;
+    font-weight: 600;
+    line-height: 1.1;
+    font-variant-numeric: tabular-nums;
+    box-sizing: border-box;
+}
+
+#globalAppHeader .clock-wrap__sub--brake-transit.is-warn {
+    color: #fb923c;
+    font-weight: 700;
+}
+
+#globalAppHeader .clock-wrap__sub--brake-transit.is-due {
+    color: #fb923c;
+    font-weight: 700;
+    animation: daPtDueBlink 0.9s ease-in-out infinite;
+}
+
+@keyframes daPtDueBlink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.26; }
 }
 
 #globalAppHeader .sub-header-pill {
     grid-column: 3;
     justify-self: end;
+    align-self: center !important;
     display: inline-flex !important;
     align-items: center !important;
     justify-content: center !important;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
     height: 40px !important;
     min-height: 40px !important;
     margin: 0 !important;
@@ -1434,7 +1481,7 @@ body.auth-locked #globalAppHeader {
 #screen-schedule .route-sticky-header-wrap,
 .route-sticky-header-wrap {
     position: sticky !important;
-    top: var(--global-header-h) !important;
+    top: calc(var(--global-header-h) + 2px) !important;
     z-index: 1000 !important;
     width: 100%;
     box-sizing: border-box;
