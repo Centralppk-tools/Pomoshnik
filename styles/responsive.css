@@ -191,19 +191,14 @@
     }
 
     #screen-schedule .route-header-card .header-top-row {
-        flex-wrap: wrap;
-        align-items: center;
-        row-gap: 6px;
-    }
-
-    #screen-schedule .route-header-card .shift-meta {
-        flex: 1 1 auto;
-        min-width: 0;
-        max-width: 100%;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+        align-items: start;
+        gap: 6px;
     }
 
     #screen-schedule .route-header-card .date-controls {
-        flex: 1 1 100%;
+        flex: 0 0 auto;
         justify-content: flex-start;
     }
 

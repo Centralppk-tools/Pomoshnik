@@ -1643,20 +1643,85 @@
     to { transform: rotate(360deg); }
 }
 
-#screen-schedule .route-header-card .route-shift-compact__lunch {
-    margin-left: auto;
-    text-align: right;
-    max-width: 46%;
-}
-
 #screen-schedule .header-top-row,
 #screen-schedule .route-header-top {
-    display: flex;
-    align-items: center;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: start;
     gap: 8px;
     width: 100%;
     min-width: 0;
     margin-bottom: 0;
+}
+
+#screen-schedule .route-shift-compact__col {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 0;
+}
+
+#screen-schedule .route-shift-compact__col--date,
+#screen-schedule .header-top-row .date-controls {
+    grid-column: 1;
+    justify-self: start;
+    align-items: flex-start;
+    text-align: left;
+}
+
+#screen-schedule .route-shift-compact__col--work {
+    grid-column: 2;
+    justify-self: center;
+    align-items: center;
+    text-align: center;
+}
+
+#screen-schedule .route-shift-compact__col--lunch {
+    grid-column: 3;
+    justify-self: end;
+    align-items: flex-end;
+    text-align: right;
+}
+
+#screen-schedule .route-shift-compact__col--lunch[hidden] {
+    display: none;
+}
+
+#screen-schedule .route-shift-compact__col-label {
+    font-size: 10px;
+    font-weight: 500;
+    line-height: 1;
+    letter-spacing: 0.02em;
+    color: rgba(148, 163, 184, 0.78);
+    white-space: nowrap;
+}
+
+#screen-schedule .header-top-row .date-badge,
+#screen-schedule .header-top-row .date-display,
+#screen-schedule .header-top-row .route-shift-compact__work,
+#screen-schedule .header-top-row .route-shift-compact__lunch {
+    font-size: 13.5px;
+    font-weight: 600;
+    line-height: 1.2;
+    color: #f1f5f9;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+#screen-schedule .header-top-row .date-badge .shift-date-display {
+    font-weight: 600;
+    color: inherit;
+}
+
+#screen-schedule .header-top-row .date-badge .icon-calendar {
+    color: rgba(148, 163, 184, 0.85);
+    flex-shrink: 0;
+}
+
+#screen-schedule .route-header-card .route-shift-compact__lunch {
+    margin-left: 0;
+    max-width: none;
+    text-align: right;
 }
 
 #screen-schedule .route-header-top .shift-selector-btn,

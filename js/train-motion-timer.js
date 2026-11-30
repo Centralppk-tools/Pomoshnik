@@ -10,6 +10,7 @@
     const BRAKE_TRANSIT_GRACE_MS = 2 * MS_MIN;
     const routeDisplayStopsCache = typeof WeakMap === 'function' ? new WeakMap() : null;
     let deps = null;
+    let lastUpdateContext = null;
 
     function pad2(n) {
         return String(Math.max(0, Math.floor(n))).padStart(2, '0');
@@ -129,34 +130,74 @@
         return arrStart != null && depEnd != null && depEnd > arrStart && nowMs >= arrStart && nowMs < depEnd;
     }
 
-    function resolveBrakeTransitState(nowDate, displayStops, selectedDate, plan) {
+    function resolveBrakeTransitState(nowDate, displayStops, selectedDate, plan, fallbackStartDt = null, fallbackEndDt = null) {
         const empty = { nextPoint: null, duePoint: null };
-        if (!nowDate || !plan?.enabled || !Array.isArray(plan.points) || !plan.points.length) {
+        if (!nowDate || !plan?.enabled) {
             return empty;
         }
-        if (!Array.isArray(displayStops) || displayStops.length < 2 || !deps?.buildStopLiveWindow) {
-            return empty;
-        }
-        if (selectedDate && deps.isScheduleContextActive && !deps.isScheduleContextActive(nowDate, selectedDate)) {
+        if (selectedDate && deps?.isScheduleContextActive && !deps.isScheduleContextActive(nowDate, selectedDate)) {
             return empty;
         }
 
         const nowMs = nowDate.getTime();
+        const manualReset = global.DaBrakeTransit?.getManualResetState?.(selectedDate);
+        if (manualReset && nowMs >= manualReset.startedAtMs) {
+            const targetMs = manualReset.startedAtMs + manualReset.intervalMs;
+            const diffMs = targetMs - nowMs;
+            const targetDt = new Date(targetMs);
+            const targetClock = `${pad2(targetDt.getHours())}:${pad2(targetDt.getMinutes())}`;
+            const manualPoint = {
+                displayStopIndex: 0,
+                segmentFromIndex: 0,
+                segmentToIndex: 0,
+                stationTitle: 'ПТ (сброс)',
+                targetTimeClock: targetClock,
+                targetMs,
+                trainNumber: plan.trainNumber || '',
+                selectedDate: plan.selectedDate || selectedDate || '',
+            };
+            if (diffMs > 0) {
+                return {
+                    nextPoint: { ...manualPoint, remainingMs: diffMs },
+                    duePoint: null,
+                };
+            }
+            if (diffMs >= -BRAKE_TRANSIT_GRACE_MS) {
+                return { nextPoint: null, duePoint: manualPoint };
+            }
+            global.DaBrakeTransit?.clearManualReset?.();
+        }
+
+        if (!Array.isArray(plan.points) || !plan.points.length) {
+            return empty;
+        }
+
         const segWindowCache = new Map();
         let nextPoint = null;
         let duePoint = null;
 
         for (let i = 0; i < plan.points.length; i += 1) {
             const point = plan.points[i];
-            const segKey = `${point.segmentFromIndex}:${point.segmentToIndex}`;
-            let segWin = segWindowCache.get(segKey);
-            if (!segWin) {
-                const startWin = deps.buildStopLiveWindow(displayStops, point.segmentFromIndex, selectedDate);
-                const endWin = deps.buildStopLiveWindow(displayStops, point.segmentToIndex, selectedDate);
-                const segStartMs = startWin?.end?.getTime() ?? startWin?.start?.getTime() ?? null;
-                const segEndMs = endWin?.arrDt?.getTime() ?? endWin?.start?.getTime() ?? null;
-                segWin = { segStartMs, segEndMs };
-                segWindowCache.set(segKey, segWin);
+            let segWin;
+            if (point.isTimeOnly) {
+                segWin = {
+                    segStartMs: fallbackStartDt?.getTime?.() ?? null,
+                    segEndMs: fallbackEndDt?.getTime?.() ?? null,
+                };
+            } else {
+                if (!Array.isArray(displayStops) || displayStops.length < 2 || !deps?.buildStopLiveWindow) {
+                    continue;
+                }
+                const segKey = `${point.segmentFromIndex}:${point.segmentToIndex}`;
+                segWin = segWindowCache.get(segKey);
+                if (!segWin) {
+                    const startWin = deps.buildStopLiveWindow(displayStops, point.segmentFromIndex, selectedDate);
+                    const endWin = deps.buildStopLiveWindow(displayStops, point.segmentToIndex, selectedDate);
+                    const segStartMs = startWin?.end?.getTime() ?? startWin?.start?.getTime() ?? null;
+                    const segEndMs = endWin?.arrDt?.getTime() ?? endWin?.start?.getTime() ?? null;
+                    segWin = { segStartMs, segEndMs };
+                    segWindowCache.set(segKey, segWin);
+                }
             }
 
             const { segStartMs, segEndMs } = segWin;
@@ -526,7 +567,8 @@
         const turnaround = resolveActiveTurnaround(nowDate, context.routeTrains);
         if (turnaround) {
             const header = buildTurnaroundHeaderBadge(turnaround);
-            setBadge(badgeEl, header?.text, header?.accent);
+            const showTurnaround = global.DaTimerSettings?.isMotionStateAllowed?.('route', 'dwell') !== false;
+            setBadge(badgeEl, showTurnaround ? header?.text : '', header?.accent);
             setBrakeTransitBadge('', false);
             clearInactiveTurnaroundLabels(turnaround.trainIndex);
             applyRoutePhaseFill(turnaround.trainIndex, turnaround.progress, { breathe: true });
@@ -543,7 +585,9 @@
 
         const active = resolveActiveRouteTrain(nowDate, context.routeTrains);
         const header = buildRouteHeaderBadge(nowDate, active);
-        setBadge(badgeEl, header?.text, header?.accent);
+        const routeStateKey = active?.phase === 'transit' ? 'transit' : 'before';
+        const showRouteMotion = active && global.DaTimerSettings?.isMotionStateAllowed?.('route', routeStateKey) !== false;
+        setBadge(badgeEl, showRouteMotion ? header?.text : '', header?.accent);
         const shiftReportDt = deps?.getShiftReportDateTime?.() || null;
 
         document.querySelectorAll('.route-live-travel').forEach((el) => {
@@ -573,14 +617,18 @@
             }
             let btState = null;
             const routeStops = getRouteTrainDisplayStops(active.train);
-            if (routeStops && global.DaBrakeTransit?.computePlan) {
+            if (global.DaBrakeTransit?.computePlan && (routeStops || (active.train.departure && active.train.arrival))) {
                 const plan = global.DaBrakeTransit.computePlan({
-                    displayStops: routeStops,
+                    displayStops: routeStops || [],
                     trainNumber: active.train.number,
                     selectedDate: context.selectedDate,
+                    departure: active.train.departure,
+                    arrival: active.train.arrival,
+                    departureTitle: active.train.from,
+                    arrivalTitle: active.train.to,
                     getChainage: deps.getChainage,
                 });
-                btState = resolveBrakeTransitState(nowDate, routeStops, context.selectedDate, plan);
+                btState = resolveBrakeTransitState(nowDate, routeStops || [], context.selectedDate, plan, depDt, arrDt);
             }
             applyBrakeTransitHeaderAndAlert(btState);
             if (!arrDt) return;
@@ -639,7 +687,11 @@
 
         const motion = analyzeScheduleMotion(context.displayStops, context.selectedDate, nowDate);
         if (motion?.badge) {
-            setBadge(badgeEl, motion.badge.text, motion.badge.accent);
+            const schedStateKey = motion.mode === 'dwell'
+                ? 'dwell'
+                : (motion.targetIndex === 0 ? 'before' : 'transit');
+            const showSchedMotion = global.DaTimerSettings?.isMotionStateAllowed?.('schedule', schedStateKey) !== false;
+            setBadge(badgeEl, showSchedMotion ? motion.badge.text : '', motion.badge.accent);
         } else {
             setBadge(badgeEl, '', 'muted');
         }
@@ -679,6 +731,7 @@
     }
 
     function updateTimers(context) {
+        lastUpdateContext = context || null;
         if (!deps || !context?.nowDate) {
             clearTimelineMotion();
             resetRouteCardLiveFooters();
@@ -728,6 +781,9 @@
             deps = api || null;
         },
         updateTimers,
+        refresh() {
+            if (lastUpdateContext) updateTimers(lastUpdateContext);
+        },
         clearTimelineMotion,
         resetRouteCardLiveFooters,
         resetMotionForNavigation,

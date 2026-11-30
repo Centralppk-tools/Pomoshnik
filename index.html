@@ -113,9 +113,9 @@
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self' 'unsafe-inline' https://mc.yandex.ru; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https://mc.yandex.ru; connect-src 'self' https://api.digipom.ru https://mc.yandex.ru https://mdd.yandex.net wss://mc.yandex.ru https://api.cloudtips.ru http://127.0.0.1:* http://localhost:*; frame-src 'self' https://mc.yandex.ru https://mdd.yandex.net https://pay.cloudtips.ru; worker-src 'self' blob:; manifest-src 'self'; form-action 'self'">
-    <link rel="stylesheet" href="styles/tokens.css?v=5.6.0">
-    <link rel="stylesheet" href="styles/base.css?v=5.6.0">
-    <link rel="stylesheet" href="styles/routes.css?v=5.6.0">
+    <link rel="stylesheet" href="styles/tokens.css?v=5.8.0">
+    <link rel="stylesheet" href="styles/base.css?v=5.8.0">
+    <link rel="stylesheet" href="styles/routes.css?v=5.8.0">
     <style id="da-route-pending-critical">
     .route-card.is-pending-stops{border:1px solid rgba(245,158,11,.45);background:linear-gradient(180deg,rgba(245,158,11,.03) 0%,rgba(20,24,33,.6) 100%)}
     .route-card.is-pending-stops .route-card-bottom[hidden],.route-card.is-pending-stops .route-pending-expand[hidden]{display:none!important}
@@ -124,17 +124,17 @@
     .route-pending-icon,.route-pending-mark__icon{color:#38bdf8;flex-shrink:0;width:14px;height:14px}
     .route-pending-mark__icon{color:#f59e0b}
     </style>
-    <link rel="stylesheet" href="styles/schedule.css?v=5.6.0">
-    <link rel="stylesheet" href="styles/calendar.css?v=5.6.0">
-    <link rel="stylesheet" href="styles/profile.css?v=5.6.0">
-    <link rel="stylesheet" href="styles/responsive.css?v=5.6.0">
-    <link rel="stylesheet" href="styles/auth.css?v=5.6.0">
-    <link rel="stylesheet" href="styles/legal-consent.css?v=5.6.0">
-    <link rel="stylesheet" href="styles/community.css?v=5.6.0">
-    <link rel="stylesheet" href="styles/instructions.css?v=5.6.0">
-    <link rel="stylesheet" href="styles/da-loading.css?v=5.6.0">
-    <link rel="stylesheet" href="styles/subscription.css?v=5.6.0">
-    <link rel="stylesheet" href="styles/flight-map.css?v=5.6.0">
+    <link rel="stylesheet" href="styles/schedule.css?v=5.8.0">
+    <link rel="stylesheet" href="styles/calendar.css?v=5.8.0">
+    <link rel="stylesheet" href="styles/profile.css?v=5.8.0">
+    <link rel="stylesheet" href="styles/responsive.css?v=5.8.0">
+    <link rel="stylesheet" href="styles/auth.css?v=5.8.0">
+    <link rel="stylesheet" href="styles/legal-consent.css?v=5.8.0">
+    <link rel="stylesheet" href="styles/community.css?v=5.8.0">
+    <link rel="stylesheet" href="styles/instructions.css?v=5.8.0">
+    <link rel="stylesheet" href="styles/da-loading.css?v=5.8.0">
+    <link rel="stylesheet" href="styles/subscription.css?v=5.8.0">
+    <link rel="stylesheet" href="styles/flight-map.css?v=5.8.0">
     <script>
         (function () {
             var KEY = 'da_password_reset_token';
@@ -174,11 +174,11 @@
     <!-- /Yandex.Metrika counter -->
 </head>
 <body class="auth-locked">
-<script src="js/app-config.js?v=5.6.0"></script>
-<script src="js/da-client-diag.js?v=5.3.4"></script>
-<script src="js/sync-user-id.js?v=5.6.0"></script>
-<script src="js/da-auth-session.js?v=5.6.0"></script>
-<script src="js/da-loading.js?v=5.6.0"></script>
+<script src="js/app-config.js?v=5.8.0"></script>
+<script src="js/da-client-diag.js?v=5.8.0"></script>
+<script src="js/sync-user-id.js?v=5.8.0"></script>
+<script src="js/da-auth-session.js?v=5.8.0"></script>
+<script src="js/da-loading.js?v=5.8.0"></script>
 <script>
 (function () {
     function endAuthBootShell() {
@@ -201,12 +201,12 @@
     }
 })();
 </script>
-<script src="js/da-reference-cache.js?v=5.6.0"></script>
-<script src="js/crew-api-client.js?v=5.6.0"></script>
-<script src="js/da-legal-consent.js?v=5.6.0"></script>
-<script src="js/da-auth-terms-gate.js?v=5.6.0"></script>
-<script src="js/da-subscription.js?v=5.6.0"></script>
-<script src="js/schedule-maintenance.js?v=5.6.0"></script>
+<script src="js/da-reference-cache.js?v=5.8.0"></script>
+<script src="js/crew-api-client.js?v=5.8.0"></script>
+<script src="js/da-legal-consent.js?v=5.8.0"></script>
+<script src="js/da-auth-terms-gate.js?v=5.8.0"></script>
+<script src="js/da-subscription.js?v=5.8.0"></script>
+<script src="js/schedule-maintenance.js?v=5.8.0"></script>
 
 <div id="daLoadShell" class="da-load-shell" aria-live="polite" aria-busy="true" role="status">
     <div class="da-load-shell__card">
@@ -651,12 +651,22 @@
             <span class="app-brand-text route-header-brand-text">Цифровой<br>Помощник</span>
         </div>
         <div class="clock-wrap time-box header-clock-stack">
-            <div class="clock-wrap__time-row">
-                <div class="clock-wrap__time app-header-bar-clock" id="scheduleLiveClock" aria-live="off">--:--:--</div>
+            <div class="clock-wrap__main">
+                <div class="clock-wrap__time-row">
+                    <div class="clock-wrap__time app-header-bar-clock" id="scheduleLiveClock" aria-live="off">--:--:--</div>
+                </div>
+                <div class="clock-wrap__sub crew-sync-badge" hidden aria-live="polite">Синхронизация…</div>
+                <div class="clock-wrap__sub" id="scheduleMotionBadge" hidden></div>
+                <div class="clock-wrap__sub clock-wrap__sub--brake-transit" id="scheduleBrakeTransitBadge" hidden></div>
             </div>
-            <div class="clock-wrap__sub crew-sync-badge" hidden aria-live="polite">Синхронизация…</div>
-            <div class="clock-wrap__sub" id="scheduleMotionBadge" hidden></div>
-            <div class="clock-wrap__sub clock-wrap__sub--brake-transit" id="scheduleBrakeTransitBadge" hidden></div>
+            <button type="button" id="routeShiftRefreshBtn" class="clock-wrap__refresh-btn" aria-label="Сбросить таймер пробы тормозов" title="Сбросить таймер пробы тормозов">
+                <svg class="clock-wrap__refresh-icon" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+                    <path d="M3 3v5h5"></path>
+                    <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"></path>
+                    <path d="M16 16h5v5"></path>
+                </svg>
+            </button>
         </div>
         <button type="button" class="sub-header-pill" data-subscription-pill aria-label="Подписка">Триал</button>
     </div>
@@ -678,24 +688,12 @@
                 <div id="routeShiftCompactWrap" class="route-shift-compact-wrap">
                     <div id="routeShiftCompact" class="route-header-card header-card route-shift-compact--sticky" role="region" aria-label="Параметры смены и поезда">
                         <div class="header-top-row">
-                            <div class="shift-meta shift-info">
-                                <div class="route-shift-compact__leading">
-                                    <button type="button" id="routeShiftRefreshBtn" class="route-shift-compact__code-unified badge-shift route-shift-compact__code" aria-label="Обновить время из норматива" title="Обновить время из норматива">
-                                        <span id="routeShiftCodeLabel" class="route-shift-compact__code-label">—</span>
-                                        <svg class="route-shift-compact__refresh-icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                            <path d="M21 12a9 9 0 1 1-2.64-6.36"></path>
-                                            <polyline points="21 3 21 9 15 9"></polyline>
-                                        </svg>
-                                    </button>
-                                </div>
-                                <span id="routeShiftWorkLine" class="shift-time shift-times route-shift-compact__work">—</span>
-                                <span id="routeShiftLunchLine" class="route-shift-compact__lunch" hidden aria-hidden="true">—</span>
-                            </div>
-                            <div class="date-controls">
+                            <div class="route-shift-compact__col route-shift-compact__col--date date-controls">
+                                <span class="route-shift-compact__col-label">Дата</span>
                                 <label class="date-badge date-display" id="datePickerLabel" title="Выбрать дату смены">
                                     <span id="dateDisplayText" class="shift-date-display"></span>
                                     <input type="date" id="dateInput" class="shift-date-input" aria-label="Дата смены">
-                                    <svg class="icon-calendar" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                    <svg class="icon-calendar" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                                         <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
                                         <line x1="16" y1="2" x2="16" y2="6"></line>
                                         <line x1="8" y1="2" x2="8" y2="6"></line>
@@ -703,12 +701,20 @@
                                     </svg>
                                 </label>
                             </div>
+                            <div class="route-shift-compact__col route-shift-compact__col--work">
+                                <span class="route-shift-compact__col-label">Смена</span>
+                                <span id="routeShiftWorkLine" class="shift-time shift-times route-shift-compact__work">—</span>
+                            </div>
+                            <div id="routeShiftLunchCol" class="route-shift-compact__col route-shift-compact__col--lunch" hidden aria-hidden="true">
+                                <span class="route-shift-compact__col-label">Обед</span>
+                                <span id="routeShiftLunchLine" class="route-shift-compact__lunch">—</span>
+                            </div>
                             <input type="checkbox" id="nightMode" class="route-shift-night-input" hidden tabindex="-1" aria-hidden="true">
                         </div>
                         <div class="header-bottom-row">
                             <button type="button" id="routeShiftRoutesDropdown" class="routes-menu-btn route-shift-routes-dropdown" aria-haspopup="listbox" aria-expanded="false" aria-controls="routeShiftRoutesMenu" aria-label="Выбрать маршрут">
                                 <span class="routes-menu-btn__icon route-shift-routes-dropdown__icon" aria-hidden="true">≡</span>
-                                <span class="route-shift-routes-dropdown__label">Маршруты</span>
+                                <span id="routeShiftRoutesDropdownLabel" class="route-shift-routes-dropdown__label">Маршруты</span>
                                 <svg class="route-shift-routes-dropdown__chev" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                     <polyline points="6 9 12 15 18 9"></polyline>
                                 </svg>
@@ -1293,6 +1299,11 @@
                         </div>
                     </div>
                 </div>
+                <button type="button" class="menu-list__item menu-list__item--value" id="profileTimerSettingsBtn" aria-haspopup="dialog" aria-controls="profileTimerSettingsModal">
+                    <span class="menu-list__label">Таймер</span>
+                    <span class="menu-list__value" id="profileTimerSettingsValue">4/4</span>
+                    <span class="menu-list__chevron" aria-hidden="true">›</span>
+                </button>
                 <button type="button" class="menu-list__item menu-list__item--accent app-feedback-trigger" data-feedback-open aria-label="Сообщить о проблеме или доработке">
                     <span class="menu-list__label">Сообщить о проблеме</span>
                     <span class="menu-list__chevron" aria-hidden="true">›</span>
@@ -1619,22 +1630,23 @@
     </div>
 </div>
 
-<script src="js/hard-reset-app.js?v=5.6.0"></script>
-<script src="js/app-data-source.js?v=5.6.0"></script>
-<script src="js/shedule-max-source.js?v=5.6.0"></script>
-<script src="js/info-chip.js?v=5.6.0"></script>
-<script src="js/train-motion-timer.js?v=5.6.0"></script>
-<script src="js/flight-speed/speed-limits-by-branch.js?v=5.6.0"></script>
-<script src="js/flight-speed/speed-route.js?v=5.6.0"></script>
-<script src="js/da-flight-map.js?v=5.6.0"></script>
-<script src="js/da-brake-transit.js?v=5.6.0"></script>
-<script src="js/instructions.js?v=5.6.0"></script>
-<script src="js/profile-compliance.js?v=5.6.0"></script>
-<script src="js/da-payroll-rules.js?v=5.6.0"></script>
-<script src="js/da-payroll-profile.js?v=5.6.0"></script>
-<script src="js/da-payroll-profile-ui.js?v=5.6.0"></script>
-<script src="js/da-payroll-engine.js?v=5.6.0"></script>
-<script src="js/da-payroll-screen.js?v=5.6.0"></script>
+<script src="js/hard-reset-app.js?v=5.8.0"></script>
+<script src="js/app-data-source.js?v=5.8.0"></script>
+<script src="js/shedule-max-source.js?v=5.8.0"></script>
+<script src="js/info-chip.js?v=5.8.0"></script>
+<script src="js/train-motion-timer.js?v=5.8.0"></script>
+<script src="js/flight-speed/speed-limits-by-branch.js?v=5.8.0"></script>
+<script src="js/flight-speed/speed-route.js?v=5.8.0"></script>
+<script src="js/da-flight-map.js?v=5.8.0"></script>
+<script src="js/da-brake-transit.js?v=5.8.0"></script>
+<script src="js/da-timer-settings.js?v=5.8.0"></script>
+<script src="js/instructions.js?v=5.8.0"></script>
+<script src="js/profile-compliance.js?v=5.8.0"></script>
+<script src="js/da-payroll-rules.js?v=5.8.0"></script>
+<script src="js/da-payroll-profile.js?v=5.8.0"></script>
+<script src="js/da-payroll-profile-ui.js?v=5.8.0"></script>
+<script src="js/da-payroll-engine.js?v=5.8.0"></script>
+<script src="js/da-payroll-screen.js?v=5.8.0"></script>
 <script>
     const APP_CFG = window.APP_CONFIG || {};
 
@@ -1734,8 +1746,8 @@
     const AVG_PAY_LOOKBACK_DAYS = 90;
     const AVG_PAY_MIN_CLOSED_SHIFTS = 5;
     const APP_LAST_SEEN_VERSION_KEY = 'appLastSeenVersion';
-    const APP_RELEASE_VERSION = '5.5.3';
-    const CLIENT_CACHE_VERSION = 'da_v5_5_1';
+    const APP_RELEASE_VERSION = '5.8.0';
+    const CLIENT_CACHE_VERSION = 'da_v5_8_0';
     /** Фаза 1: серверный расчёт — сверка с локальным движком, UI не меняется. */
     const ENABLE_SERVER_PREVIEW_SHADOW = false;
     let shiftPreviewShadowInflight = new Set();
@@ -3004,11 +3016,11 @@
         if (isNightShiftRoute(enriched?.route)) {
             const range = resolveNightShiftLunchRange(enriched, dateKey);
             if (!range) return '';
-            return `Обед с ${range.from} до ${range.to}`;
+            return `${range.from} - ${range.to}`;
         }
         const lunch = formatShiftLunchTimeDisplay(shift, dateKey);
         if (!lunch || lunch === '—') return '';
-        return `Обед ${lunch}`;
+        return String(lunch).replace(/^обед\s+/i, '').trim();
     }
 
     function timeInputValueFromShift(timeStr) {
@@ -3213,9 +3225,10 @@
     function renderRouteShiftCompact() {
         const compact = document.getElementById('routeShiftCompact');
         const chipsEl = document.getElementById('routeShiftTrainChips');
-        const refreshBtn = document.getElementById('routeShiftRefreshBtn');
-        const codeLabel = document.getElementById('routeShiftCodeLabel');
+        const routesBtn = document.getElementById('routeShiftRoutesDropdown');
+        const routesLabelEl = document.getElementById('routeShiftRoutesDropdownLabel');
         const workLine = document.getElementById('routeShiftWorkLine');
+        const lunchCol = document.getElementById('routeShiftLunchCol');
         const lunchLine = document.getElementById('routeShiftLunchLine');
         const addBtn = document.getElementById('routeShiftAddTrain');
         const legacy = document.querySelector('.trains-dynamic--legacy');
@@ -3229,36 +3242,40 @@
 
         if (ctx) {
             const enriched = enrichShiftFromDepotTemplate(ctx.shift, ctx.dateKey);
-            const code = formatRouteShiftCompactCodeLabel(enriched, ctx.dateKey);
-            if (refreshBtn && codeLabel) {
-                codeLabel.textContent = code || 'Смена';
-                refreshBtn.className = 'route-shift-compact__code-unified badge-shift route-shift-compact__code';
-                if (String(code).includes('/')) {
-                    refreshBtn.classList.add('route-shift-compact__code--night-pair');
-                }
-                getShiftColorClass(enriched).split(/\s+/).filter(Boolean).forEach(cls => {
-                    refreshBtn.classList.add(cls);
-                });
+            const rawCode = formatRouteShiftCompactCodeLabel(enriched, ctx.dateKey);
+            const code = String(rawCode || '').trim();
+            const hasRouteCode = Boolean(code && code !== '—' && code !== 'Смена');
+            if (routesLabelEl) {
+                routesLabelEl.textContent = hasRouteCode ? code : 'Маршруты';
+            }
+            if (routesBtn) {
+                routesBtn.classList.toggle('has-route-selected', hasRouteCode);
+                routesBtn.setAttribute('aria-label', hasRouteCode ? `Выбрать маршрут (${code})` : 'Выбрать маршрут');
             }
             if (workLine) {
                 workLine.innerHTML = formatRouteShiftCompactWorkLineHtml(enriched, ctx.dateKey);
             }
             if (lunchLine) {
                 const lunchText = formatRouteShiftCompactLunchLine(enriched, ctx.dateKey);
-                lunchLine.textContent = lunchText;
+                lunchLine.textContent = lunchText || '—';
                 const showLunch = Boolean(lunchText);
-                lunchLine.hidden = !showLunch;
-                lunchLine.setAttribute('aria-hidden', showLunch ? 'false' : 'true');
+                if (lunchCol) {
+                    lunchCol.hidden = !showLunch;
+                    lunchCol.setAttribute('aria-hidden', showLunch ? 'false' : 'true');
+                }
             }
         } else {
-            if (refreshBtn && codeLabel) {
-                codeLabel.textContent = 'Смена';
-                refreshBtn.className = 'route-shift-compact__code-unified badge-shift route-shift-compact__code';
+            if (routesLabelEl) {
+                routesLabelEl.textContent = 'Маршруты';
+            }
+            if (routesBtn) {
+                routesBtn.classList.remove('has-route-selected');
+                routesBtn.setAttribute('aria-label', 'Выбрать маршрут');
             }
             if (workLine) workLine.textContent = trains.length ? 'Поезда смены' : 'Добавьте поезда';
-            if (lunchLine) {
-                lunchLine.hidden = true;
-                lunchLine.setAttribute('aria-hidden', 'true');
+            if (lunchCol) {
+                lunchCol.hidden = true;
+                lunchCol.setAttribute('aria-hidden', 'true');
             }
         }
 
@@ -3878,11 +3895,21 @@
 
         document.getElementById('routeShiftRefreshBtn')?.addEventListener('click', (e) => {
             e.stopPropagation();
+            window.DaTimerSettings?.dismissSpotlight?.();
             const btn = e.currentTarget;
             if (btn?.classList.contains('is-busy')) return;
             btn?.classList.add('is-busy');
             try {
-                refreshRouteShiftTimesFromTemplate();
+                const nowDate = scheduleLiveClockTime instanceof Date ? scheduleLiveClockTime : new Date();
+                const resetState = window.DaBrakeTransit?.resetTimer?.(nowDate);
+                if (resetState) {
+                    updateScheduleLiveClockDisplay();
+                    syncScheduleBrakeTransitBadges();
+                    window.DaFlightMap?.refreshIfVisible?.();
+                    showDaActionToast?.('Таймер ПТ сброшен');
+                } else {
+                    showDaActionToast?.('Таймер ПТ выключен');
+                }
             } finally {
                 window.setTimeout(() => btn?.classList.remove('is-busy'), 650);
             }
@@ -4157,6 +4184,8 @@
         }
         getOrCreateAnonymousDeviceUuid();
         initSwipeNavigation();
+        initCalendarMonthSwipe();
+        window.DaTimerSettings?.init?.();
         initScheduleLiveClockResume();
         syncScheduleLiveClock();
         window.TrainMotionTimer?.init?.({
@@ -4909,6 +4938,7 @@
                         ? getFlightSpeedLimitForHeader(scheduleLiveClockTime)
                         : null,
             });
+            window.DaTimerSettings?.maybeShowSpotlight?.();
         }
         window.DaFlightMap?.tickLive?.();
         const profileEl = document.getElementById('screen-profile');
@@ -5575,6 +5605,8 @@
 
     window.addEventListener('da:brake-transit-updated', (event) => {
         syncScheduleBrakeTransitBadges(event?.detail?.plan);
+        window.DaFlightMap?.refreshIfVisible?.();
+        window.DaTimerSettings?.apply?.();
         if (scheduleLiveClockSynced && scheduleLiveClockTime) {
             updateScheduleLiveClockDisplay();
         }
@@ -13375,7 +13407,7 @@
             window.location.reload();
         });
 
-        navigator.serviceWorker.register('./sw.js?v=5.6.0')
+        navigator.serviceWorker.register('./sw.js?v=5.8.0')
             .then((registration) => {
                 console.info('[ЦППК] Service Worker зарегистрирован:', registration.scope);
                 watchServiceWorkerUpdate(registration);
@@ -13436,7 +13468,7 @@
             '.app-donate-trigger, ' +
             '.shift-warnings-form, .shift-warnings-section-combobox, .shift-warnings-section-trigger, .shift-warnings-section-list, .shift-warnings-input, .shift-warnings-dir-tabs, ' +
             '.shift-warnings-card, .shift-warnings-card-remove, ' +
-            '.calendar-nav-btn, ' +
+            '.calendar-nav-btn, #screen-calendar .calendar-top-block, ' +
             '.route-train-chip-popover, ' +
             '.trains-chip-popover, .trains-chip-panel, ' +
             '.shift-confirm-overlay.is-open'
@@ -26449,6 +26481,139 @@
         calendarCurrentDate.setMonth(calendarCurrentDate.getMonth() + direction);
         calendarRenderCalendar();
         void syncVisibleCalendarMonthFromCrewApi();
+    }
+
+    function initCalendarMonthSwipe() {
+        const topBlock = document.querySelector('#screen-calendar .calendar-top-block');
+        if (!topBlock || topBlock.dataset.monthSwipeBound === '1') return;
+        topBlock.dataset.monthSwipeBound = '1';
+
+        let startX = 0;
+        let startY = 0;
+        let startTime = 0;
+        let tracking = false;
+        let dragging = false;
+        let cancelledByVertical = false;
+        let lastDx = 0;
+        let suppressClickUntil = 0;
+
+        function getAnimTargets() {
+            return [
+                document.getElementById('calendarGrid'),
+                document.getElementById('monthTitle'),
+            ].filter(Boolean);
+        }
+
+        function resetVisual(animate) {
+            getAnimTargets().forEach((el) => {
+                el.style.transition = animate ? 'transform 0.2s ease, opacity 0.2s ease' : 'none';
+                el.style.transform = '';
+                el.style.opacity = '';
+            });
+        }
+
+        function animateMonthSlideIn(direction) {
+            const offset = direction > 0 ? 28 : -28;
+            const targets = getAnimTargets();
+            targets.forEach((el) => {
+                el.style.transition = 'none';
+                el.style.transform = `translate3d(${offset}px, 0, 0)`;
+                el.style.opacity = '0.65';
+            });
+            if (targets[0]) void targets[0].offsetWidth;
+            requestAnimationFrame(() => {
+                targets.forEach((el) => {
+                    el.style.transition = 'transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease';
+                    el.style.transform = 'translate3d(0, 0, 0)';
+                    el.style.opacity = '1';
+                });
+            });
+        }
+
+        topBlock.addEventListener('click', (e) => {
+            if (Date.now() < suppressClickUntil) {
+                e.preventDefault();
+                e.stopPropagation();
+            }
+        }, true);
+
+        topBlock.addEventListener('touchstart', (e) => {
+            if (e.touches.length !== 1) {
+                tracking = false;
+                return;
+            }
+            if (e.target instanceof Element && e.target.closest('button, a, input, textarea, select')) {
+                tracking = false;
+                return;
+            }
+            const t = e.touches[0];
+            startX = t.clientX;
+            startY = t.clientY;
+            startTime = Date.now();
+            tracking = true;
+            dragging = false;
+            cancelledByVertical = false;
+            lastDx = 0;
+        }, { passive: true });
+
+        topBlock.addEventListener('touchmove', (e) => {
+            if (!tracking || cancelledByVertical || e.touches.length !== 1) return;
+            const t = e.touches[0];
+            const dx = t.clientX - startX;
+            const dy = t.clientY - startY;
+
+            if (!dragging) {
+                if (Math.abs(dy) >= 12 && Math.abs(dy) > Math.abs(dx) * 1.15) {
+                    cancelledByVertical = true;
+                    tracking = false;
+                    return;
+                }
+                if (Math.abs(dx) >= 10 && Math.abs(dx) > Math.abs(dy) * 1.15) {
+                    dragging = true;
+                } else {
+                    return;
+                }
+            }
+
+            if (e.cancelable) e.preventDefault();
+            lastDx = dx;
+            const shift = Math.max(-90, Math.min(90, dx * 0.35));
+            const opacity = Math.max(0.65, 1 - Math.abs(shift) / 220);
+            getAnimTargets().forEach((el) => {
+                el.style.transition = 'none';
+                el.style.transform = `translate3d(${shift}px, 0, 0)`;
+                el.style.opacity = String(opacity);
+            });
+        }, { passive: false });
+
+        function finishTouch() {
+            if (!tracking) return;
+            tracking = false;
+            if (!dragging) return;
+            dragging = false;
+
+            const elapsed = Date.now() - startTime;
+            const flick = elapsed < 280 && Math.abs(lastDx) > 26;
+            if (Math.abs(lastDx) >= 48 || flick) {
+                suppressClickUntil = Date.now() + 350;
+                const direction = lastDx < 0 ? 1 : -1;
+                calendarChangeMonth(direction);
+                animateMonthSlideIn(direction);
+            } else {
+                resetVisual(true);
+            }
+            lastDx = 0;
+        }
+
+        topBlock.addEventListener('touchend', finishTouch, { passive: true });
+        topBlock.addEventListener('touchcancel', () => {
+            tracking = false;
+            if (dragging) {
+                dragging = false;
+                resetVisual(true);
+            }
+            lastDx = 0;
+        }, { passive: true });
     }
 
     function calendarFormatMonthGenitive(monthIndex) {

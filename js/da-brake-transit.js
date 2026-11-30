@@ -6,15 +6,48 @@
     'use strict';
 
     const STORAGE_KEY = 'da_brake_transit_settings_v1';
+    const RESET_STORAGE_KEY = 'da_brake_transit_manual_reset_v1';
     const DEFAULT_INTERVAL_MIN = 20;
     const MIN_INTERVAL_MIN = 5;
     const MAX_INTERVAL_MIN = 60;
     const STEP_INTERVAL_MIN = 5;
     const DAY_SECONDS = 24 * 3600;
+    const RESET_GRACE_MS = 2 * 60 * 1000;
 
     let settings = loadSettings();
     let lastScheduleCtx = null;
     let cachedResult = null;
+    let manualResetState = loadManualResetState();
+
+    function loadManualResetState() {
+        try {
+            const raw = global.localStorage?.getItem(RESET_STORAGE_KEY);
+            if (!raw) return null;
+            const parsed = JSON.parse(raw);
+            if (!parsed || !Number.isFinite(parsed.startedAtMs) || !Number.isFinite(parsed.intervalMs)) {
+                return null;
+            }
+            if (Date.now() > parsed.startedAtMs + parsed.intervalMs + RESET_GRACE_MS) {
+                global.localStorage?.removeItem(RESET_STORAGE_KEY);
+                return null;
+            }
+            return parsed;
+        } catch {
+            return null;
+        }
+    }
+
+    function saveManualResetState(state) {
+        try {
+            if (!state) {
+                global.localStorage?.removeItem(RESET_STORAGE_KEY);
+                return;
+            }
+            global.localStorage?.setItem(RESET_STORAGE_KEY, JSON.stringify(state));
+        } catch {
+            /* ignore */
+        }
+    }
     const cacheStats = {
         hits: 0,
         misses: 0,
@@ -134,11 +167,17 @@
     }
 
     function buildScheduleSignature(ctx) {
-        if (!ctx || !Array.isArray(ctx.displayStops) || !ctx.displayStops.length) {
-            return 'empty';
-        }
+        if (!ctx) return 'empty';
         const trainNo = String(ctx.trainNumber ?? '').trim();
         const dateIso = String(ctx.selectedDate ?? '').trim().slice(0, 10);
+        if (!Array.isArray(ctx.displayStops) || !ctx.displayStops.length) {
+            const dep = String(ctx.departure ?? '').trim();
+            const arr = String(ctx.arrival ?? '').trim();
+            if (dep && arr) {
+                return `board:${trainNo}@${dateIso}:${dep}:${arr}`;
+            }
+            return 'empty';
+        }
         const parts = [`${trainNo}@${dateIso}:${ctx.displayStops.length}`];
         for (let i = 0; i < ctx.displayStops.length; i += 1) {
             const item = ctx.displayStops[i];
@@ -228,28 +267,39 @@
         const plan = createEmptyPlan(currentSettings, ctx);
         if (!currentSettings.enabled) return plan;
 
-        const displayStops = ctx?.displayStops;
-        if (!Array.isArray(displayStops) || displayStops.length < 2) return plan;
+        const intervalMinutes = effectiveIntervalMinutes(currentSettings);
+        const intervalSec = intervalMinutes * 60;
 
+        const displayStops = Array.isArray(ctx?.displayStops) ? ctx.displayStops : [];
         const actualIndices = [];
         for (let i = 0; i < displayStops.length; i += 1) {
             if (isActualStopItem(displayStops[i])) {
                 actualIndices.push(i);
             }
         }
-        if (actualIndices.length < 2) return plan;
 
-        const intervalMinutes = effectiveIntervalMinutes(currentSettings);
-        const intervalSec = intervalMinutes * 60;
+        let startIdx = 0;
+        let endIdx = 0;
+        let depClock = '';
+        let arrClock = '';
+        let passTimes = [];
+        let timeOnlyMode = false;
 
-        const startIdx = actualIndices[0];
-        const endIdx = actualIndices[actualIndices.length - 1];
-        if (endIdx - startIdx <= 1) return plan;
+        if (actualIndices.length >= 2 && actualIndices[actualIndices.length - 1] - actualIndices[0] > 1) {
+            startIdx = actualIndices[0];
+            endIdx = actualIndices[actualIndices.length - 1];
+            const startStop = displayStops[startIdx].threadStop;
+            const endStop = displayStops[endIdx].threadStop;
+            depClock = pickStopDeparture(startStop) || pickStopArrival(startStop);
+            arrClock = pickStopArrival(endStop) || pickStopDeparture(endStop);
+        } else if (ctx?.departure && ctx?.arrival) {
+            depClock = String(ctx.departure).trim();
+            arrClock = String(ctx.arrival).trim();
+            timeOnlyMode = true;
+        } else {
+            return plan;
+        }
 
-        const startStop = displayStops[startIdx].threadStop;
-        const endStop = displayStops[endIdx].threadStop;
-        const depClock = pickStopDeparture(startStop) || pickStopArrival(startStop);
-        const arrClock = pickStopArrival(endStop) || pickStopDeparture(endStop);
         const depSec = parseClockToSeconds(depClock);
         let arrSec = parseClockToSeconds(arrClock);
         if (depSec == null || arrSec == null) return plan;
@@ -258,24 +308,70 @@
         const durationSec = arrSec - depSec;
         if (durationSec < intervalSec) return plan;
 
-        const passTimes = estimatePassStopTimes(
-            displayStops,
-            startIdx,
-            endIdx,
-            depSec,
-            arrSec,
-            ctx.getChainage
-        );
-        if (!passTimes.length) return plan;
+        if (!timeOnlyMode) {
+            passTimes = estimatePassStopTimes(
+                displayStops,
+                startIdx,
+                endIdx,
+                depSec,
+                arrSec,
+                ctx.getChainage
+            );
+            if (!passTimes.length) {
+                timeOnlyMode = true;
+            }
+        }
+
+        let anchorSec = depSec;
+        const activeReset = getManualResetState(ctx?.selectedDate);
+        if (activeReset && Number.isFinite(activeReset.startedSec)) {
+            let resetSec = Number(activeReset.startedSec);
+            if (resetSec < depSec - 3600 && arrSec >= DAY_SECONDS) {
+                resetSec += DAY_SECONDS;
+            }
+            if (resetSec < arrSec) {
+                anchorSec = Math.max(depSec, resetSec);
+            }
+        }
 
         const MIN_BEFORE_END_SEC = 300;
         const segmentPoints = [];
         for (let step = 1; ; step += 1) {
             const targetOffsetSec = step * intervalSec;
-            const isExactFirstEqual = step === 1 && durationSec === intervalSec;
-            if (!isExactFirstEqual && targetOffsetSec >= durationSec) break;
+            const isExactFirstEqual = step === 1 && durationSec === intervalSec && anchorSec === depSec;
+            const targetSec = anchorSec + targetOffsetSec;
+            if (!isExactFirstEqual && targetSec >= arrSec) break;
 
-            const targetSec = depSec + targetOffsetSec;
+            if (timeOnlyMode) {
+                const stationSec = Math.round(targetSec);
+                if (!isExactFirstEqual && arrSec - stationSec < MIN_BEFORE_END_SEC) {
+                    continue;
+                }
+                const stationClock = formatSecondsToClock(stationSec);
+                const offsetFromDepSec = Math.max(0, stationSec - depSec);
+                const point = {
+                    displayStopIndex: -1,
+                    stationTitle: ctx?.arrivalTitle ? `В пути (${ctx.arrivalTitle})` : 'В пути (по табло)',
+                    targetSec: stationSec,
+                    timeSec: stationSec,
+                    targetTimeSec: stationSec,
+                    targetTimeClock: stationClock,
+                    estimatedPassTimeSec: stationSec,
+                    estimatedPassClock: stationClock,
+                    offsetFromDepartureSec: offsetFromDepSec,
+                    offsetFromDepartureMin: Math.round(offsetFromDepSec / 60),
+                    segmentFromIndex: 0,
+                    segmentToIndex: 0,
+                    segmentFromTitle: String(ctx?.departureTitle || ''),
+                    segmentToTitle: String(ctx?.arrivalTitle || ''),
+                    segmentDurationMin: Math.round(durationSec / 60),
+                    isTimeOnly: true,
+                };
+                plan.points.push(point);
+                segmentPoints.push(point);
+                continue;
+            }
+
             let best = passTimes[0];
             let bestDiff = Math.abs(best.estSec - targetSec);
             for (let k = 1; k < passTimes.length; k += 1) {
@@ -324,8 +420,8 @@
             plan.segments.push({
                 fromIndex: startIdx,
                 toIndex: endIdx,
-                fromTitle: stopTitle(displayStops[startIdx]),
-                toTitle: stopTitle(displayStops[endIdx]),
+                fromTitle: timeOnlyMode ? String(ctx?.departureTitle || '') : stopTitle(displayStops[startIdx]),
+                toTitle: timeOnlyMode ? String(ctx?.arrivalTitle || '') : stopTitle(displayStops[endIdx]),
                 depClock: formatSecondsToClock(depSec),
                 arrClock: formatSecondsToClock(arrSec),
                 durationMin: Math.round(durationSec / 60),
@@ -339,7 +435,8 @@
     function resolvePlanWithCache(ctx) {
         const settingsKey = buildSettingsKey(settings);
         const scheduleSig = buildScheduleSignature(ctx);
-        const cacheKey = `${scheduleSig}::${settingsKey}`;
+        const resetKey = manualResetState?.startedAtMs || 0;
+        const cacheKey = `${scheduleSig}::${settingsKey}::r${resetKey}`;
 
         if (cachedResult && cachedResult.cacheKey === cacheKey) {
             cacheStats.hits += 1;
@@ -391,6 +488,52 @@
 
     function clearCache() {
         cachedResult = null;
+    }
+
+    function resetTimer(nowDate) {
+        if (!settings.enabled) return null;
+        const dt = nowDate instanceof Date ? nowDate : new Date();
+        const baseMs = dt.getTime();
+        if (!Number.isFinite(baseMs)) return null;
+        const intervalMin = effectiveIntervalMinutes(settings);
+        manualResetState = {
+            startedAtMs: baseMs,
+            startedSec: dt.getHours() * 3600 + dt.getMinutes() * 60 + dt.getSeconds(),
+            intervalMs: intervalMin * 60 * 1000,
+            dateKey: lastScheduleCtx?.selectedDate || '',
+        };
+        saveManualResetState(manualResetState);
+        clearCache();
+        if (lastScheduleCtx) {
+            const plan = resolvePlanWithCache(lastScheduleCtx);
+            notifyUpdated(plan);
+        }
+        return { ...manualResetState };
+    }
+
+    function getManualResetState(selectedDate) {
+        if (!manualResetState) return null;
+        if (Date.now() > manualResetState.startedAtMs + manualResetState.intervalMs + RESET_GRACE_MS) {
+            clearManualReset();
+            return null;
+        }
+        if (selectedDate && manualResetState.dateKey && selectedDate !== manualResetState.dateKey) {
+            return null;
+        }
+        return { ...manualResetState };
+    }
+
+    function clearManualReset() {
+        const had = Boolean(manualResetState);
+        manualResetState = null;
+        saveManualResetState(null);
+        if (had) {
+            clearCache();
+            if (lastScheduleCtx) {
+                const plan = resolvePlanWithCache(lastScheduleCtx);
+                notifyUpdated(plan);
+            }
+        }
     }
 
     function getCacheStats() {
@@ -511,7 +654,7 @@
 
         const intervalMin = effectiveIntervalMinutes(settings);
         if (valueEl) {
-            valueEl.textContent = settings.enabled ? `${intervalMin} мин` : 'Выкл';
+            valueEl.textContent = `${intervalMin} мин`;
             valueEl.classList.toggle('is-active', settings.enabled);
         }
 
@@ -520,7 +663,7 @@
         }
 
         if (intervalGroup) {
-            intervalGroup.hidden = !settings.enabled;
+            intervalGroup.hidden = false;
         }
 
         if (editor) {
@@ -531,10 +674,10 @@
         }
 
         if (minusBtn) {
-            minusBtn.disabled = !settings.enabled || intervalMin <= MIN_INTERVAL_MIN;
+            minusBtn.disabled = intervalMin <= MIN_INTERVAL_MIN;
         }
         if (plusBtn) {
-            plusBtn.disabled = !settings.enabled || intervalMin >= MAX_INTERVAL_MIN;
+            plusBtn.disabled = intervalMin >= MAX_INTERVAL_MIN;
         }
         if (intervalInput && document.activeElement !== intervalInput) {
             intervalInput.value = String(intervalMin);
@@ -554,15 +697,38 @@
         if (toggle.dataset.btBound === '1') return;
         toggle.dataset.btBound = '1';
 
-        toggle.addEventListener('click', () => {
+        const switchLabel = toggle.querySelector('.profile-brake-transit__switch');
+        if (switchLabel) {
+            switchLabel.addEventListener('click', (e) => {
+                e.stopPropagation();
+            });
+        }
+
+        const toggleAccordion = () => {
             const nextOpen = !editor.classList.contains('is-open');
             setEditorOpen(nextOpen);
             markFeatureSeen();
+        };
+
+        toggle.addEventListener('click', (e) => {
+            if (e.target && e.target.closest && e.target.closest('.profile-brake-transit__switch')) {
+                return;
+            }
+            toggleAccordion();
+        });
+
+        toggle.addEventListener('keydown', (e) => {
+            if (e.target !== toggle) return;
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                toggleAccordion();
+            }
         });
 
         if (enabledSwitch) {
             enabledSwitch.addEventListener('change', () => {
                 updateSettings({ enabled: enabledSwitch.checked });
+                markFeatureSeen();
             });
         }
 
@@ -635,6 +801,9 @@
         computePlan,
         getCurrentPlan,
         clearCache,
+        resetTimer,
+        getManualResetState,
+        clearManualReset,
         getCacheStats,
         syncSettingsUi,
         setEditorOpen,
