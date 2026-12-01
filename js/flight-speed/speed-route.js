@@ -295,9 +295,16 @@
         };
     }
 
+    function mainBounds() {
+        const custom = global.FLIGHT_SPEED_TOPOLOGY?.mainBounds;
+        if (Array.isArray(custom) && custom.length === 2) return custom;
+        return [0.5, 114.5];
+    }
+
     global.FlightSpeedRoute = {
         META,
         registry,
+        mainBounds,
         detectBranches,
         defaultTrack,
         effectiveTrackForBranch,

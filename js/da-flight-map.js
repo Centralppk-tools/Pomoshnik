@@ -154,10 +154,11 @@
         const r = Route();
         if (!r || !displayStops?.length) return false;
         const branches = r.detectBranches(displayStops);
-        if (!branches.includes('msk-myt')) return false;
+        if (!branches.length) return false;
         const kms = collectChainages(displayStops, getChainage);
         if (kms.length < 2) return false;
-        const inBand = kms.filter((k) => k >= 0.5 && k <= 114.5).length;
+        const [minKm, maxKm] = r.mainBounds?.() || [0.5, 114.5];
+        const inBand = kms.filter((k) => k >= minKm && k <= maxKm).length;
         return inBand / kms.length >= 0.5;
     }
 

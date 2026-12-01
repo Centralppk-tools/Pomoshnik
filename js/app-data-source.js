@@ -35,6 +35,21 @@
         return rel;
     }
 
+    function activeDepotId() {
+        const stored = global.DaAuthSession?.getStoredUser?.()?.depot_id;
+        const fromCfg = cfg().depotId;
+        const raw = String(stored || fromCfg || 'yaroslavl').trim().toLowerCase();
+        return raw || 'yaroslavl';
+    }
+
+    function depotRelPath(relPath) {
+        const norm = normalizeRelPath(relPath);
+        const depot = activeDepotId();
+        if (depot === 'yaroslavl') return norm;
+        if (norm.startsWith('data/depots/')) return norm;
+        return `data/depots/${depot}/${norm.replace(/^data\//, '')}`;
+    }
+
     function s3UrlForRel(relPath) {
         const key = normalizeRelPath(relPath);
         return `${s3Base()}/${key}`;
@@ -148,6 +163,8 @@
         useCrewDataMirror,
         canFetchProtectedCatalogs,
         isLocalDevHost,
+        activeDepotId,
+        depotRelPath,
         urlsFor,
         resolveAssetUrl,
         fetchResource,
