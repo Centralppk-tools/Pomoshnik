@@ -62,36 +62,7 @@
     ];
     const KRAS_KEYS = ['красноармейск', 'путилово', 'федоровск', 'рахманово', 'поселок дальн', 'посёлок дальн'];
 
-    function activeDepotId() {
-        const raw = global.AppDataSource?.activeDepotId?.()
-            || global.DaAuthSession?.getStoredUser?.()?.depot_id
-            || global.APP_CONFIG?.sheduleMax?.depotId
-            || 'yaroslavl';
-        return String(raw || 'yaroslavl').trim().toLowerCase() || 'yaroslavl';
-    }
-
-    function activeFlightMapConfig() {
-        const cfg = global.DaDepotConfig;
-        if (cfg && typeof cfg === 'object' && (!cfg.depotId || cfg.depotId === activeDepotId())) {
-            return cfg.flightMap || null;
-        }
-        return null;
-    }
-
-    function branchMetaMap() {
-        const fm = activeFlightMapConfig();
-        if (fm?.branchesMeta && typeof fm.branchesMeta === 'object') {
-            return fm.branchesMeta;
-        }
-        return activeDepotId() === 'yaroslavl' ? META : {};
-    }
-
     function registry() {
-        const fm = activeFlightMapConfig();
-        if (fm?.speedLimitsByBranch && typeof fm.speedLimitsByBranch === 'object') {
-            return fm.speedLimitsByBranch;
-        }
-        if (activeDepotId() !== 'yaroslavl') return {};
         return global.FLIGHT_SPEED_LIMITS?.speedLimitsByBranch || {};
     }
 
@@ -113,25 +84,10 @@
 
     function isMoscowYar(title) {
         const t = normTitle(title);
-        const fm = activeFlightMapConfig();
-        const kws = Array.isArray(fm?.terminalKeywords) && fm.terminalKeywords.length
-            ? fm.terminalKeywords
-            : (activeDepotId() === 'yaroslavl' ? ['москва', 'ярослав', 'вокзал'] : ['москва']);
-        if (activeDepotId() === 'yaroslavl' && !fm?.terminalKeywords) {
-            return t.includes('москва') && (t.includes('ярослав') || t.includes('вокзал'));
-        }
-        return kws.some((k) => t.includes(normTitle(k)));
+        return t.includes('москва') && (t.includes('ярослав') || t.includes('вокзал'));
     }
 
     function detectBranches(displayStops) {
-        const reg = registry();
-        const regKeys = Object.keys(reg);
-        if (!regKeys.length) return [];
-        const fm = activeFlightMapConfig();
-        if (activeDepotId() !== 'yaroslavl') {
-            const defBranch = fm?.defaultBranch && reg[fm.defaultBranch] ? fm.defaultBranch : regKeys[0];
-            return defBranch ? [defBranch] : [];
-        }
         const keys = keysFromStops(displayStops);
         const branches = ['msk-myt'];
         if (anyKeyMatch(keys, FRYAZINO_PASS_KEYS)) {
@@ -145,7 +101,7 @@
             if (!branches.includes('myt-alex')) branches.push('myt-alex');
             branches.push('sof-kras');
         }
-        return branches.filter((b) => Boolean(reg[b]));
+        return branches;
     }
 
     function isOutbound(displayStops) {
@@ -327,15 +283,12 @@
             trackByBranch[b] = effectiveTrackForBranch(b, track, outbound);
         });
         const merged = mergeMilestonesForRoute(branches, trackByBranch, reg);
-        const depot = activeDepotId();
-        const shortTitle = global.DaDepotConfig?.shortTitle || (depot === 'yaroslavl' ? 'МЯЭД' : depot.toUpperCase());
-        const fm = activeFlightMapConfig();
         return {
-            id: `${depot}-flight-${branches.join('+')}-path${track}`,
+            id: `yar-flight-${branches.join('+')}-path${track}`,
             pathNum: track,
             pathLabel: `Путь ${track}`,
-            edition: fm?.edition || global.FLIGHT_SPEED_LIMITS?.edition || '19.11.2026',
-            sourceNote: shortTitle,
+            edition: global.FLIGHT_SPEED_LIMITS?.edition || '19.11.2026',
+            sourceNote: 'МЯЭД',
             branches,
             trackByBranch,
             ...merged,
@@ -343,8 +296,6 @@
     }
 
     function mainBounds() {
-        const fm = activeFlightMapConfig();
-        if (Array.isArray(fm?.mainBounds) && fm.mainBounds.length === 2) return fm.mainBounds;
         const custom = global.FLIGHT_SPEED_TOPOLOGY?.mainBounds;
         if (Array.isArray(custom) && custom.length === 2) return custom;
         return [0.5, 114.5];

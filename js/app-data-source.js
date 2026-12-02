@@ -157,66 +157,6 @@
         throw lastError || new Error(`Не удалось загрузить ${localPath}`);
     }
 
-    const depotConfigCache = Object.create(null);
-    const depotConfigInflight = Object.create(null);
-
-    function applyDepotConfigGlobals(cfgDoc) {
-        if (!cfgDoc || typeof cfgDoc !== 'object') return;
-        global.DaDepotConfig = cfgDoc;
-        if (cfgDoc.branchKmOverrides && typeof cfgDoc.branchKmOverrides === 'object') {
-            global.KRASNOARMEYSK_BRANCH_KM = cfgDoc.branchKmOverrides;
-        }
-        const fm = cfgDoc.flightMap;
-        if (fm && typeof fm === 'object') {
-            if (Array.isArray(fm.mainBounds)) {
-                global.FLIGHT_SPEED_TOPOLOGY = {
-                    ...(global.FLIGHT_SPEED_TOPOLOGY || {}),
-                    mainBounds: fm.mainBounds,
-                };
-            }
-            if (fm.speedLimitsByBranch && typeof fm.speedLimitsByBranch === 'object') {
-                global.FLIGHT_SPEED_LIMITS = {
-                    edition: fm.edition || '',
-                    source: fm.source || '',
-                    speedLimitsByBranch: fm.speedLimitsByBranch,
-                };
-            }
-        }
-    }
-
-    async function loadDepotConfig(depotIdOpt, options = {}) {
-        const depot = String(depotIdOpt || activeDepotId() || 'yaroslavl').trim().toLowerCase() || 'yaroslavl';
-        if (!options.force && depotConfigCache[depot]) {
-            applyDepotConfigGlobals(depotConfigCache[depot]);
-            return depotConfigCache[depot];
-        }
-        if (!options.force && depotConfigInflight[depot]) {
-            return depotConfigInflight[depot];
-        }
-        const promise = (async () => {
-            try {
-                const doc = await fetchJson(`data/depots/${depot}/depot-config.json`, {
-                    cacheBust: Boolean(options.force),
-                    timeoutMs: 8000,
-                });
-                if (doc && typeof doc === 'object') {
-                    depotConfigCache[depot] = doc;
-                    if (depot === activeDepotId()) {
-                        applyDepotConfigGlobals(doc);
-                    }
-                    return doc;
-                }
-            } catch (err) {
-                console.warn('[depot-config]', depot, err);
-            }
-            return null;
-        })().finally(() => {
-            delete depotConfigInflight[depot];
-        });
-        depotConfigInflight[depot] = promise;
-        return promise;
-    }
-
     global.AppDataSource = {
         s3Base,
         useDirectS3,
@@ -225,7 +165,6 @@
         isLocalDevHost,
         activeDepotId,
         depotRelPath,
-        loadDepotConfig,
         urlsFor,
         resolveAssetUrl,
         fetchResource,

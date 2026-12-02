@@ -66,25 +66,10 @@
         return 'MON_THU';
     }
 
-    function activeDepotId() {
-        const raw = global.AppDataSource?.activeDepotId?.()
-            || global.DaAuthSession?.getStoredUser?.()?.depot_id
-            || global.APP_CONFIG?.sheduleMax?.depotId
-            || 'yaroslavl';
-        return String(raw || 'yaroslavl').trim().toLowerCase() || 'yaroslavl';
-    }
-
-    function depotRel(relPath) {
-        if (typeof global.AppDataSource?.depotRelPath === 'function') {
-            return global.AppDataSource.depotRelPath(relPath);
-        }
-        return relPath;
-    }
-
     function scheduleObjectPath(date) {
         const day = String(date || '').trim().slice(0, 10);
-        if (!day) return depotRel(`data/cache_schedule/schedule_${weekdayTemplateId(date)}.json`);
-        return depotRel(`data/cache_schedule/${dayToken(day)}.json`);
+        if (!day) return `data/cache_schedule/schedule_${weekdayTemplateId(date)}.json`;
+        return `data/cache_schedule/${dayToken(day)}.json`;
     }
 
     function dayStopsPath(date) {
@@ -94,11 +79,7 @@
     function routeStopStorageKey(date, trainNumber) {
         const day = String(date || '').trim().slice(0, 10);
         const num = String(trainNumber || '').replace(/\D/g, '');
-        if (!day || !num) return '';
-        const depot = activeDepotId();
-        return depot === 'yaroslavl'
-            ? `${ROUTE_STOP_LS}${day}|${num}`
-            : `${ROUTE_STOP_LS}${depot}:${day}|${num}`;
+        return day && num ? `${ROUTE_STOP_LS}${day}|${num}` : '';
     }
 
     function readRouteStopFromDevice(date, trainNumber) {
@@ -139,15 +120,10 @@
         });
     }
 
-    function routeUpdatedStorageKey() {
-        const depot = activeDepotId();
-        return depot === 'yaroslavl' ? ROUTE_UPDATED_LS : `${ROUTE_UPDATED_LS}_${depot}`;
-    }
-
     function markRouteDataUpdated(iso) {
         const stamp = iso || new Date().toISOString();
         try {
-            global.localStorage?.setItem(routeUpdatedStorageKey(), stamp);
+            global.localStorage?.setItem(ROUTE_UPDATED_LS, stamp);
         } catch {
             /* ignore */
         }
@@ -157,7 +133,7 @@
     function getRouteDataUpdatedLabel() {
         let raw = '';
         try {
-            raw = global.localStorage?.getItem(routeUpdatedStorageKey()) || '';
+            raw = global.localStorage?.getItem(ROUTE_UPDATED_LS) || '';
         } catch {
             return '';
         }
@@ -172,9 +148,7 @@
     function trainStopsKey(date, number) {
         const day = String(date || '').trim();
         const num = String(number || '').replace(/\D/g, '');
-        if (!day || !num) return '';
-        const depot = activeDepotId();
-        return depot === 'yaroslavl' ? `${day}|${num}` : `${depot}|${day}|${num}`;
+        return day && num ? `${day}|${num}` : '';
     }
 
     function dayToken(iso) {
@@ -198,12 +172,12 @@
         const day = String(date || '').trim().slice(0, 10);
         const num = String(trainNumber || '').replace(/\D/g, '');
         if (!day || !num) return '';
-        return depotRel(`data/cache_stops/${dayToken(day)}/${num}.json`);
+        return `data/cache_stops/${dayToken(day)}/${num}.json`;
     }
 
     function stopsBundleObjectPath(date) {
         const day = String(date || '').trim().slice(0, 10);
-        return day ? depotRel(`data/cppk_export/stops/stops_${day}.json`) : '';
+        return day ? `data/cppk_export/stops/stops_${day}.json` : '';
     }
 
     function stopRowHasClock(stop) {
@@ -429,7 +403,7 @@
 
     function stopFilePath(uid) {
         const id = String(uid || '').trim();
-        return id ? `${depotRel(`data/cache_stops/stop_${id}.json`)}?${revQuery()}` : '';
+        return id ? `data/cache_stops/stop_${id}.json?${revQuery()}` : '';
     }
 
     function s3Url(path) {
