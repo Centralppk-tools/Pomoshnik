@@ -1,0 +1,23 @@
+{
+  "depotId": "mked",
+  "shortTitle": "МКЭД",
+  "anchorStation": "s2000007",
+  "extraScheduleStations": [],
+  "branchKmOverrides": {},
+  "flightMap": {
+    "terminalKeywords": [
+      "москва",
+      "киевск",
+      "апрелев"
+    ],
+    "mainBounds": [
+      0.0,
+      100.0
+    ],
+    "defaultBranch": null,
+    "branchesMeta": {},
+    "edition": "",
+    "source": "",
+    "speedLimitsByBranch": {}
+  }
+}

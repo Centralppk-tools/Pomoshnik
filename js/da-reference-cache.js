@@ -14,15 +14,37 @@
     const writeTimers = Object.create(null);
     let bootstrapPromise = null;
 
+    function activeDepotId() {
+        const raw = global.AppDataSource?.activeDepotId?.()
+            || global.DaAuthSession?.getStoredUser?.()?.depot_id
+            || global.APP_CONFIG?.sheduleMax?.depotId
+            || 'yaroslavl';
+        return String(raw || 'yaroslavl').trim().toLowerCase() || 'yaroslavl';
+    }
+
+    function depotScopedKey(baseKey) {
+        const key = String(baseKey || '').trim();
+        if (!key) return '';
+        const depot = activeDepotId();
+        if (depot === 'yaroslavl') return key;
+        if (key.endsWith(`__${depot}`)) return key;
+        return `${key}__${depot}`;
+    }
+
+    function stopsBundleLruKey() {
+        return depotScopedKey(STOPS_BUNDLE_INDEX_KEY);
+    }
+
     function stopsBundleStorageKey(day) {
         const d = String(day || '').trim().slice(0, 10);
-        return d ? `${STOPS_BUNDLE_KEY_PREFIX}${d}` : '';
+        return d ? depotScopedKey(`${STOPS_BUNDLE_KEY_PREFIX}${d}`) : '';
     }
 
     function isOnDemandRefKey(key) {
         const k = String(key || '');
-        if (DEFERRED_IDB_KEYS.has(k)) return true;
-        return k.startsWith(STOPS_BUNDLE_KEY_PREFIX) || k === STOPS_BUNDLE_INDEX_KEY;
+        const base = k.replace(/__[a-z0-9_-]+$/i, '');
+        if (DEFERRED_IDB_KEYS.has(k) || DEFERRED_IDB_KEYS.has(base)) return true;
+        return k.startsWith(STOPS_BUNDLE_KEY_PREFIX) || k.startsWith(STOPS_BUNDLE_INDEX_KEY);
     }
 
     async function hydrateKeyFromIdb(key) {
@@ -157,7 +179,8 @@
     function touchStopsBundleLru(day) {
         const key = stopsBundleStorageKey(day);
         if (!key) return;
-        let idx = getSync(STOPS_BUNDLE_INDEX_KEY);
+        const lruKey = stopsBundleLruKey();
+        let idx = getSync(lruKey);
         if (!idx || typeof idx !== 'object') idx = { days: [] };
         const days = (Array.isArray(idx.days) ? idx.days : []).filter((d) => d !== day);
         days.unshift(day);
@@ -166,7 +189,7 @@
             const evictKey = stopsBundleStorageKey(evict);
             if (evictKey) deleteSync(evictKey);
         }
-        putSync(STOPS_BUNDLE_INDEX_KEY, { days });
+        putSync(lruKey, { days });
     }
 
     async function getStopsBundleByDay(day) {
@@ -233,7 +256,8 @@
     async function invalidateStopsBundlesCachedAtFromToday() {
         const today = todayIsoLocal();
         const days = new Set();
-        const idx = getSync(STOPS_BUNDLE_INDEX_KEY);
+        const lruKey = stopsBundleLruKey();
+        const idx = getSync(lruKey);
         if (idx && Array.isArray(idx.days)) {
             idx.days.forEach((day) => {
                 if (String(day || '').slice(0, 10) >= today) days.add(String(day).slice(0, 10));
@@ -330,6 +354,8 @@
         getStopsBundleByDay,
         putStopsBundleByDay,
         stopsBundleStorageKey,
+        depotScopedKey,
+        activeDepotId,
         invalidateStopsBundlesCachedAtFromToday,
         hydrateKeyFromIdb,
         DEFERRED_IDB_KEYS,

@@ -1,0 +1,11 @@
+{
+  "brakes": {
+    "from_moscow": [],
+    "to_moscow": [],
+    "dead_ends": []
+  },
+  "stations_path": [],
+  "routes": {},
+  "route_reference": {},
+  "line_sections": {}
+}

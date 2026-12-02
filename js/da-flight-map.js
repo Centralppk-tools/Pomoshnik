@@ -124,8 +124,19 @@
             .trim();
     }
 
+    function activeDepotShortTitle() {
+        const cfg = global.DaDepotConfig;
+        if (cfg?.shortTitle) return String(cfg.shortTitle);
+        const depot = String(global.AppDataSource?.activeDepotId?.() || 'yaroslavl').toLowerCase();
+        return depot === 'yaroslavl' ? 'МЯЭД' : depot.toUpperCase();
+    }
+
     function isMoscowYarTerminal(title) {
         const t = normalizeStationTitle(title);
+        const kws = global.DaDepotConfig?.flightMap?.terminalKeywords;
+        if (Array.isArray(kws) && kws.length) {
+            return kws.some((k) => t.includes(normalizeStationTitle(k)));
+        }
         return t.includes('москва') || t.includes('ярослав');
     }
 
@@ -694,7 +705,7 @@
                                 ${off ? 'disabled' : ''}
                                 aria-selected="${on ? 'true' : 'false'}"
                                 aria-disabled="${off ? 'true' : 'false'}"
-                                title="${off ? 'Нет полётной карты МЯЭД для этого пути' : `Путь ${roman[i]}`}">${roman[i]}</button>`;
+                                title="${off ? `Нет полётной карты ${activeDepotShortTitle()} для этого пути` : `Путь ${roman[i]}`}">${roman[i]}</button>`;
                         })
                         .join('')}
                 </div>
@@ -955,7 +966,7 @@
         const activePath = resolveActivePathNum(ctx);
         const profile = pickProfile(displayStops, getChainage, activePath);
         if (headSection) headSection.textContent = 'Полётная карта';
-        if (headMeta) headMeta.textContent = `Путь ${pathRoman(activePath)} · МЯЭД`;
+        if (headMeta) headMeta.textContent = `Путь ${pathRoman(activePath)} · ${activeDepotShortTitle()}`;
 
         syncHeaderPathBar(ctx);
 

@@ -961,22 +961,22 @@
         if (!hasValidJwt()) {
             return { skipped: true, reason: 'no_jwt' };
         }
+        const ads = global.AppDataSource;
+        const rel = (p) => (typeof ads?.depotRelPath === 'function' ? ads.depotRelPath(p) : p);
         if (typeof global.daLoadReferenceDataAfterAuth === 'function') {
             await global.daLoadReferenceDataAfterAuth();
         } else {
-            const ads = global.AppDataSource;
             if (useCrewDataMirror() && ads?.fetchJson) {
                 const lightOpts = { requireAuth: true };
                 await Promise.allSettled([
-                    ads.fetchJson('spr.json', lightOpts),
-                    ads.fetchJson('trains-local.json', lightOpts),
+                    ads.fetchJson(rel('spr.json'), lightOpts),
+                    ads.fetchJson(rel('trains-local.json'), lightOpts),
                 ]);
             }
         }
-        const ads = global.AppDataSource;
         if (useCrewDataMirror() && ads?.fetchJson) {
             try {
-                await ads.fetchJson('data/meta_version.json', { requireAuth: true });
+                await ads.fetchJson(rel('data/meta_version.json'), { requireAuth: true });
             } catch (_) { /* optional */ }
         }
         return { ok: true };
