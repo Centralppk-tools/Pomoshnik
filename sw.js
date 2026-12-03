@@ -1,5 +1,5 @@
-// Service Worker v5.9.20 da_v5_9_20 (network-first shell + query-aware cache)
-const CACHE_NAME = 'da_v5_9_20';
+// Service Worker v5.9.21 da_v5_9_21 (network-first shell + query-aware cache)
+const CACHE_NAME = 'da_v5_9_21';
 const NAVIGATE_NETWORK_TIMEOUT_MS = 2800;
 const CRITICAL_MODULE_NETWORK_TIMEOUT_MS = 3000;
 const APP_SHELL_NETWORK_TIMEOUT_MS = 1200;
