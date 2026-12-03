@@ -8345,6 +8345,24 @@
         return [baseDate, addDaysToDateStr(baseDate, 1)];
     }
 
+    function resolveShiftTrainScheduleDate(trainNumber, planEntry, options = {}) {
+        const [baseDate, nextDate] = resolveTrainSearchDatesForShift();
+        if (!nextDate) return baseDate || '';
+        if (planEntry?.segment === 'morning' || planEntry?.scheduleDate === nextDate) return nextDate;
+        if (planEntry?.departure) return resolveEffectiveDate(baseDate, planEntry.departure);
+
+        const baseHit = lookupTrainOnStationBoard(trainNumber, baseDate, options);
+        const nextHit = lookupTrainOnStationBoard(trainNumber, nextDate, options);
+        const baseDep = baseHit?.departure || baseHit?.depTime;
+        const nextStops = nextHit ? null : window.SheduleMaxSource?.lookupStopsByTrain?.(nextDate, trainNumber);
+        const nextDep = nextHit?.departure || nextHit?.depTime || nextStops?.departure || nextStops?.depTime;
+        if (isMorningNextShiftDeparture(nextDep)
+            && (!baseHit || isMorningNextShiftDeparture(baseDep) || options.prevTrain?.scheduleDate === nextDate)) {
+            return nextDate;
+        }
+        return isMorningNextShiftDeparture(baseDep) ? nextDate : baseDate;
+    }
+
     async function findTrainOnStationBoards(trainNumber, date, options = {}) {
         if (!isYandexApiEligibleTrainNumber(trainNumber)) {
             return null;
@@ -8668,15 +8686,13 @@
             dates.forEach((date) => pairs.push({ trainNumber, date }));
         });
         const pairTotal = Math.max(1, pairs.length);
+        const foundTrains = new Set();
         let pairIndex = 0;
 
         await Promise.all(pairs.map(async ({ trainNumber, date }) => {
             let hit = null;
             try {
-                hit = await findTrainOnStationBoards(trainNumber, date, {
-                    forceRefresh: true,
-                    threadsOnly: false,
-                });
+                hit = await findTrainOnStationBoards(trainNumber, date, { threadsOnly: false });
             } catch (err) {
                 console.warn('[trains] board lookup failed:', trainNumber, date, err);
             }
@@ -8684,15 +8700,17 @@
                 hit = lookupTrainOnStationBoard(trainNumber, date);
             }
             const uid = String(hit?.thread?.uid || '').trim();
+            if (hit) foundTrains.add(trainNumber);
             if (window.SheduleMaxSource?.loadTrainStops) {
                 try {
-                    await window.SheduleMaxSource.loadTrainStops(
+                    const payload = await window.SheduleMaxSource.loadTrainStops(
                         date,
                         trainNumber,
                         uid,
                         resolveBoardDirectionForHit(hit),
                         stopOpts,
                     );
+                    if (payload) foundTrains.add(trainNumber);
                 } catch (err) {
                     if (err?.code === 'OFFLINE_CACHE' || (!navigator.onLine && err?.cachedPayload)) {
                         return;
@@ -8723,7 +8741,13 @@
                 });
             }
         }));
-        return failures;
+        const missing = new Set();
+        return failures.filter(({ code, trainNumber }) => {
+            if (code !== 'NOT_FOUND' || !trainNumber) return true;
+            if (foundTrains.has(trainNumber) || missing.has(trainNumber)) return false;
+            missing.add(trainNumber);
+            return true;
+        });
     }
 
     function repaintRouteGridFromMemory(inputs) {
@@ -8749,8 +8773,10 @@
             throw err;
         }
 
-        await ensureBoardReadyForTrainSearch(selectedDate, { forceRefresh: true });
-        const hit = lookupTrainOnStationBoard(input, selectedDate);
+        const trainPlan = resolveShiftTrainPlanForInputs(getTrainNumbersFromDom());
+        await ensureStationBoardsForDates(resolveTrainSearchDatesForShift(), { forceRefresh: true });
+        const scheduleDay = resolveShiftTrainScheduleDate(input, planEntryForNumber(trainPlan, input));
+        const hit = lookupTrainOnStationBoard(input, scheduleDay);
         const uid = String(hit?.thread?.uid || '').trim();
         if (!uid) {
             const err = new Error(`Поезд ${input} не найден на табло`);
@@ -8759,14 +8785,13 @@
         }
 
         await window.SheduleMaxSource.loadTrainStops(
-            selectedDate,
+            scheduleDay,
             input,
             uid,
             resolveBoardDirectionForHit(hit),
             { fresh: true, bypassCache: options.bypassCache !== false },
         );
 
-        const trainPlan = resolveShiftTrainPlanForInputs(getTrainNumbersFromDom());
         const trainMeta = resolveTrainLocalSync(input, { forceRefresh: true, trainPlan });
         if (!trainMeta || !Array.isArray(trainMeta.stops) || !trainMeta.stops.length) {
             const err = new Error('Нитка не применилась после загрузки');
@@ -11964,7 +11989,6 @@
     }
 
     function resolveTrainLocalSync(trainNumber, options = {}) {
-        const date = activeShiftScheduleDate();
         const planEntry = planEntryForNumber(options.trainPlan, trainNumber);
         // Слэш-цепочка резолвится строго по первому 4-значному номеру, а выводится исходной строкой целиком
         const queryNumber = String(trainNumber || '').includes('/')
@@ -11974,6 +11998,7 @@
 
         const chainCtx = options.chainContext || (options.prevTrain ? buildRouteChainContext(options.prevTrain, options) : null);
         const boardOptions = { ...options, chainContext: chainCtx };
+        const date = resolveShiftTrainScheduleDate(queryNumber, planEntry, boardOptions);
 
         let train = null;
         const allDated = window.SheduleMaxSource?.lookupAllStopsByTrain?.(date, queryNumber);
@@ -12064,8 +12089,8 @@
 
     /** Карточка маршрута: табло/скелет, если нитка S3 неполная или бандла нет. */
     function resolveTrainForRouteGrid(trainNumber, searchOptions = {}) {
-        const date = activeShiftScheduleDate();
         const planEntry = planEntryForNumber(searchOptions.trainPlan, trainNumber);
+        const date = resolveShiftTrainScheduleDate(trainNumber, planEntry, searchOptions);
         const registryEntry = findLocalTrainRegistryEntry(trainNumber);
         const bundleMissing = window.SheduleMaxSource?.isDayStopsBundleUnavailable?.(date) === true;
 
@@ -12970,7 +12995,7 @@
 
         function hydrateRouteStopsForRequest() {
             if (!window.SheduleMaxSource?.loadTrainStops) return Promise.resolve();
-            const scheduleDay = activeShiftScheduleDate(baseDate);
+            const dates = resolveTrainSearchDatesForShift();
             const fresh = searchOptions.forceRefresh === true;
             const bypassCache = searchOptions.forceRefresh === true;
 
@@ -12979,6 +13004,8 @@
                     ? (extractUniqueTrainPartStrings(trainNumber)[0] || trainNumber)
                     : trainNumber;
                 const train = resolveTrainLocalSync(trainNumber, searchOptions);
+                const scheduleDay = train?.scheduleDate
+                    || resolveShiftTrainScheduleDate(queryNumber, planEntryForNumber(trainPlan, trainNumber));
                 const hit = lookupTrainOnStationBoard(queryNumber, scheduleDay);
                 const uid = String(
                     train?.uid
@@ -13004,13 +13031,14 @@
                 });
             }));
 
-            const probe = window.SheduleMaxSource.dayStopsBundleAvailable
-                ? window.SheduleMaxSource.dayStopsBundleAvailable(scheduleDay, fresh || bypassCache)
-                : Promise.resolve(true);
+            const probe = window.SheduleMaxSource.dayStopsBundleAvailable;
+            const bundles = probe
+                ? Promise.all(dates.map((date) => probe(date, fresh || bypassCache)))
+                : Promise.resolve([true]);
 
-            return probe.then((hasBundle) => {
-                if (!hasBundle) return null;
-                return loadTrains();
+            return bundles.then((available) => {
+                if (available.some(Boolean)) return loadTrains();
+                return null;
             }).then(() => {
                 if (requestId !== routeDataRequestId) return;
                 if (getSelectedDate() !== baseDate) return;
@@ -13024,12 +13052,12 @@
             .then(() => {
                 if (requestId !== routeDataRequestId) return;
                 if (getSelectedDate() !== baseDate) return;
-                return ensureStationBoardLoaded(baseDate, boardLoadOptions);
+                return ensureStationBoardsForDates(resolveTrainSearchDatesForShift(), boardLoadOptions);
             })
             .then(() => {
                 if (requestId !== routeDataRequestId) return;
                 if (getSelectedDate() !== baseDate) return;
-                if (!stationBoardIsReady(baseDate)) {
+                if (!resolveTrainSearchDatesForShift().some(stationBoardIsReady)) {
                     console.warn('[trains] stationBoardIsReady=false after load:', {
                         anchor: ANCHOR_STATION,
                         date: baseDate,
@@ -13113,7 +13141,6 @@
         const trainPlan = resolveShiftTrainPlanForInputs(getTrainNumbersFromDom());
         const searchOpts = { ...options, trainPlan };
         const planEntry = planEntryForNumber(trainPlan, input);
-        const scheduleDay = activeShiftScheduleDate(selectedDate);
 
         const commitSchedulePaint = () => {
             if (requestId !== scheduleDataRequestId) return false;
@@ -13150,6 +13177,7 @@
             if (commitSchedulePaint()) return Promise.resolve();
 
             const trainMeta = resolveTrainLocalSync(input, searchOpts);
+            const scheduleDay = trainMeta?.scheduleDate || resolveShiftTrainScheduleDate(input, planEntry);
             const boardHit = lookupTrainOnStationBoard(input, scheduleDay);
             const stopUid = String(
                 trainMeta?.uid
@@ -13205,11 +13233,8 @@
         };
 
         const run = async () => {
-            const boardPromise = !stationBoardIsReady(selectedDate)
-                ? ensureStationBoardLoaded(selectedDate).catch((err) => {
-                    console.warn('[trains] board failed:', selectedDate, err);
-                })
-                : Promise.resolve();
+            const missingDates = resolveTrainSearchDatesForShift().filter((date) => !stationBoardIsReady(date));
+            const boardPromise = ensureStationBoardsForDates(missingDates);
             await Promise.all([refsPromise, boardPromise]);
             if (requestId !== scheduleDataRequestId) return;
             if (String(userStorageGet('lastSingleTrain') || '').trim() !== input) return;
@@ -13233,7 +13258,7 @@
         }
         if (!stops || stops.length === 0) {
             const pendingCtx = trainMeta
-                ? { ...trainMeta, stops: stops || [], scheduleDate: selectedDate, number: trainNumber }
+                ? { ...trainMeta, stops: stops || [], scheduleDate: trainMeta.scheduleDate || selectedDate, number: trainNumber }
                 : null;
             if (pendingCtx && trainNeedsStopsDetailNotice(pendingCtx)) {
                 const routeTitle = trainMeta.title || `Поезд ${trainNumber}`;
@@ -13303,7 +13328,7 @@
         syncScheduleGlassStack();
         updateScheduleDateHint();
 
-        const detailCtx = { ...trainMeta, stops, scheduleDate: selectedDate };
+        const detailCtx = { ...trainMeta, stops, scheduleDate: trainMeta?.scheduleDate || selectedDate };
         if (trainNeedsStopsDetailNotice(detailCtx)) {
             list.innerHTML = buildStopsDetailNoticeHtml(detailCtx);
             setStationListContextOnDom(trainNumber, selectedDate);
