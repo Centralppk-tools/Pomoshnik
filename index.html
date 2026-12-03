@@ -113,9 +113,9 @@
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black">
     <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self' 'unsafe-inline' https://mc.yandex.ru; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https://mc.yandex.ru; connect-src 'self' https://api.digipom.ru https://mc.yandex.ru https://mdd.yandex.net wss://mc.yandex.ru https://api.cloudtips.ru http://127.0.0.1:* http://localhost:*; frame-src 'self' https://mc.yandex.ru https://mdd.yandex.net https://pay.cloudtips.ru; worker-src 'self' blob:; manifest-src 'self'; form-action 'self'">
-    <link rel="stylesheet" href="styles/tokens.css?v=6.0.0">
-    <link rel="stylesheet" href="styles/base.css?v=6.0.0">
-    <link rel="stylesheet" href="styles/routes.css?v=6.0.0">
+    <link rel="stylesheet" href="styles/tokens.css?v=6.1.0">
+    <link rel="stylesheet" href="styles/base.css?v=6.1.0">
+    <link rel="stylesheet" href="styles/routes.css?v=6.1.0">
     <style id="da-route-pending-critical">
     .route-card.is-pending-stops{border:1px solid rgba(245,158,11,.45);background:linear-gradient(180deg,rgba(245,158,11,.03) 0%,rgba(20,24,33,.6) 100%)}
     .route-card.is-pending-stops .route-card-bottom[hidden],.route-card.is-pending-stops .route-pending-expand[hidden]{display:none!important}
@@ -124,17 +124,17 @@
     .route-pending-icon,.route-pending-mark__icon{color:#38bdf8;flex-shrink:0;width:14px;height:14px}
     .route-pending-mark__icon{color:#f59e0b}
     </style>
-    <link rel="stylesheet" href="styles/schedule.css?v=6.0.0">
-    <link rel="stylesheet" href="styles/calendar.css?v=6.0.0">
-    <link rel="stylesheet" href="styles/profile.css?v=6.0.0">
-    <link rel="stylesheet" href="styles/responsive.css?v=6.0.0">
-    <link rel="stylesheet" href="styles/auth.css?v=6.0.0">
-    <link rel="stylesheet" href="styles/legal-consent.css?v=6.0.0">
-    <link rel="stylesheet" href="styles/community.css?v=6.0.0">
-    <link rel="stylesheet" href="styles/instructions.css?v=6.0.0">
-    <link rel="stylesheet" href="styles/da-loading.css?v=6.0.0">
-    <link rel="stylesheet" href="styles/subscription.css?v=6.0.0">
-    <link rel="stylesheet" href="styles/flight-map.css?v=6.0.0">
+    <link rel="stylesheet" href="styles/schedule.css?v=6.1.0">
+    <link rel="stylesheet" href="styles/calendar.css?v=6.1.0">
+    <link rel="stylesheet" href="styles/profile.css?v=6.1.0">
+    <link rel="stylesheet" href="styles/responsive.css?v=6.1.0">
+    <link rel="stylesheet" href="styles/auth.css?v=6.1.0">
+    <link rel="stylesheet" href="styles/legal-consent.css?v=6.1.0">
+    <link rel="stylesheet" href="styles/community.css?v=6.1.0">
+    <link rel="stylesheet" href="styles/instructions.css?v=6.1.0">
+    <link rel="stylesheet" href="styles/da-loading.css?v=6.1.0">
+    <link rel="stylesheet" href="styles/subscription.css?v=6.1.0">
+    <link rel="stylesheet" href="styles/flight-map.css?v=6.1.0">
     <script>
         (function () {
             var KEY = 'da_password_reset_token';
@@ -174,11 +174,11 @@
     <!-- /Yandex.Metrika counter -->
 </head>
 <body class="auth-locked">
-<script src="js/app-config.js?v=6.0.0"></script>
-<script src="js/da-client-diag.js?v=6.0.0"></script>
-<script src="js/sync-user-id.js?v=6.0.0"></script>
-<script src="js/da-auth-session.js?v=6.0.0"></script>
-<script src="js/da-loading.js?v=6.0.0"></script>
+<script src="js/app-config.js?v=6.1.0"></script>
+<script src="js/da-client-diag.js?v=6.1.0"></script>
+<script src="js/sync-user-id.js?v=6.1.0"></script>
+<script src="js/da-auth-session.js?v=6.1.0"></script>
+<script src="js/da-loading.js?v=6.1.0"></script>
 <script>
 (function () {
     function endAuthBootShell() {
@@ -201,12 +201,12 @@
     }
 })();
 </script>
-<script src="js/da-reference-cache.js?v=6.0.0"></script>
-<script src="js/crew-api-client.js?v=6.0.0"></script>
-<script src="js/da-legal-consent.js?v=6.0.0"></script>
-<script src="js/da-auth-terms-gate.js?v=6.0.0"></script>
-<script src="js/da-subscription.js?v=6.0.0"></script>
-<script src="js/schedule-maintenance.js?v=6.0.0"></script>
+<script src="js/da-reference-cache.js?v=6.1.0"></script>
+<script src="js/crew-api-client.js?v=6.1.0"></script>
+<script src="js/da-legal-consent.js?v=6.1.0"></script>
+<script src="js/da-auth-terms-gate.js?v=6.1.0"></script>
+<script src="js/da-subscription.js?v=6.1.0"></script>
+<script src="js/schedule-maintenance.js?v=6.1.0"></script>
 
 <div id="daLoadShell" class="da-load-shell" aria-live="polite" aria-busy="true" role="status">
     <div class="da-load-shell__card">
@@ -504,7 +504,6 @@
                     </button>
                 </div>
                 <button type="button" class="user-auth-link-btn" id="authForgotBtn">Забыли пароль?</button>
-                <button type="button" class="user-auth-link-btn hidden" id="authBackToEmailBindBtn" hidden>Вернуться к привязке email</button>
                 <p id="authErrorLogin" class="user-auth-error" role="alert" aria-live="polite"></p>
                 <button type="button" id="authLoginBtn" class="user-auth-btn" data-auth-submit="login">Войти</button>
                 <p class="user-auth-footnote">Ваши данные надежно защищены и привязаны к аккаунту</p>
@@ -588,39 +587,6 @@
         </div>
     </div>
 </div>
-
-<div id="profileEmailBindModal" class="da-modal-overlay da-modal-overlay--bind hidden" role="dialog" aria-modal="true" aria-labelledby="profileEmailBindBrandTitle" data-email-upgrade-modal>
-    <div class="da-modal-card user-auth-card user-auth-card--bind">
-        <div class="user-auth-brand">
-            <img src="assets/brand-logo.png" alt="" class="user-auth-logo" width="96" height="96">
-        </div>
-        <h1 class="user-auth-title" id="profileEmailBindBrandTitle">Цифровой Помощник</h1>
-        <p class="user-auth-tagline">Расписание, маршрут, часы. Всё под рукой</p>
-        <div class="user-auth-section">
-            <div class="user-auth-divider" role="presentation"></div>
-            <h2 class="user-auth-section-title" id="profileEmailBindTitle">Привяжите email для защиты аккаунта</h2>
-            <p class="user-auth-hint user-auth-hint--section" id="profileEmailBindLead">Смены и график останутся на месте. Укажите email и пароль — на почту придёт код из 6 цифр.</p>
-            <div id="profileEmailBindFormBlock">
-            <input type="email" id="profileEmailBindInput" class="user-auth-input" placeholder="Email" autocomplete="email">
-            <div class="user-auth-password-field">
-                <input type="password" id="profileEmailBindPasswordInput" class="user-auth-input user-auth-input--password" placeholder="Пароль" autocomplete="new-password" minlength="8">
-                <button type="button" class="user-auth-password-toggle" data-password-target="profileEmailBindPasswordInput" aria-label="Показать пароль" aria-pressed="false">
-                    <svg class="user-auth-password-toggle__icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
-                </button>
-            </div>
-            </div>
-            <div id="profileEmailBindCodeBlock" class="user-auth-forgot-form" hidden>
-                <p class="user-auth-hint user-auth-hint--tight" id="profileEmailBindCodeHint">Введите код из письма (6 цифр).</p>
-                <input type="text" id="profileEmailBindCodeInput" class="user-auth-input" placeholder="Код из письма" inputmode="numeric" autocomplete="one-time-code" maxlength="6">
-            </div>
-            <p id="profileEmailBindError" class="user-auth-error" role="alert"></p>
-            <button type="button" class="user-auth-btn da-modal-submit" id="profileEmailBindSave" data-action="submit-bind" data-auth-submit="bind" disabled>Получить код</button>
-            <button type="button" class="user-auth-link-btn user-auth-link-btn--bind" id="profileEmailBindLoginLink">Уже есть аккаунт? Войти по email</button>
-        </div>
-    </div>
-</div>
-
-<div id="appEmailUpgradeBanner" class="app-email-upgrade-banner" hidden aria-hidden="true"></div>
 
 <nav class="bottom-tabbar" aria-label="Главная навигация">
     <button type="button" class="bottom-tab-btn active" data-screen="calendar" onclick="switchMainScreenAnimated('calendar')">
@@ -999,7 +965,6 @@
                 </div>
             </div>
 
-            <div class="profile-email-bind" id="profileEmailBindBanner" hidden aria-hidden="true"></div>
 
             <div class="profile-events-collapsible" id="profileEventsCollapsible">
                 <div class="events-card">
@@ -1645,25 +1610,25 @@
     </div>
 </div>
 
-<script src="js/hard-reset-app.js?v=6.0.0"></script>
-<script src="js/app-data-source.js?v=6.0.0"></script>
-<script src="js/shedule-max-source.js?v=6.0.0"></script>
-<script src="js/info-chip.js?v=6.0.0"></script>
-<script src="js/km-posts-helper.js?v=6.0.0"></script>
-<script src="js/route-marks.js?v=6.0.0"></script>
-<script src="js/train-motion-timer.js?v=6.0.0"></script>
-<script src="js/flight-speed/speed-limits-by-branch.js?v=6.0.0"></script>
-<script src="js/flight-speed/speed-route.js?v=6.0.0"></script>
-<script src="js/da-flight-map.js?v=6.0.0"></script>
-<script src="js/da-brake-transit.js?v=6.0.0"></script>
-<script src="js/da-timer-settings.js?v=6.0.0"></script>
-<script src="js/instructions.js?v=6.0.0"></script>
-<script src="js/profile-compliance.js?v=6.0.0"></script>
-<script src="js/da-payroll-rules.js?v=6.0.0"></script>
-<script src="js/da-payroll-profile.js?v=6.0.0"></script>
-<script src="js/da-payroll-profile-ui.js?v=6.0.0"></script>
-<script src="js/da-payroll-engine.js?v=6.0.0"></script>
-<script src="js/da-payroll-screen.js?v=6.0.0"></script>
+<script src="js/hard-reset-app.js?v=6.1.0"></script>
+<script src="js/app-data-source.js?v=6.1.0"></script>
+<script src="js/shedule-max-source.js?v=6.1.0"></script>
+<script src="js/info-chip.js?v=6.1.0"></script>
+<script src="js/km-posts-helper.js?v=6.1.0"></script>
+<script src="js/route-marks.js?v=6.1.0"></script>
+<script src="js/train-motion-timer.js?v=6.1.0"></script>
+<script src="js/flight-speed/speed-limits-by-branch.js?v=6.1.0"></script>
+<script src="js/flight-speed/speed-route.js?v=6.1.0"></script>
+<script src="js/da-flight-map.js?v=6.1.0"></script>
+<script src="js/da-brake-transit.js?v=6.1.0"></script>
+<script src="js/da-timer-settings.js?v=6.1.0"></script>
+<script src="js/instructions.js?v=6.1.0"></script>
+<script src="js/profile-compliance.js?v=6.1.0"></script>
+<script src="js/da-payroll-rules.js?v=6.1.0"></script>
+<script src="js/da-payroll-profile.js?v=6.1.0"></script>
+<script src="js/da-payroll-profile-ui.js?v=6.1.0"></script>
+<script src="js/da-payroll-engine.js?v=6.1.0"></script>
+<script src="js/da-payroll-screen.js?v=6.1.0"></script>
 <script>
     const APP_CFG = window.APP_CONFIG || {};
 
@@ -1873,7 +1838,9 @@
     }
 
     function getSprStorageKey() {
-        return `${REFERENCE_SPR_STORAGE_KEY}_${getActiveDepotId()}`;
+        const depot = getActiveDepotId();
+        const localRevision = depot === 'mked' && window.AppDataSource?.isLocalDevHost?.() ? '_brakes_v1' : '';
+        return REFERENCE_SPR_STORAGE_KEY + '_' + depot + localRevision;
     }
 
     function getTrainsStorageKey() {
@@ -2151,6 +2118,7 @@
             syncProfileDepotUi(next);
             return next;
         }
+        window.DaCrewApi?.cancelMonthRequests?.();
         depotChangeInflight = (async () => {
             try {
                 await window.SheduleMaxSource?.forceResetAllCaches?.();
@@ -2165,6 +2133,11 @@
             resetDepotScopedInMemoryState();
             window.AppDataSource?.setActiveDepotId?.(next);
             syncDepotSelectorsUi();
+            await loadUserShifts({ force: true });
+            calendarRenderCalendar({ keepSelectedDay: true, skipConstructor: true });
+            if (next === window.DaAuthSession?.getStoredUser?.()?.depot_id) {
+                void syncVisibleCalendarMonthFromCrewApi();
+            }
             try {
                 await loadActiveDepotConfig({ forceRefresh: true });
         await ensureKmPostsLoaded({ forceRefresh: true });
@@ -2308,8 +2281,8 @@
     const AVG_PAY_LOOKBACK_DAYS = 90;
     const AVG_PAY_MIN_CLOSED_SHIFTS = 5;
     const APP_LAST_SEEN_VERSION_KEY = 'appLastSeenVersion';
-    const APP_RELEASE_VERSION = '6.0.0';
-    const CLIENT_CACHE_VERSION = 'da_v6_0_0';
+    const APP_RELEASE_VERSION = '6.1.0';
+    const CLIENT_CACHE_VERSION = 'da_v6_1_0';
     /** Фаза 1: серверный расчёт — сверка с локальным движком, UI не меняется. */
     const ENABLE_SERVER_PREVIEW_SHADOW = false;
     let shiftPreviewShadowInflight = new Set();
@@ -2339,7 +2312,6 @@
     let shiftBundleBackgroundBusy = false;
     let shiftTemplatesBackgroundPromise = null;
     let postAuthCrewSyncInFlight = false;
-    const POST_AUTH_BG_STEP_TIMEOUT_MS = 7000;
     /** shift-templates.json ~1.6 MB — 7 с на фоне не хватает на мобильной сети */
     const SHIFT_TEMPLATES_FETCH_TIMEOUT_MS = 120000;
     const LOCAL_FIRST_IDLE_FALLBACK_MS = 1500;
@@ -2355,18 +2327,6 @@
         if (typeof document !== 'undefined' && document.visibilityState !== 'visible') return false;
         if (typeof navigator !== 'undefined' && navigator.onLine === false) return false;
         return true;
-    }
-
-    function withBgStepTimeout(promise, label) {
-        return Promise.race([
-            promise,
-            new Promise((_resolve, reject) => {
-                window.setTimeout(
-                    () => reject(new Error(`bg_timeout:${label || 'step'}`)),
-                    POST_AUTH_BG_STEP_TIMEOUT_MS,
-                );
-            }),
-        ]);
     }
 
     /** Счётчики по причинам — параллельные загрузки (смены + база маршрутов) не сбивают друг друга. */
@@ -2501,22 +2461,16 @@
     }
 
     async function renderAppLocalFirstFast() {
-        try {
-            if (window.DaReferenceCache?.bootstrap) {
-                await Promise.race([
-                    window.DaReferenceCache.bootstrap(),
-                    new Promise((resolve) => window.setTimeout(resolve, 120)),
-                ]);
-            }
-        } catch (_) { /* */ }
         ensureShiftTemplatesMemoryFromPersisted();
         await loadUserShifts();
+        seedCrewShiftPushHashesFromCalendar();
         calendarRenderCalendar({
             keepSelectedDay: true,
             skipConstructor: !calendarSelectedDateKey,
         });
         applyNormativeForDateKey(getShiftContextDateKey());
         window.__daCalendarFirstPaintDone = true;
+        performance.mark('da:calendar:local-painted');
         endAuthBootShell();
         window.DaLoad?.releaseBoot?.();
         window.DaLoad?.releaseDocumentScroll?.();
@@ -2787,24 +2741,34 @@
             }
         }
 
+        const depot = getActiveDepotId();
         const sprPath = window.AppDataSource?.depotRelPath?.('spr.json');
-        sprDataCache = await fetchJsonAsset(
-            sprPath && sprPath !== 'data/spr.json' ? [sprPath] : ['./spr.json', 'spr.json'],
-            null,
-            {},
-        );
-        await new Promise((resolve) => window.setTimeout(resolve, 0));
-        rebuildSprLookups();
-        persistSprPreparedBundle(meta);
-        sprReferenceHydrated = true;
-
-        const trainsParsed = await fetchTrainsLocalRegistryFromNetwork();
-        localTrainsCache = trainsParsed;
-        persistReferenceJsonCache(getTrainsStorageKey(), buildTrainsPreparedRecord(trainsParsed, meta));
-        trainsReferenceHydrated = true;
-
-        await loadActiveDepotConfig({ forceRefresh: true });
-        await ensureKmPostsLoaded({ forceRefresh: true });
+        await Promise.all([
+            (async () => {
+                const spr = await fetchJsonAsset(
+                    sprPath && sprPath !== 'data/spr.json' ? [sprPath] : ['./spr.json', 'spr.json'],
+                    null,
+                    {},
+                );
+                if (depot !== getActiveDepotId()) return;
+                sprDataCache = spr;
+                rebuildSprLookups();
+                persistSprPreparedBundle(meta);
+                sprReferenceHydrated = true;
+            })(),
+            (async () => {
+                const trains = await fetchTrainsLocalRegistryFromNetwork();
+                if (depot !== getActiveDepotId()) return;
+                localTrainsCache = trains;
+                persistReferenceJsonCache(getTrainsStorageKey(), buildTrainsPreparedRecord(trains, meta));
+                trainsReferenceHydrated = true;
+            })(),
+            (async () => {
+                await loadActiveDepotConfig({ forceRefresh: true });
+                if (depot === getActiveDepotId()) await ensureKmPostsLoaded({ forceRefresh: true });
+            })(),
+        ]);
+        if (depot !== getActiveDepotId()) return false;
 
         await loadCalendarLocalRoutes({
             forceRefresh: true,
@@ -2820,6 +2784,7 @@
             catalogMetaDoc: meta,
         });
 
+        if (depot !== getActiveDepotId()) return false;
         persistCatalogMetaVersion(meta);
         return true;
     }
@@ -2913,38 +2878,14 @@
                 window.setNetworkStatus?.('offline');
                 return;
             }
-            if (window.DaCrewApi?.isEnabled?.() && getAuthSessionTab()) {
-                const monthRevBefore = visibleCalendarMonthShiftsToken();
-                try {
-                    await syncCrewApiAdjacentMonths(calendarCurrentDate, {
-                        includeWall: false,
-                        flushBefore: false,
-                    });
-                    syncSucceeded = true;
-                } catch (err) {
-                    console.warn('[local-first] shift sync', source, err);
-                }
-                const monthRevAfter = visibleCalendarMonthShiftsToken();
-                if (syncSucceeded && monthRevBefore !== monthRevAfter) {
-                    dataUpdated = true;
-                    invalidateProfileMonthBreakdownCache();
-                    if (getActiveMainScreen() === 'calendar') {
-                        calendarRenderCalendar({ keepSelectedDay: true, skipConstructor: true });
-                        applyNormativeForDateKey(getShiftContextDateKey());
-                    } else if (isProfileScreenVisible() || isPayrollScreenVisible()) {
-                        schedulePayrollDependentUiRefresh();
-                    }
-                }
-            }
-            await bgReconcilePause(280);
-            try {
-                if (await checkCatalogMetaVersionBackground()) {
-                    dataUpdated = true;
-                }
-            } catch (err) {
+            void checkCatalogMetaVersionBackground().catch((err) => {
                 console.warn('[local-first] catalog meta', source, err);
+            });
+            if (getAuthSessionTab()) {
+                const before = visibleCalendarMonthShiftsToken();
+                syncSucceeded = Boolean(await syncVisibleCalendarMonthFromCrewApi());
+                dataUpdated = syncSucceeded && before !== visibleCalendarMonthShiftsToken();
             }
-            await bgReconcilePause(280);
             if (
                 window.DaAuthSession?.getJwt?.()
                 && !window.DaAuthSession?.hasVerifiedEmailOnAccount?.()
@@ -2956,7 +2897,7 @@
                 } catch (err) {
                     console.warn('[local-first] fetchMe', source, err);
                 }
-                syncEmailUpgradeUi();
+                syncTabRequiredModalUI();
             }
             await bgReconcilePause(280);
             if (window.DaCrewApi?.hasValidJwt?.()) {
@@ -2997,7 +2938,10 @@
             localFirstBgReconcileScheduled = false;
             kick();
         }, 40);
-        window.setTimeout(() => window.clearInterval(waitPaint), 15000);
+        window.setTimeout(() => {
+            window.clearInterval(waitPaint);
+            localFirstBgReconcileScheduled = false;
+        }, 15000);
     }
 
     function bindBackgroundSyncVisibilityGuard() {
@@ -7711,17 +7655,9 @@
         for (const path of candidates) {
             try {
                 const fetchFn = window.AppDataSource?.fetchResource || fetch;
-                const res = await fetchFn(path, {});
-                if (!res.ok) {
-                    lastError = new Error(`HTTP ${res.status} для ${path}`);
-                    continue;
-                }
-                const text = await res.text();
-                if (!text.trim()) {
-                    lastError = new Error(`Файл пуст: ${path}`);
-                    continue;
-                }
-                const parsed = JSON.parse(text);
+                const parsed = window.AppDataSource?.fetchJsonUrl
+                    ? await window.AppDataSource.fetchJsonUrl(path)
+                    : await (await fetchFn(path, {})).json();
                 persistReferenceJsonCache(storageKey, parsed);
                 return parsed;
             } catch (err) {
@@ -7738,36 +7674,6 @@
         if (emptyValue !== null) return emptyValue;
         throw lastError || new Error('Не удалось загрузить JSON');
     }
-
-    function loadReferenceDataFromLocalCacheOnly() {
-        ensureShiftTemplatesMemoryFromPersisted();
-    }
-
-    async function loadReferenceData() {
-        const canNetwork = window.DaCrewApi?.hasValidJwt?.() === true
-            && (window.AppDataSource?.canFetchProtectedCatalogs?.() === true
-                || window.AppDataSource?.useDirectS3?.() === true);
-        if (!canNetwork) {
-            loadReferenceDataFromLocalCacheOnly();
-            return false;
-        }
-        let remote = null;
-        try {
-            remote = await fetchCatalogMetaVersionDoc();
-        } catch (err) {
-            console.warn('[ref-cache] meta_version at load', err);
-            loadReferenceDataFromLocalCacheOnly();
-            return false;
-        }
-        if (isCatalogMetaUpToDate(remote) && getPersistedShiftTemplatesBundle()?.normatives?.length) {
-            loadReferenceDataFromLocalCacheOnly();
-            return false;
-        }
-        const changed = await onCatalogMetaVersionChanged(remote);
-        if (changed) refreshUiAfterReferenceDataLoad();
-        return changed;
-    }
-    window.daLoadReferenceDataAfterAuth = loadReferenceData;
 
     window.notifyStopsBundleRevalidated = function notifyStopsBundleRevalidated(dayIso) {
         const day = String(dayIso || '').trim().slice(0, 10);
@@ -10630,6 +10536,43 @@
         return stripped;
     }
 
+    function mkedBrakeChips(stops, stationTitle, arrival = false) {
+        const rules = sprDataCache?.mked_brakes;
+        if (!rules || !stationTitle) return [];
+        const sameStation = (a, b) => stationLookupKeys(a).some((key) => stationLookupKeys(b).includes(key));
+        const titles = stops.map((stop) => stop.referenceTitle || threadStopTitle(stop));
+        if (arrival) titles.reverse();
+        const stationIndex = titles.findIndex((title) => sameStation(title, stationTitle));
+        const adjacent = stationIndex < 0 ? '' : titles[stationIndex + 1];
+        const onSegment = (target) => {
+            if (!adjacent) return false;
+            if (sameStation(target, adjacent)) return true;
+            return (sprDataCache.line_sections?.sections || []).some(({ from_moscow: section }) => {
+                const originIndex = section.findIndex((name) => sameStation(name, stationTitle));
+                const targetIndex = section.findIndex((name) => sameStation(name, target));
+                const nextIndex = section.findIndex((name) => sameStation(name, adjacent));
+                return Math.min(originIndex, targetIndex, nextIndex) >= 0
+                    && (targetIndex - originIndex) * (nextIndex - originIndex) > 0;
+            });
+        };
+        const candidates = (arrival ? rules.terminalArrivals : rules.departures)
+            .filter((rule) => sameStation(rule.station || rule.from, stationTitle));
+        const matches = candidates.filter((rule) => {
+            const target = arrival ? rule.via : rule.to;
+            return target ? onSegment(target) || Boolean(rule.via && onSegment(rule.via)) : arrival;
+        });
+        if (matches.length !== 1) {
+            if (arrival || candidates.length || !adjacent) return [];
+            const loc = { location: rules.defaultDepartureRule.location };
+            return ['ПТ', 'ЭПТ'].map((prefix) => window.InfoChip.fromBrake(prefix, loc));
+        }
+        const { pt, ept } = matches[0];
+        return [
+            pt && window.InfoChip.fromBrake(arrival ? 'ТП' : 'ПТ', pt, pt.note === 'тупики' ? '' : pt.note),
+            ept && window.InfoChip.fromBrake(arrival ? 'ТП' : 'ЭПТ', ept, ept.note),
+        ].filter(Boolean);
+    }
+
     function findStationBrakes(stationTitle, preferredDirection) {
         if (!sprLookups) rebuildSprLookups();
         const order = preferredDirection === 'to_moscow'
@@ -12450,7 +12393,11 @@
             : `<span class="route-live-travel" data-train-index="${i}" data-static="${escapeAttr(durationHtml)}">${durationHtml}</span>`;
 
         let brakeHtml = '';
-        if (sprDataCache) {
+        if (sprDataCache?.mked_brakes) {
+            const brakeStops = buildScheduleDisplayStops(train.workStops?.length ? train.workStops : train.stops);
+            const chips = [...mkedBrakeChips(brakeStops, firstTitle), ...mkedBrakeChips(brakeStops, lastTitle, true)];
+            brakeHtml = window.InfoChip.renderRow(chips, 'route-tags-container');
+        } else if (sprDataCache) {
             const startBrakesList = findStationBrakes(firstTitle, currentDirection);
             const ptBrake = startBrakesList.find(b => b.type === "PT_1");
             const eptBrake = startBrakesList.find(b => b.type === "EPT_2");
@@ -13477,7 +13424,10 @@
             let hasBrakes = false;
             const chips = [];
 
-            if (sprDataCache && !isPass) {
+            if (sprDataCache?.mked_brakes && !isPass && (isFirst || isLast)) {
+                chips.push(...mkedBrakeChips(displayStops, stationTitleRaw, isLast && !isFirst));
+                hasBrakes = chips.length > 0;
+            } else if (sprDataCache && !isPass) {
                 if (isFirst) {
                     const stationBrakes = findStationBrakes(stationDisplay, currentDirection);
                     const ptBrake = stationBrakes.find(b => b.type === "PT_1");
@@ -13747,7 +13697,6 @@
 
     function switchMainScreen(screen, options = {}) {
         if (document.body.classList.contains('tab-required-blocking')) return false;
-        if (document.body.classList.contains('email-upgrade-blocking')) return false;
         if (typeof window.DaSubscription?.blocksMainScreen === 'function' && window.DaSubscription.blocksMainScreen(screen)) {
             window.DaSubscription?.showActivationGate?.();
             return false;
@@ -14105,7 +14054,6 @@
     async function maybeShowReleaseNotesOverlay() {
         if (document.body.classList.contains('auth-locked')) return;
         if (document.body.classList.contains('tab-required-blocking')) return;
-        if (document.body.classList.contains('email-upgrade-blocking')) return;
 
         const notes = await loadReleaseNotes();
         mountAppCommunityFooters(notes);
@@ -14979,11 +14927,6 @@
         serviceWorkerReloadPending = true;
 
         try {
-            if ('caches' in window) {
-                const cacheNames = await caches.keys();
-                await Promise.all(cacheNames.map((name) => caches.delete(name)));
-            }
-
             if (window.SheduleMaxSource?.clearNetworkCaches) {
                 await window.SheduleMaxSource.clearNetworkCaches();
             }
@@ -15055,6 +14998,8 @@
     }
 
     function initServiceWorker() {
+        if (window.__daServiceWorkerInitialized) return;
+        window.__daServiceWorkerInitialized = true;
         if (!('serviceWorker' in navigator)) return;
 
         if (isScheduleMaintenanceOn()) {
@@ -15063,7 +15008,8 @@
             });
             if (window.caches?.keys) {
                 void window.caches.keys().then((keys) => {
-                    keys.forEach((key) => { void window.caches.delete(key); });
+                    keys.filter((key) => /^(?:da-shell-|da_v[\d_]+(?:-shell)?$|^da_v[\d_]+-shell)/.test(key))
+                        .forEach((key) => { void window.caches.delete(key); });
                 });
             }
             console.info('[ЦППК] Техработы: Service Worker и Cache Storage отключены');
@@ -15081,12 +15027,10 @@
             window.location.reload();
         });
 
-        navigator.serviceWorker.register('./sw.js?v=6.0.0')
+        navigator.serviceWorker.register('./sw.js?v=6.1.0')
             .then((registration) => {
                 console.info('[ЦППК] Service Worker зарегистрирован:', registration.scope);
                 watchServiceWorkerUpdate(registration);
-                registration.update().catch(() => {});
-
                 document.addEventListener('visibilitychange', () => {
                     if (document.visibilityState !== 'visible') return;
                     if (!navigator.serviceWorker.controller || !activeServiceWorkerRegistration) return;
@@ -15105,7 +15049,6 @@
     function isSwipeGloballyBlocked() {
         if (document.body.classList.contains('auth-locked')) return true;
         if (document.body.classList.contains('tab-required-blocking')) return true;
-        if (document.body.classList.contains('email-upgrade-blocking')) return true;
         if (document.getElementById('shiftWarningsModal')?.classList.contains('is-open')) return true;
         if (document.getElementById('shiftResetConfirm')?.classList.contains('is-open')) return true;
         if (document.getElementById('stationNoteSheet')?.classList.contains('is-open')) return true;
@@ -15890,13 +15833,6 @@
         const syncId = typeof getOrCreateSyncUserId === 'function' ? getOrCreateSyncUserId() : '';
         const storageKey = ensureUserShiftsStorageMigrated(syncId, tab);
         const inMemory = calendarUserShifts && typeof calendarUserShifts === 'object' ? calendarUserShifts : {};
-        const memoryKeys = Object.keys(inMemory).length;
-        if (!memoryKeys) {
-            const existingRaw = localStorage.getItem(storageKey);
-            if (existingRaw && existingRaw !== '{}' && existingRaw !== 'null') {
-                return;
-            }
-        }
         try {
             localStorage.setItem(storageKey, JSON.stringify(inMemory));
         } catch (err) {
@@ -16005,42 +15941,7 @@
         });
     }
 
-    function collectOfflineCalendarShiftsMap() {
-        flushPendingShiftPersist();
-        if (calendarUserShifts && Object.keys(calendarUserShifts).length) {
-            return { ...calendarUserShifts };
-        }
-        const syncId = typeof getOrCreateSyncUserId === 'function' ? getOrCreateSyncUserId() : '';
-        const candidateKeys = [];
-        if (syncId) {
-            candidateKeys.push(resolveShiftsStorageKey(syncId, ''));
-            candidateKeys.push(`shifts_${syncId}`);
-        }
-        candidateKeys.push('shifts_default');
-        for (let i = 0; i < candidateKeys.length; i += 1) {
-            const raw = localStorage.getItem(candidateKeys[i]);
-            if (raw == null) continue;
-            const parsed = rekeyShiftsMapToCalendarKeys(parseJSON(raw, {}) || {});
-            if (parsed && typeof parsed === 'object' && Object.keys(parsed).length) {
-                return parsed;
-            }
-        }
-        return {};
-    }
-
-    function buildCrewApiShiftsPayloadFromMap(shiftsMap) {
-        const payloads = [];
-        Object.keys(shiftsMap || {}).forEach((dateKey) => {
-            const list = sortDayShiftsForDisplay(normalizeDayShiftsRecord(shiftsMap[dateKey]));
-            list.forEach((shift, index) => {
-                const payload = buildCrewApiShiftPayload(dateKey, shift, index);
-                if (payload) payloads.push(payload);
-            });
-        });
-        return payloads;
-    }
-
-    function shiftsMapForSyncMonth(monthKey, sourceMap) {
+        function shiftsMapForSyncMonth(monthKey, sourceMap) {
         if (!monthKey || !/^\d{4}-\d{2}$/.test(monthKey)) return sourceMap || calendarUserShifts || {};
         const base = sourceMap && typeof sourceMap === 'object' ? sourceMap : calendarUserShifts || {};
         const slice = {};
@@ -16178,7 +16079,7 @@
 
         serverRows.forEach((row) => {
             const dateKey = isoDateToCalendarKey(row.shift_date);
-            if (!dateKey) return;
+            if (!dateKey || opts.pendingDates?.has(dateKey)) return;
             let slot = Number(row.shift_slot);
             if (!Number.isFinite(slot) || slot < 0) slot = 0;
             if (slot > 1) slot = 1;
@@ -16187,7 +16088,7 @@
             const existingList = replaceMode ? [] : normalizeDayShiftsRecord(existingRaw);
             const existing = existingList[slot] || null;
 
-            if (!slotBuckets.has(dateKey)) slotBuckets.set(dateKey, []);
+            if (!slotBuckets.has(dateKey)) slotBuckets.set(dateKey, [...existingList]);
             slotBuckets.get(dateKey)[slot] = calendarShiftFromCrewApiRow(row, existing, dateKey, opts);
         });
 
@@ -16199,66 +16100,11 @@
         });
     }
 
-    function migrateLocalShiftsStorageAfterClaim(prevSyncId, nextSyncId, tabNumber) {
-        const prev = String(prevSyncId || '').trim();
-        const next = String(nextSyncId || '').trim();
-        if (!next || prev === next) return;
-        const nextKey = resolveShiftsStorageKey(next, tabNumber);
-        if (localStorage.getItem(nextKey) != null) return;
-        const prevKey = prev ? resolveShiftsStorageKey(prev, tabNumber) : '';
-        const raw = (prevKey && localStorage.getItem(prevKey))
-            || (prev && localStorage.getItem(`shifts_${prev}`))
-            || localStorage.getItem('shifts_default');
-        if (raw != null) {
-            try {
-                localStorage.setItem(nextKey, raw);
-            } catch (_) { /* quota */ }
-        }
-    }
-
-    function clearPreClaimShiftStorageTail(prevSyncId, tabNumber) {
-        const prev = String(prevSyncId || '').trim();
-        if (!prev) return;
-        const currentSync = typeof getOrCreateSyncUserId === 'function' ? getOrCreateSyncUserId() : '';
-        const currentKey = resolveShiftsStorageKey(currentSync, tabNumber);
-        const keys = [
-            resolveShiftsStorageKey(prev, tabNumber),
-            `shifts_${prev}`,
-            'shifts_default',
-            `shifts_tab_${tabNumber}`,
-        ];
-        keys.forEach((key) => {
-            if (!key || key === currentKey) return;
-            try {
-                localStorage.removeItem(key);
-            } catch (_) { /* */ }
-        });
-    }
-
-    /** Вход по email на телефоне с другим локальным id — не смешиваем с облаком аккаунта. */
-    function discardForeignLocalCalendarBeforeAccountLogin(preClaimSyncId, accountSyncId, tabNumber) {
-        const prev = String(preClaimSyncId || '').trim();
-        const account = String(accountSyncId || '').trim();
-        if (!account || !prev || prev === account) return;
-        calendarUserShifts = {};
-        calendarUserShiftsLoadedOnce = false;
-        clearPreClaimShiftStorageTail(prev, tabNumber);
-        const accountKey = resolveShiftsStorageKey(account, tabNumber);
-        try {
-            localStorage.removeItem(accountKey);
-        } catch (_) { /* quota */ }
-    }
-
     function getAuthLoginRoleKind() {
         if (typeof resolveProfilePositionKind === 'function') {
             return resolveProfilePositionKind(localStorage.getItem(DEPOT_POSITION_KEY));
         }
         return 'machinist';
-    }
-
-    function getAuthLoginRoleLabel() {
-        const kind = getAuthLoginRoleKind();
-        return kind === 'assistant' ? 'помощник' : 'машинист';
     }
 
     let authRoleControlsBound = false;
@@ -16331,19 +16177,6 @@
             regBtn.classList.toggle('is-consent-ready', regFormOk && consentOk && !loading);
             regBtn.classList.toggle('is-consent-pending', regFormOk && !consentOk && !loading);
             regBtn.classList.toggle('is-ready', regFormOk && consentOk);
-        }
-
-        const bindSaveBtn = document.getElementById('profileEmailBindSave');
-        if (profileBindAwaitingCode) {
-            const bindCode = String(document.getElementById('profileEmailBindCodeInput')?.value || '').replace(/\D/g, '');
-            setAuthSubmitButtonReady(bindSaveBtn, bindCode.length === 6);
-        } else {
-            const bindEmail = String(document.getElementById('profileEmailBindInput')?.value || '').trim();
-            const bindPass = String(document.getElementById('profileEmailBindPasswordInput')?.value || '');
-            setAuthSubmitButtonReady(
-                bindSaveBtn,
-                isValidAuthEmail(bindEmail) && bindPass.length >= 6,
-            );
         }
 
         const resetP1 = String(document.getElementById('authResetPasswordInput')?.value || '');
@@ -16443,9 +16276,6 @@
             'authRegTabInput',
             'authRegPasswordInput',
             'authForgotInput',
-            'profileEmailBindInput',
-            'profileEmailBindPasswordInput',
-            'profileEmailBindCodeInput',
             'authResetPasswordInput',
             'authResetPassword2Input',
             'authRegisterCodeInput',
@@ -16561,7 +16391,7 @@
                 role: user.role || authUser.role,
             });
         }
-        syncProfileEmailBindBanner();
+        syncTabRequiredModalUI();
         const nameInput = document.getElementById('profileUserNameInput');
         if (nameInput && document.activeElement !== nameInput) {
             nameInput.value = getStoredProfileName();
@@ -16577,63 +16407,17 @@
         if (!tab) return;
         const syncId = typeof getOrCreateSyncUserId === 'function' ? getOrCreateSyncUserId() : '';
         const storageKey = ensureUserShiftsStorageMigrated(syncId, tab);
-        localStorage.setItem(storageKey, JSON.stringify(calendarUserShifts));
-    }
-
-    function cloneCalendarShiftsMap(source) {
-        const src = source && typeof source === 'object' ? source : {};
-        const out = {};
-        Object.keys(src).forEach((key) => {
-            const raw = src[key];
-            if (raw == null) return;
-            if (Array.isArray(raw)) {
-                out[key] = raw.map((item) => (item && typeof item === 'object' ? { ...item } : item));
-            } else if (typeof raw === 'object') {
-                out[key] = { ...raw };
-            }
-        });
-        return out;
-    }
-
-    function collectLocalShiftsMapForSyncGuard() {
-        if (calendarUserShifts && Object.keys(calendarUserShifts).length) {
-            return cloneCalendarShiftsMap(calendarUserShifts);
-        }
         try {
-            return cloneCalendarShiftsMap(collectOfflineCalendarShiftsMap());
-        } catch (_) {
-            return {};
-        }
-    }
-
-    async function pushLocalShiftsToCrewApiFromMap(shiftsMap) {
-        if (!window.DaCrewApi?.isEnabled?.()) return;
-        let payloads = [];
-        try {
-            payloads = buildCrewApiShiftsPayloadFromMap(shiftsMap || calendarUserShifts || {});
+            localStorage.setItem(storageKey, JSON.stringify(calendarUserShifts));
         } catch (err) {
-            console.warn('[crew-api] buildShiftPayload batch', err);
-            return;
-        }
-        if (!payloads.length) return;
-        try {
-            await DaCrewApi.saveShift(payloads);
-        } catch (err) {
-            console.warn('[crew-api] initial push after empty server sync', err);
-            DaCrewApi.schedulePushShifts(shiftsMap || calendarUserShifts);
+            console.warn('[calendar] snapshot write', err);
         }
     }
 
-    function calendarDateKeyToSyncMonth(dateKey) {
-        const parts = String(dateKey || '').split('.');
-        if (parts.length !== 3) return '';
-        return `${parts[2]}-${parts[1]}`;
-    }
-
-    function clearCalendarShiftsForSyncMonth(monthKey) {
+    function clearCalendarShiftsForSyncMonth(monthKey, pendingDates) {
         if (!monthKey || !/^\d{4}-\d{2}$/.test(monthKey)) return;
         Object.keys(calendarUserShifts || {}).forEach((dateKey) => {
-            if (calendarDateKeyToSyncMonth(dateKey) === monthKey) {
+            if (calendarDateKeyToSyncMonth(dateKey) === monthKey && !pendingDates?.has(dateKey)) {
                 delete calendarUserShifts[dateKey];
             }
         });
@@ -16660,36 +16444,58 @@
         }
     }
 
+    function setCalendarSyncMessage(monthKey, state) {
+        if (monthKey !== formatSyncMonthFromDate(calendarCurrentDate)) return;
+        const grid = document.getElementById('calendarGrid');
+        if (!grid) return;
+        let message = document.getElementById('calendarSyncMessage');
+        if (!message) {
+            message = document.createElement('button');
+            message.id = 'calendarSyncMessage';
+            message.type = 'button';
+            message.className = 'calendar-sync-message';
+            message.setAttribute('aria-live', 'polite');
+            message.addEventListener('click', () => void syncVisibleCalendarMonthFromCrewApi());
+            grid.before(message);
+        }
+        message.hidden = !state;
+        message.disabled = state !== 'retry';
+        message.textContent = state === 'retry'
+            ? 'Не удалось загрузить смены. Повторить'
+            : state === 'empty' ? 'Смен за месяц нет' : 'Загружаем смены…';
+    }
+
     async function syncVisibleCalendarMonthFromCrewApi() {
-        if (!window.DaCrewApi?.isEnabled?.()) return;
+        if (!window.DaCrewApi?.isEnabled?.() || !window.DaCrewApi?.hasValidJwt?.()) return null;
         const monthKey = formatSyncMonthFromDate(calendarCurrentDate);
-        const hasLocalMonth = calendarMonthHasShiftData(monthKey) || profileMonthIsSyncedThisSession(monthKey);
-        setCrewSyncIndicator(true, 'Синхронизация…', 'crew-month');
+        const jwt = window.DaAuthSession?.getJwt?.();
+        const depot = getActiveDepotId();
+        const isCurrent = () => jwt === window.DaAuthSession?.getJwt?.() && depot === getActiveDepotId();
+        if (!calendarMonthHasShiftData(monthKey)) setCalendarSyncMessage(monthKey, 'loading');
+        else setCalendarSyncMessage(monthKey, '');
+        setCrewSyncIndicator(true, 'Синхронизация смен', 'crew-month');
         try {
-            await flushLocalShiftsBeforeCrewPull();
-            try {
-                const pullMonth = ({ signal } = {}) => syncCrewApiMonth(monthKey, {
-                    replaceShifts: true,
-                    includeWall: false,
-                    signal,
-                });
-                if (!hasLocalMonth && window.DaLoad?.runBlockingSession) {
-                    const synced = await window.DaLoad.runBlockingSession({
-                        id: `crew-calendar-${monthKey}`,
-                        title: 'Загрузка месяца…',
-                        label: 'Синхронизация смен',
-                        offlineLabel: 'Работать офлайн',
-                    }, pullMonth);
-                    if (synced) markProfileMonthSynced(monthKey);
-                } else {
-                    const synced = await pullMonth();
-                    if (synced) markProfileMonthSynced(monthKey);
+            for (let attempt = 0; attempt < 2 && isCurrent(); attempt += 1) {
+                try {
+                    const synced = await syncCrewApiMonth(monthKey, {
+                        replaceShifts: true,
+                        includeWall: false,
+                    });
+                    if (synced && isCurrent()) {
+                        setCalendarSyncMessage(monthKey, calendarMonthHasShiftData(monthKey) ? '' : 'empty');
+                    }
+                    return synced;
+                } catch (err) {
+                    if (!isCurrent() || err?.name === 'AbortError') return null;
+                    if (attempt === 0 && isLocalFirstTransientNetError(err) && isBackgroundSyncAllowed()) {
+                        await bgReconcilePause(700);
+                        continue;
+                    }
+                    console.warn('[crew-api] sync visible month', err);
+                    setCalendarSyncMessage(monthKey, 'retry');
                 }
-            } catch (err) {
-                if (err?.name === 'AbortError') return;
-                console.warn('[crew-api] sync visible month', err);
-                showDaErrorToast('Не удалось обновить смены за месяц');
             }
+            return null;
         } finally {
             setCrewSyncIndicator(false, '', 'crew-month');
         }
@@ -16703,18 +16509,24 @@
         }
     }
 
+    function calendarSyncContext() {
+        return `${window.DaAuthSession?.getJwt?.() || ''}:${getActiveDepotId()}`;
+    }
+
     function scheduleRemainingYearMonthsBackfill(anchorDate, emptyAtStart) {
         if (!emptyAtStart) return;
         const d = anchorDate instanceof Date ? anchorDate : new Date();
         const year = d.getFullYear();
         const curM = d.getMonth();
         const quarterStart = Math.floor(curM / 3) * 3;
+        const context = calendarSyncContext();
         const run = () => {
             void (async () => {
                 // Для расчёта переработки нужны только прошедшие месяцы
                 // текущего квартала. Годовой backfill создавал до 10 лишних
                 // запросов и надолго загружал основной поток применением sync.
                 for (let m = quarterStart; m <= curM; m += 1) {
+                    if (!isBackgroundSyncAllowed() || context !== calendarSyncContext()) return;
                     if (m === curM || m === curM + 1) continue;
                     if (d.getDate() <= 10 && m === curM - 1) continue;
                     const monthKey = `${year}-${String(m + 1).padStart(2, '0')}`;
@@ -16751,14 +16563,19 @@
         );
         const replaceCur = opts.replaceShifts === true
             || (opts.replaceShifts !== false && cloudAccount);
-        const syncOpts = { ...opts, includeWall: false };
+        const syncOpts = { ...opts, includeWall: false, applyProfile: !opts.skipCurrent };
         const emptyAtStart = !Object.keys(calendarUserShifts || {}).length;
+        const context = calendarSyncContext();
         try {
-            await syncCrewApiMonth(cur, replaceCur ? { ...syncOpts, replaceShifts: true } : syncOpts);
+            if (!opts.skipCurrent) {
+                await syncCrewApiMonth(cur, replaceCur ? { ...syncOpts, replaceShifts: true } : syncOpts);
+            }
             await bgReconcilePause(280);
+            if (!isBackgroundSyncAllowed() || context !== calendarSyncContext()) return false;
             await syncCrewApiMonth(next, { ...syncOpts, replaceShifts: true });
             if (d.getDate() <= 10) {
                 await bgReconcilePause(280);
+                if (!isBackgroundSyncAllowed() || context !== calendarSyncContext()) return false;
                 await syncCrewApiMonth(prev, { ...syncOpts, replaceShifts: true });
             }
         } catch (err) {
@@ -16769,11 +16586,30 @@
         return true;
     }
 
+    let crewCalendarPaintFrame = 0;
+    function scheduleCrewCalendarPaint() {
+        if (crewCalendarPaintFrame) return;
+        const context = calendarSyncContext();
+        crewCalendarPaintFrame = requestAnimationFrame(() => {
+            crewCalendarPaintFrame = 0;
+            if (context !== calendarSyncContext() || getActiveMainScreen() !== 'calendar') return;
+            calendarRenderCalendar({ keepSelectedDay: true, skipConstructor: true });
+            if (calendarSelectedDateKey) refreshConstructorRouteSelect();
+            performance.mark('da:calendar:shifts-painted');
+        });
+    }
+
     function applyCrewApiSyncPayload(data, options) {
         const opts = options && typeof options === 'object' ? options : {};
         if (!data || data.ok === false) return;
         const appliedSyncMonth = String(opts.syncMonth || data.month || '').trim();
-        if (data.user) applyCrewApiProfileUser(data.user);
+        const protectedDates = new Set(Array.from(opts.queuedDates || [], isoDateToCalendarKey));
+        if (opts.preserveCached) {
+            Object.keys(calendarUserShifts).filter((key) => calendarDateKeyToSyncMonth(key) === appliedSyncMonth)
+                .forEach((key) => protectedDates.add(key));
+        }
+        opts.pendingDates = protectedDates;
+        if (data.user && opts.applyProfile !== false) applyCrewApiProfileUser(data.user);
         if (Array.isArray(data.shifts)) {
             const serverRows = data.shifts;
             const syncMonth = appliedSyncMonth;
@@ -16787,29 +16623,8 @@
             );
             if (!shiftsUnchanged) {
                 if (opts.replaceShifts) {
-                    const localBackup = collectLocalShiftsMapForSyncGuard();
-                    const localCount = Object.keys(localBackup).length;
-                    if (localCount > 0 && serverRows.length === 0) {
-                        calendarUserShifts = localBackup;
-                        persistUserShiftsLocalOnly();
-                        void pushLocalShiftsToCrewApiFromMap(calendarUserShifts);
-                        if (
-                            typeof calendarRenderCalendar === 'function'
-                            && getActiveMainScreen() === 'calendar'
-                        ) {
-                            calendarRenderCalendar({
-                                keepSelectedDay: true,
-                                skipConstructor: !calendarSelectedDateKey,
-                            });
-                        }
-                        if (/^\d{4}-\d{2}$/.test(appliedSyncMonth)) {
-                            markProfileMonthSynced(appliedSyncMonth);
-                            profileMonthLastSyncedAt[appliedSyncMonth] = Date.now();
-                        }
-                        return;
-                    }
                     if (syncMonth && /^\d{4}-\d{2}$/.test(syncMonth)) {
-                        clearCalendarShiftsForSyncMonth(syncMonth);
+                        clearCalendarShiftsForSyncMonth(syncMonth, opts.pendingDates);
                     } else {
                         calendarUserShifts = {};
                     }
@@ -16824,14 +16639,15 @@
                     invalidateProfileMonthBreakdownCache();
                 }
                 if (syncMonth) {
-                    seedCrewShiftPushHashesFromCalendar(null, { syncMonth });
+                    const cleanShifts = shiftsMapForSyncMonth(syncMonth);
+                    protectedDates.forEach((dateKey) => delete cleanShifts[dateKey]);
+                    seedCrewShiftPushHashesFromCalendar(cleanShifts);
                 } else if (serverRows.length) {
                     seedCrewShiftPushHashesFromCalendar();
                 }
-                if (getActiveMainScreen() === 'calendar') {
+                if (getActiveMainScreen() === 'calendar' && (!syncMonth || syncMonth === formatSyncMonthFromDate(calendarCurrentDate))) {
                     if (opts.replaceShifts && syncMonth && /^\d{4}-\d{2}$/.test(syncMonth)) {
-                        calendarRenderCalendar({ keepSelectedDay: true, skipConstructor: true });
-                        if (calendarSelectedDateKey) refreshConstructorRouteSelect();
+                        scheduleCrewCalendarPaint();
                     } else if (serverRows.length) {
                         const touched = new Set();
                         serverRows.forEach((row) => {
@@ -16854,25 +16670,15 @@
         return true;
     }
 
-    function resetCalendarUiForAccountSwitch() {
-        flushPendingShiftPersist();
-        calendarUserShifts = {};
-        calendarRestDays = {};
-        calendarDayNotes = {};
-        calendarUserShiftsLoadedOnce = false;
-        calendarSelectedDateKey = null;
-        calendarGridHighlightDateKey = null;
-        if (typeof calendarRenderCalendar === 'function') {
-            calendarRenderCalendar({ keepSelectedDay: true, skipConstructor: true });
-        }
-    }
-
     function initDaCrewApiLayer() {
         if (!window.DaCrewApi) return;
         window.normalizeDayShiftsRecord = normalizeDayShiftsRecord;
         window.sortDayShiftsForDisplay = sortDayShiftsForDisplay;
         DaCrewApi.configure({
             getSyncUserId: () => (typeof getOrCreateSyncUserId === 'function' ? getOrCreateSyncUserId() : ''),
+            getDepotId: getActiveDepotId,
+            hasPendingShiftPersist,
+            hasCachedShifts: () => Object.keys(calendarUserShifts).length > 0,
             getTabNumber: () => getAuthSessionTab() || localStorage.getItem(DEPOT_TAB_KEY) || '',
             getPersonalRestKeys: getPersonalRestDayKeysForServer,
             getUserRole: getCrewApiRoleLabelForServer,
@@ -16880,14 +16686,6 @@
             buildProfilePayload: buildCrewApiProfilePayload,
             applySyncPayload: applyCrewApiSyncPayload,
             applyServerSavedShifts: applyServerSavedShiftsFromCrewApi,
-            countLocalShiftDates: () => {
-                try {
-                    return Object.keys(collectLocalShiftsMapForSyncGuard()).length;
-                } catch (_) {
-                    return 0;
-                }
-            },
-            onAccountSwitched: resetCalendarUiForAccountSwitch,
         });
         window.daCrewApiScheduleProfileUpdate = () => {
             if (DaCrewApi.isEnabled()) DaCrewApi.scheduleProfileUpdate();
@@ -17259,6 +17057,26 @@
     function ensureUserShiftsStorageMigrated(syncId, tab) {
         const normalizedTab = normalizeTabNumber(tab) || getCurrentUserTab();
         const primary = resolveShiftsStorageKey(syncId, normalizedTab);
+        if (window.DaAuthSession?.getJwt?.() && /^usr_[a-zA-Z0-9_-]{8,128}$/.test(syncId)) {
+            const depot = getActiveDepotId();
+            const scoped = `${primary}_depot_${depot}`;
+            const originalDepotKey = `${primary}_original_depot`;
+            const originalDepot = localStorage.getItem(originalDepotKey);
+            try {
+                if (!originalDepot) localStorage.setItem(originalDepotKey, depot);
+            } catch (_) { /* storage quota */ }
+            if ((!originalDepot || originalDepot === depot) && localStorage.getItem(scoped) === null) {
+                const previous = localStorage.getItem(primary);
+                if (previous !== null) {
+                    try {
+                        localStorage.setItem(scoped, previous);
+                    } catch (_) {
+                        return primary;
+                    }
+                }
+            }
+            return scoped;
+        }
         if (localStorage.getItem(primary) != null) return primary;
         const legacyCandidates = [];
         const id = String(syncId || '').trim();
@@ -17413,11 +17231,6 @@
     }
 
     function openLocalProfileAuthEntry() {
-        if (needsEmailUpgradeCore()) {
-            unlockAppAuth({ skipCrewSync: true });
-            syncEmailUpgradeUi();
-            return;
-        }
         lockAppAuth();
         setAuthPanel('authPanelLogin');
     }
@@ -17427,46 +17240,12 @@
         return value === 'assistant' ? 'assistant' : 'machinist';
     }
 
-    function hasLocalShiftDataForEmailUpgrade() {
-        try {
-            const map = collectOfflineCalendarShiftsMap();
-            return Boolean(map && Object.keys(map).length > 0);
-        } catch (_) {
-            return false;
-        }
-    }
-
     function getLocalProfileDisplayName() {
         return String(
             localStorage.getItem(DEPOT_FIO_KEY)
             || localStorage.getItem(USER_NAME_KEY)
             || '',
         ).trim();
-    }
-
-    function hadCloudAccountFlag() {
-        try {
-            return localStorage.getItem('da_had_cloud_account') === '1';
-        } catch (_) {
-            return false;
-        }
-    }
-
-    function needsEmailUpgradeCore() {
-        if (!window.DaCrewApi?.isEnabled?.()) return false;
-        if (window.DaAuthSession?.hasVerifiedEmailOnAccount?.()) return false;
-        if (hadCloudAccountFlag()) return false;
-        const jwt = window.DaAuthSession?.getJwt?.();
-        const stored = window.DaAuthSession?.getStoredUser?.();
-        if (jwt && stored && String(stored.email || '').trim()) return false;
-        const tab = normalizeTabNumber(
-            getLegacyLocalTab()
-            || localStorage.getItem(DEPOT_TAB_KEY)
-            || localStorage.getItem('currentUserTab')
-            || '',
-        );
-        if (!tab) return false;
-        return true;
     }
 
     /** Подтверждённый email без табельного в облачном профиле — блокируем работу до ввода табеля. */
@@ -17478,14 +17257,6 @@
         if (!u || !String(u.email || '').trim()) return false;
         const tab = normalizeTabNumber(u.tab_number);
         return !tab;
-    }
-
-    function shouldOfferEmailUpgradeBanner() {
-        return false;
-    }
-
-    function isEmailUpgradeBlockingActive() {
-        return needsEmailUpgradeCore();
     }
 
     function syncTabRequiredModalUI() {
@@ -17558,7 +17329,6 @@
             } catch (_) { /* */ }
             showDaActionToast?.('Табельный сохранён');
             syncTabRequiredModalUI();
-            syncEmailUpgradeUi();
             void window.DaCrewApi?.flushScheduledPushShifts?.(calendarUserShifts);
         } catch (err) {
             const code = String(err?.payload?.error || err?.message || '').trim();
@@ -17578,238 +17348,8 @@
         }
     }
 
-    function syncEmailUpgradeUi() {
-        const blocking = isEmailUpgradeBlockingActive();
-        document.body.classList.toggle('email-upgrade-blocking', blocking);
-        document.body.classList.remove('has-email-upgrade-banner');
-
-        const top = document.getElementById('appEmailUpgradeBanner');
-        if (top) top.hidden = true;
-
-        const profileBanner = document.getElementById('profileEmailBindBanner');
-        if (profileBanner) profileBanner.hidden = true;
-
-        const modal = document.getElementById('profileEmailBindModal');
-        if (!modal) return;
-        const loginRedirect = document.body.classList.contains('email-upgrade-use-login');
-        if (blocking) {
-            if (!loginRedirect) {
-                resetProfileEmailBindUi();
-                modal.classList.add('da-modal-overlay--bind');
-                modal.classList.remove('hidden');
-                modal.setAttribute('aria-hidden', 'false');
-                const input = document.getElementById('profileEmailBindInput');
-                if (input && document.activeElement !== input) {
-                    requestAnimationFrame(() => input.focus());
-                }
-            } else {
-                modal.classList.add('hidden');
-                modal.setAttribute('aria-hidden', 'true');
-            }
-            refreshAuthSubmitStates();
-        } else {
-            document.body.classList.remove('email-upgrade-use-login');
-            const backBtn = document.getElementById('authBackToEmailBindBtn');
-            if (backBtn) {
-                backBtn.hidden = true;
-                backBtn.classList.add('hidden');
-            }
-            modal.classList.remove('da-modal-overlay--bind');
-            modal.classList.add('hidden');
-            modal.setAttribute('aria-hidden', 'true');
-        }
-        syncTabRequiredModalUI();
-    }
-
-    function syncProfileEmailBindBanner() {
-        syncEmailUpgradeUi();
-    }
-
-    function getProfileRegisterRolePayload() {
-        const raw = String(localStorage.getItem('depotPosition') || 'machinist').toLowerCase();
-        const roleKind = raw.includes('assist') ? 'assistant' : 'machinist';
-        return {
-            roleKind,
-            role: roleKind === 'assistant' ? 'assistant' : 'driver',
-        };
-    }
-
-    function dismissEmailUpgradeBannerForSession() {
-        /* блокирующая миграция — отложить нельзя */
-    }
-
-    function closeProfileEmailBindModal() {
-        if (isEmailUpgradeBlockingActive()) return;
-        document.getElementById('profileEmailBindModal')?.classList.add('hidden');
-    }
-
-    function getAuthErrorCode(err) {
-        return String(err?.payload?.error || err?.message || '').trim();
-    }
-
-    function isRegisteredEmailConflict(err) {
-        const code = getAuthErrorCode(err);
-        return code === 'email_taken' || code === 'account_already_registered';
-    }
-
-    function redirectMigrationToLoginForm({ email, password, reasonCode }) {
-        resetProfileEmailBindUi();
-        document.body.classList.add('email-upgrade-use-login');
-        document.getElementById('profileEmailBindModal')?.classList.add('hidden');
-        clearAuthErrors();
-        setAuthPanel('authPanelLogin');
-        const loginInput = document.getElementById('authLoginEmailInput');
-        const passInput = document.getElementById('authPasswordInput');
-        if (loginInput && email) loginInput.value = String(email).trim();
-        if (passInput && password != null) passInput.value = String(password);
-        lockAppAuth();
-        const msg = reasonCode === 'account_already_registered'
-            ? 'Аккаунт на этом устройстве уже есть. Войдите по email и паролю.'
-            : 'Этот email уже зарегистрирован. Войдите по нему — код из письма для новой привязки не нужен.';
-        setAuthError('authErrorLogin', msg);
-        const backBtn = document.getElementById('authBackToEmailBindBtn');
-        if (backBtn) {
-            backBtn.hidden = false;
-            backBtn.classList.remove('hidden');
-        }
-        refreshAuthSubmitStates();
-        scheduleAuthSubmitStateRefresh();
-        passInput?.focus();
-        setAuthButtonsLoading(false);
-    }
-
-    function leaveEmailUpgradeLoginRedirect() {
-        document.body.classList.remove('email-upgrade-use-login');
-        const backBtn = document.getElementById('authBackToEmailBindBtn');
-        if (backBtn) {
-            backBtn.hidden = true;
-            backBtn.classList.add('hidden');
-        }
-        unlockAppAuth({ skipCrewSync: true });
-        syncEmailUpgradeUi();
-    }
-
-    function resetProfileEmailBindUi() {
-        profileBindAwaitingCode = false;
-        const formBlock = document.getElementById('profileEmailBindFormBlock');
-        const codeBlock = document.getElementById('profileEmailBindCodeBlock');
-        if (formBlock) formBlock.hidden = false;
-        if (codeBlock) {
-            codeBlock.hidden = true;
-            const codeInput = document.getElementById('profileEmailBindCodeInput');
-            if (codeInput) codeInput.value = '';
-        }
-        const saveBtn = document.getElementById('profileEmailBindSave');
-        if (saveBtn) saveBtn.textContent = 'Получить код';
-        refreshAuthSubmitStates();
-        const lead = document.getElementById('profileEmailBindLead');
-        if (lead) {
-            lead.textContent = 'Смены и график останутся на месте. Укажите email и пароль — на почту придёт код из 6 цифр.';
-        }
-        const errEl = document.getElementById('profileEmailBindError');
-        if (errEl) errEl.textContent = '';
-    }
-
-    async function submitProfileEmailBind() {
-        const input = document.getElementById('profileEmailBindInput');
-        const passInput = document.getElementById('profileEmailBindPasswordInput');
-        const errEl = document.getElementById('profileEmailBindError');
-        const saveBtn = document.getElementById('profileEmailBindSave');
-        const email = String(input?.value || '').trim();
-        const password = String(passInput?.value || '');
-        if (!email) {
-            if (errEl) errEl.textContent = 'Укажите email.';
-            return;
-        }
-        if (password.length < 8) {
-            if (errEl) errEl.textContent = 'Пароль не короче 8 символов.';
-            return;
-        }
-        const tabNumber = normalizeTabNumber(getLegacyLocalTab() || getAuthSessionTab());
-        const syncUserId = typeof getOrCreateSyncUserId === 'function' ? getOrCreateSyncUserId() : '';
-        if (!syncUserId) {
-            if (errEl) errEl.textContent = 'Обновите страницу и попробуйте снова.';
-            return;
-        }
-        const { roleKind, role } = getProfileRegisterRolePayload();
-        const name = getLocalProfileDisplayName() || 'Сотрудник';
-        if (saveBtn) {
-            saveBtn.dataset.loading = '1';
-            saveBtn.disabled = true;
-        }
-        if (errEl) errEl.textContent = '';
-        try {
-            if (profileBindAwaitingCode) {
-                const code = String(document.getElementById('profileEmailBindCodeInput')?.value || '').trim();
-                if (code.replace(/\D/g, '').length !== 6) {
-                    if (errEl) errEl.textContent = 'Введите 6-значный код из письма.';
-                    return;
-                }
-                if (!window.DaAuthSession?.verifyMigrationEmail) {
-                    if (errEl) errEl.textContent = 'Сервис привязки недоступен. Обновите crew-api.';
-                    return;
-                }
-                const authData = await window.DaAuthSession.verifyMigrationEmail({
-                    email,
-                    code,
-                    sync_user_id: syncUserId,
-                });
-                await completeAuthSessionAfterApi(authData, {
-                    toast: 'Email привязан',
-                    roleKind,
-                    role,
-                    isNewAccount: true,
-                });
-                resetProfileEmailBindUi();
-                syncEmailUpgradeUi();
-                return;
-            }
-
-            if (!window.DaAuthSession?.requestMigrationEmail) {
-                if (errEl) errEl.textContent = 'Сервис привязки недоступен. Обновите crew-api.';
-                return;
-            }
-            await window.DaAuthSession.requestMigrationEmail({
-                email,
-                password,
-                sync_user_id: syncUserId,
-                name,
-                role,
-                tab_number: tabNumber || undefined,
-            });
-            profileBindAwaitingCode = true;
-            const formBlock = document.getElementById('profileEmailBindFormBlock');
-            const codeBlock = document.getElementById('profileEmailBindCodeBlock');
-            if (formBlock) formBlock.hidden = true;
-            if (codeBlock) codeBlock.hidden = false;
-            const hint = document.getElementById('profileEmailBindCodeHint');
-            if (hint) hint.textContent = `Код отправлен на ${email}. Введите 6 цифр из письма.`;
-            const leadEl = document.getElementById('profileEmailBindLead');
-            if (leadEl) leadEl.textContent = 'Проверьте почту (и папку «Спам»).';
-            if (saveBtn) saveBtn.textContent = 'Подтвердить';
-            document.getElementById('profileEmailBindCodeInput')?.focus();
-            refreshAuthSubmitStates();
-            showDaActionToast('Код отправлен');
-            return;
-        } catch (err) {
-            if (isRegisteredEmailConflict(err)) {
-                redirectMigrationToLoginForm({
-                    email,
-                    password,
-                    reasonCode: getAuthErrorCode(err),
-                });
-                return;
-            }
-            const msg = formatAuthLoginError(err);
-            if (errEl) errEl.textContent = msg;
-        } finally {
-            if (saveBtn) delete saveBtn.dataset.loading;
-            refreshAuthSubmitStates();
-        }
-    }
-
     function setAuthButtonsLoading(loading) {
-        ['authLoginBtn', 'authRegisterBtn', 'authForgotSubmitBtn', 'authResetSubmitBtn', 'authRegisterVerifyBtn', 'profileEmailBindSave'].forEach((id) => {
+        ['authLoginBtn', 'authRegisterBtn', 'authForgotSubmitBtn', 'authResetSubmitBtn', 'authRegisterVerifyBtn'].forEach((id) => {
             const btn = document.getElementById(id);
             if (!btn) return;
             if (loading) {
@@ -17880,12 +17420,14 @@
                 await renderAppLocalFirstFast();
                 updateProfileScreen({ skipSubscriptionRefresh: true, skipEmailRefresh: true });
                 if (!options.skipCrewSync) {
-                    scheduleLocalFirstBackgroundReconcile('unlock');
+                    void runLocalFirstBackgroundReconcile('unlock');
                 }
             } catch (err) {
                 console.warn('[boot] local-first render', err);
                 endAuthBootShell();
                 window.DaLoad?.releaseBoot?.();
+            } finally {
+                options.onLocalReady?.();
             }
         })();
     }
@@ -17954,9 +17496,6 @@
         if (code === 'tab_number_required') {
             return 'Укажите табельный номер в профиле — без него синхронизация смен недоступна.';
         }
-        if (code === 'claim_and_sync_failed') {
-            return 'Сервер входа временно недоступен. Попробуйте через минуту.';
-        }
         if (code === 'request_timeout' || code === 'TIMEOUT') {
             return 'Сервер не ответил вовремя. Проверьте сеть и повторите.';
         }
@@ -17984,147 +17523,13 @@
         return err && err.message ? String(err.message) : 'Не удалось войти.';
     }
 
-    async function runPostAuthBackgroundSync(ctx) {
-        if (!isBackgroundSyncAllowed()) return;
+    async function runPostAuthBackgroundSync() {
         postAuthCrewSyncInFlight = true;
-        const {
-            tabNumber,
-            displayName,
-            role,
-            preClaimSyncId,
-            accountSyncId: accountSyncIdCtx,
-            isNewAccount,
-        } = ctx || {};
-        const accountSyncId = String(
-            accountSyncIdCtx
-            || (typeof getOrCreateSyncUserId === 'function' ? getOrCreateSyncUserId() : '')
-            || '',
-        ).trim();
-        const deviceIdDiffersFromAccount = Boolean(
-            preClaimSyncId && accountSyncId && preClaimSyncId !== accountSyncId,
-        );
-        const uploadLocalOnce = isNewAccount === true && !deviceIdDiffersFromAccount;
-
-        setCrewSyncIndicator(true, 'Синхронизация…', 'crew-post-auth');
         try {
-            try {
-                await window.DaReferenceCache?.bootstrap?.();
-            } catch (_) { /* */ }
-            ensureShiftTemplatesMemoryFromPersisted();
-            if (uploadLocalOnce) {
-                if (!Object.keys(calendarUserShifts || {}).length) {
-                    await withBgStepTimeout(loadUserShifts({ force: true }), 'loadShifts');
-                }
-            } else {
-                calendarUserShifts = {};
-                calendarUserShiftsLoadedOnce = false;
-            }
-            flushPendingShiftPersist();
-
-            let localShifts = [];
-            if (uploadLocalOnce) {
-                try {
-                    localShifts = buildCrewApiShiftsPayloadFromMap(collectOfflineCalendarShiftsMap());
-                } catch (shiftErr) {
-                    console.warn('[auth] offline shifts export skipped', shiftErr);
-                }
-            }
-
-            if (window.DaCrewApi?.isEnabled?.()) {
-                await withBgStepTimeout(
-                    window.DaCrewApi.claimAndSync({
-                        tabNumber: tabNumber || null,
-                        name: displayName,
-                        role,
-                        syncUserId: accountSyncId,
-                        shifts: localShifts,
-                    }),
-                    'claimAndSync',
-                );
-            } else if (typeof getOrCreateSyncUserId === 'function') {
-                getOrCreateSyncUserId();
-            }
-
-            if (uploadLocalOnce) {
-                migrateLocalShiftsStorageAfterClaim(preClaimSyncId, accountSyncId, tabNumber);
-            } else if (deviceIdDiffersFromAccount) {
-                clearPreClaimShiftStorageTail(preClaimSyncId, tabNumber);
-            }
-
-            if (window.DaCrewApi?.isEnabled?.() && isBackgroundSyncAllowed()) {
-                loadUserShifts({ force: true });
-                calendarUserShiftsLoadedOnce = true;
-                calendarRenderCalendar({ keepSelectedDay: true, skipConstructor: true });
-
-                const shiftPipeline = (async () => {
-                    try {
-                        const hasLocalShiftData = Object.keys(calendarUserShifts || {}).length > 0;
-                        const syncAdjacent = ({ signal } = {}) => withBgStepTimeout(
-                            syncCrewApiAdjacentMonths(new Date(), {
-                                replaceShifts: true,
-                                includeWall: false,
-                                flushBefore: uploadLocalOnce,
-                                signal,
-                            }),
-                            'syncMonths',
-                        );
-                        if (!hasLocalShiftData && window.DaLoad?.runBlockingSession) {
-                            await window.DaLoad.runBlockingSession({
-                                id: 'crew-post-auth',
-                                title: 'Подготовка календаря…',
-                                label: 'Синхронизация смен',
-                                offlineLabel: 'Работать офлайн',
-                            }, syncAdjacent);
-                        } else {
-                            await syncAdjacent();
-                        }
-                        await loadUserShifts({ force: true });
-                        seedCrewShiftPushHashesFromCalendar();
-                        refreshDepotUiAfterSync({ calendarChanged: true, skipReloadShifts: true });
-                        calendarRenderCalendar({ keepSelectedDay: true, skipConstructor: true });
-                        if (calendarSelectedDateKey) refreshConstructorRouteSelect();
-                    } catch (err) {
-                        console.warn('[auth] shift sync pipeline', err);
-                    } finally {
-                        setCrewSyncIndicator(false, '', 'crew-post-auth');
-                    }
-                })();
-
-                const catalogPipeline = (async () => {
-                    try {
-                        const templatesReady = hasLocalShiftTemplates();
-                        await Promise.all([
-                            window.DaCrewApi.prefetchAuthorizedCatalogs?.() || loadReferenceData(),
-                            loadLocalShiftTemplatesBundle({
-                                forceRefresh: !templatesReady,
-                                silent: true,
-                                skipSyncIndicator: true,
-                            }),
-                        ]);
-                        refreshUiAfterReferenceDataLoad();
-                        refreshConstructorRouteSelect();
-                    } catch (err) {
-                        console.warn('[auth] catalog pipeline', err);
-                    }
-                })();
-
-                await shiftPipeline;
-                void catalogPipeline;
-                void window.DaCrewApi.maybeRunCloudMigration?.();
-            } else {
-                loadUserShifts();
-                calendarRenderCalendar({ keepSelectedDay: true, skipConstructor: true });
-                setCrewSyncIndicator(false, '', 'crew-post-auth');
-            }
-        } catch (syncErr) {
-            console.warn('[auth] post-login background sync', syncErr);
-            try {
-                await loadUserShifts({ force: true });
-                calendarRenderCalendar({ keepSelectedDay: true, skipConstructor: true });
-            } catch (_) { /* */ }
-            setCrewSyncIndicator(false, '', 'crew-post-auth');
-        }
-        finally {
+            const synced = await syncVisibleCalendarMonthFromCrewApi();
+            if (synced) void window.DaCrewApi?.flushOfflineQueue?.().catch(() => {});
+            return synced;
+        } finally {
             postAuthCrewSyncInFlight = false;
         }
     }
@@ -18178,7 +17583,6 @@
 
     async function completeAuthSessionAfterApi(authData, options) {
         const opts = options && typeof options === 'object' ? options : {};
-        freeStorageForAuthSession();
         let user = authData?.user || {};
         const localTermsOk = window.DaAuthSession?.hasLocalTermsAcceptance?.() === true;
         if (!user.terms_accepted_at && localTermsOk) {
@@ -18201,14 +17605,12 @@
             throw new Error('invalid_profile');
         }
 
-        const roleKind = opts.roleKind || getAuthLoginRoleKind();
-        const role = opts.role || getAuthLoginRoleLabel();
-        setProfilePositionKind(roleKind);
         const nextUserDepot = String(user.depot_id || '').trim().toLowerCase();
+        window.DaCrewApi?.cancelMonthRequests?.();
         if (nextUserDepot && nextUserDepot !== getActiveDepotId()) {
-            await onDepotChanged(nextUserDepot);
-        } else if (nextUserDepot) {
+            resetDepotScopedInMemoryState();
             window.AppDataSource?.setActiveDepotId?.(nextUserDepot);
+            syncDepotSelectorsUi();
         }
         window.DaAuthSession?.applyUserToProfile?.(user);
         if (displayName) {
@@ -18222,20 +17624,13 @@
             } catch (_) { /* */ }
         }
 
-        const preClaimSyncId = typeof getOrCreateSyncUserId === 'function' ? getOrCreateSyncUserId() : '';
-
         const syncFromServer = String(authData?.sync_user_id || user.sync_user_id || '').trim();
-        const isNewAccount = opts.isNewAccount === true;
         if (syncFromServer && typeof setSyncUserId === 'function') {
-            setSyncUserId(syncFromServer, { skipLegacyMigrate: true });
+            setSyncUserId(syncFromServer);
         }
-
-        const accountSyncId = syncFromServer
-            || (typeof getOrCreateSyncUserId === 'function' ? getOrCreateSyncUserId() : '');
-
-        if (!isNewAccount && preClaimSyncId && accountSyncId && preClaimSyncId !== accountSyncId) {
-            discardForeignLocalCalendarBeforeAccountLogin(preClaimSyncId, accountSyncId, tabNumber);
-        }
+        calendarUserShifts = {};
+        calendarUserShiftsLoadedOnce = false;
+        calendarSelectedDateKey = null;
 
         const isNewUser = !getUserByTab(tabNumber);
         if (isNewUser) {
@@ -18243,30 +17638,26 @@
         }
 
         setAuthSessionTab(tabNumber, { skipCrewSync: true });
-        document.body.classList.remove('email-upgrade-use-login');
-        unlockAppAuth({ fromLogin: true, skipLoadShifts: true });
-        syncEmailUpgradeUi();
+        unlockAppAuth({ skipCrewSync: true, onLocalReady: startPostAuthLoad });
+        syncTabRequiredModalUI();
         if (opts.toast) showDaActionToast(opts.toast);
         try {
             localStorage.setItem('da_had_cloud_account', '1');
         } catch (_) { /* */ }
 
-        if (isNewAccount) {
-            loadUserShifts();
-        } else {
-            calendarUserShifts = {};
-            calendarUserShiftsLoadedOnce = false;
+        function startPostAuthLoad() {
+            const jwt = window.DaAuthSession?.getJwt?.();
+            void runPostAuthBackgroundSync().then((synced) => {
+                if (jwt === window.DaAuthSession?.getJwt?.() && synced) {
+                    void syncCrewApiAdjacentMonths(calendarCurrentDate, { skipCurrent: true, flushBefore: false })
+                        .catch((err) => console.warn('[auth] adjacent months', err));
+                }
+            });
+            scheduleAfterFirstPaint(() => {
+                if (jwt !== window.DaAuthSession?.getJwt?.()) return;
+                void checkCatalogMetaVersionBackground().catch((err) => console.warn('[auth] catalogs', err));
+            });
         }
-        calendarRenderCalendar({ keepSelectedDay: true, skipConstructor: true });
-
-        void runPostAuthBackgroundSync({
-            tabNumber,
-            displayName,
-            role,
-            preClaimSyncId,
-            accountSyncId,
-            isNewAccount,
-        });
         applyYandexMetrikaUserId(user);
         void ensureWebPushSubscription(true);
         void window.DaSubscription?.refreshMe?.().then(() => {
@@ -18297,13 +17688,13 @@
             setAuthError('authErrorLogin', 'Введите пароль.');
             return;
         }
+        performance.mark('da:login:click');
         setAuthButtonsLoading(true);
         try {
             if (!window.DaAuthSession?.login) {
                 setAuthError('authErrorLogin', 'Авторизация недоступна.');
                 return;
             }
-            freeStorageForAuthSession();
             let authData;
             try {
                 authData = await window.DaAuthSession.login({
@@ -18327,6 +17718,8 @@
             }
             setAuthButtonsLoading(false);
             await completeAuthSessionAfterApi(authData);
+            performance.mark('da:login:form-settled');
+            performance.measure('da:login:submit', 'da:login:click', 'da:login:form-settled');
         } catch (err) {
             console.error('Ошибка входа:', err);
             const code = String(err?.payload?.error || err?.message || '').trim();
@@ -18394,7 +17787,6 @@
                 depot_id: depotId,
                 tab_number: tabNumber,
                 ...(window.DaLegalConsent?.consentPayload?.() || { accepted_offer: true, accepted_privacy: true }),
-                sync_user_id: typeof getOrCreateSyncUserId === 'function' ? getOrCreateSyncUserId() : undefined,
                 referral_code: window.DaSubscription?.getStoredReferralCode?.() || undefined,
             });
             if (authData?.needs_verification) {
@@ -18611,7 +18003,6 @@
 
     let authPendingVerifyEmail = '';
     let authPendingVerifyPassword = '';
-    let profileBindAwaitingCode = false;
     let authListenersBound = false;
     /** @type {boolean|null} null пока идёт проверка reset_token */
     let authResetLinkValid = true;
@@ -18681,9 +18072,6 @@
             setAuthPanel('authPanelForgot');
             refreshAuthSubmitStates();
         });
-        document.getElementById('authBackToEmailBindBtn')?.addEventListener('click', () => {
-            leaveEmailUpgradeLoginRedirect();
-        });
         document.getElementById('authForgotBackBtn')?.addEventListener('click', () => {
             resetAuthForgotPanelUi();
             setAuthPanel('authPanelLogin');
@@ -18715,14 +18103,6 @@
             refreshAuthSubmitStates();
         });
         bindAuthFormValidation();
-        document.getElementById('profileEmailBindSave')?.addEventListener('click', submitProfileEmailBind);
-        document.getElementById('profileEmailBindLoginLink')?.addEventListener('click', () => {
-            redirectMigrationToLoginForm({});
-        });
-        document.getElementById('profileEmailBindModal')?.addEventListener('click', (e) => {
-            e.stopPropagation();
-        });
-
         document.getElementById('authLoginEmailInput')?.addEventListener('keydown', (e) => {
             if (e.key === 'Enter') handleAuthLogin();
         });
@@ -18786,16 +18166,14 @@
             lockAppAuth();
             setAuthPanel('authPanelReset');
             void validateAuthResetTokenOnLoad(resetToken);
-        } else if (needsEmailUpgradeCore()) {
-            resetAuthForms();
-            unlockAppAuth({ skipCrewSync: true });
-            syncEmailUpgradeUi();
-            void ensureWebPushSubscription();
         } else if (window.DaAuthSession?.getJwt?.()) {
+            const user = window.DaAuthSession.getStoredUser?.();
+            if (user?.sync_user_id) setSyncUserId(user.sync_user_id);
+            if (user?.depot_id) window.AppDataSource?.setActiveDepotId?.(user.depot_id);
             unlockAppAuth();
             syncYandexMetrikaUserFromSession();
             void ensureWebPushSubscription();
-            syncEmailUpgradeUi();
+            syncTabRequiredModalUI();
         } else if (sessionTab && !window.DaCrewApi?.isEnabled?.()) {
             unlockAppAuth();
             void ensureWebPushSubscription();
@@ -18805,23 +18183,10 @@
             openLocalProfileAuthEntry();
         }
         refreshAuthSubmitStates();
-        void runAppBootFinalizeChain();
-    }
-
-    async function runAppBootFinalizeChain() {
-        if (window.__daAppBootFinalizeDone) return;
-        window.__daAppBootFinalizeDone = true;
-        if (!document.body.classList.contains('auth-locked')) {
-            endAuthBootShell();
-            scheduleAfterFirstPaint(() => {
-                void Promise.resolve(window.DaCrewApi?.maybeRunCloudMigration?.()).catch((err) => {
-                    console.warn('[boot] cloud migration', err);
-                });
-            });
-        }
     }
 
     function handleLogout() {
+        window.DaCrewApi?.cancelMonthRequests?.();
         flushPendingShiftPersist();
         resetCrewSyncIndicator();
         void unregisterWebPushSubscription();
@@ -18848,17 +18213,7 @@
         calendarSelectedDateKey = null;
         calendarGridHighlightDateKey = null;
         resetAuthForms();
-        if (needsEmailUpgradeCore() && !hadCloudAccount) {
-            unlockAppAuth({ skipCrewSync: true });
-            syncEmailUpgradeUi();
-        } else {
-            lockAppAuth();
-            if (hadCloudAccount) {
-                setAuthPanel('authPanelLogin');
-            } else {
-                openLocalProfileAuthEntry();
-            }
-        }
+        openLocalProfileAuthEntry();
     }
 
     // === Calendar & Profile ===
@@ -19590,11 +18945,6 @@
         const canNetworkCatalogs = canFetchShiftTemplatesFromNetwork();
 
         const shiftTemplatesInflight = (async () => {
-            try {
-                if (window.DaReferenceCache?.bootstrap) {
-                    await window.DaReferenceCache.bootstrap();
-                }
-            } catch (_) { /* */ }
             ensureShiftTemplatesMemoryFromPersisted();
             if (!forceRefresh && !backgroundRefresh && hasLocalShiftTemplates()) {
                 if (options.scheduleBackground !== false && canFetchShiftTemplatesFromNetwork()) {
@@ -28357,9 +27707,6 @@
             grid.appendChild(div);
         }
 
-        loadGlobalShiftTemplates();
-        syncMaterializedMorningShifts();
-
         for (let d = 1; d <= totalDays; d++) {
             const div = document.createElement('div');
             const dStr = String(d).padStart(2, '0');
@@ -30090,7 +29437,7 @@
         } else {
             void refreshProfileEmailFromServer();
         }
-        syncProfileEmailBindBanner();
+        syncTabRequiredModalUI();
 
         renderNearestShift();
         renderProfileCompliance(tab);

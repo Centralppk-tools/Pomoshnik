@@ -51,7 +51,7 @@
         if (user && typeof user === 'object') {
             const prev = getStoredUser();
             let merged = user;
-            if (prev && typeof prev === 'object') {
+            if (prev && typeof prev === 'object' && prev.id === user.id) {
                 merged = { ...prev, ...user };
                 // Ответ /api/v1/sync не отдаёт email_verified_at — не затираем после миграции.
                 if (prev.email_verified_at && (user.email_verified_at == null || String(user.email_verified_at).trim() === '')) {
@@ -129,12 +129,12 @@
         return p.startsWith('/') ? p : `/${p}`;
     }
 
-    async function fetchWithTimeout(url, init, timeoutMs) {
+    async function fetchWithTimeout(url, init, timeoutMs, consume) {
         const ms = Number(timeoutMs) > 0 ? Number(timeoutMs) : AUTH_FETCH_TIMEOUT_MS;
         const ac = new AbortController();
         const timer = global.setTimeout(() => ac.abort(), ms);
         try {
-            return await fetch(url, { ...init, signal: ac.signal });
+            return await consume(await fetch(url, { ...init, signal: ac.signal }));
         } catch (err) {
             if (err && err.name === 'AbortError') {
                 const timeoutErr = new Error('request_timeout');
@@ -172,13 +172,14 @@
         if (opts.body != null) {
             init.body = typeof opts.body === 'string' ? opts.body : JSON.stringify(opts.body);
         }
-        const res = await fetchWithTimeout(url, init, opts.timeoutMs || AUTH_FETCH_TIMEOUT_MS);
-        let data = null;
-        try {
-            data = await res.json();
-        } catch (_) {
-            data = null;
-        }
+        const { res, data } = await fetchWithTimeout(url, init, opts.timeoutMs, async (res) => {
+            try {
+                return { res, data: await res.json() };
+            } catch (err) {
+                if (res.ok || err?.name === 'AbortError') throw err;
+                return { res, data: null };
+            }
+        });
         if (!res.ok) {
             const err = new Error((data && data.error) || `http_${res.status}`);
             err.status = res.status;
@@ -313,22 +314,6 @@
         return data;
     }
 
-    async function upgradeProfile(payload) {
-        const data = await authFetch('/api/auth/upgrade-profile', { body: payload });
-        if (data.token) persistSession(data.token, data.user);
-        return data;
-    }
-
-    async function requestMigrationEmail(payload) {
-        return authFetch('/api/auth/request-migration-email', { body: payload });
-    }
-
-    async function verifyMigrationEmail(payload) {
-        const data = await authFetch('/api/auth/verify-migration-email', { body: payload });
-        if (data.token) persistSession(data.token, data.user);
-        return data;
-    }
-
     function isTransientAuthFetchError(err) {
         if (!err) return false;
         if (err.code === 'TIMEOUT' || err.message === 'request_timeout') return true;
@@ -403,9 +388,6 @@
         resetPassword,
         checkResetToken,
         bindEmail,
-        upgradeProfile,
-        requestMigrationEmail,
-        verifyMigrationEmail,
         fetchMe,
         acceptTerms,
         hasLocalTermsAcceptance,

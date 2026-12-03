@@ -3998,3 +3998,21 @@ button.da-time-pill:active {
     color: #a5b4fc;
 }
 
+
+.calendar-sync-message {
+    display: block;
+    margin: 0.25rem 0 0.5rem;
+    color: inherit;
+    font: inherit;
+}
+
+.calendar-sync-message[hidden] {
+    display: none;
+}
+
+.calendar-sync-message:disabled {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    opacity: 1;
+}

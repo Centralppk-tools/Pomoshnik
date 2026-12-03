@@ -152,7 +152,7 @@
         return 'default';
     }
 
-    async function fetchResource(url, init = {}) {
+    async function fetchResource(url, init = {}, consume) {
         const target = String(url || '');
         const cacheMode = resolveFetchCacheMode(target, init);
         const { cacheBust, ...restInit } = init;
@@ -168,9 +168,56 @@
                 target,
                 { ...merged, headers },
                 merged.timeoutMs || undefined,
+                consume,
             );
         }
-        return fetch(target, merged);
+        const response = await fetch(target, merged);
+        return consume ? consume(response) : response;
+    }
+
+    async function readJsonResponse(response, signal) {
+        if (!response.ok) throw new Error(`HTTP ${response.status} для ${response.url}`);
+        const body = await response.text();
+        if (body.length < 512 * 1024 || typeof Worker !== 'function') return JSON.parse(body);
+        let worker;
+        try {
+            worker = new Worker(new URL('./js/catalog-json-worker.js', global.location.href));
+        } catch (_) {
+            return JSON.parse(body);
+        }
+        try {
+            return await new Promise((resolve, reject) => {
+                const abort = () => reject(signal.reason || new DOMException('Aborted', 'AbortError'));
+                if (signal.aborted) return abort();
+                signal.addEventListener('abort', abort, { once: true });
+                worker.onmessage = ({ data }) => {
+                    signal.removeEventListener('abort', abort);
+                    if (data.error) reject(new Error(data.error));
+                    else resolve(data.value);
+                };
+                worker.onerror = () => {
+                    signal.removeEventListener('abort', abort);
+                    reject(new Error('catalog_parse_worker_failed'));
+                };
+                worker.postMessage(body);
+            });
+        } finally {
+            worker.terminate();
+        }
+    }
+
+    async function fetchJsonUrl(url, options = {}) {
+        const controller = new AbortController();
+        const timer = global.setTimeout(() => controller.abort(), options.timeoutMs || 10000);
+        try {
+            return await fetchResource(
+                url,
+                { ...options, signal: controller.signal },
+                (response) => readJsonResponse(response, controller.signal),
+            );
+        } finally {
+            global.clearTimeout(timer);
+        }
     }
 
     async function fetchJson(localPath, options = {}) {
@@ -190,20 +237,10 @@
         for (const url of candidates) {
             const fetchUrl = bust ? `${url}${url.includes('?') ? '&' : '?'}_t=${Date.now()}` : url;
             try {
-                const res = await fetchResource(fetchUrl, {
+                return await fetchJsonUrl(fetchUrl, {
                     cacheBust: bust,
                     timeoutMs: options.timeoutMs,
                 });
-                if (!res.ok) {
-                    lastError = new Error(`HTTP ${res.status} для ${fetchUrl}`);
-                    continue;
-                }
-                const text = await res.text();
-                if (!text.trim()) {
-                    lastError = new Error(`Пустой ответ: ${fetchUrl}`);
-                    continue;
-                }
-                return JSON.parse(text);
             } catch (err) {
                 lastError = err;
             }
@@ -224,6 +261,7 @@
         resolveAssetUrl,
         fetchResource,
         fetchJson,
+        fetchJsonUrl,
         s3UrlForRel,
         crewDataUrlForRel,
     };

@@ -9,25 +9,26 @@
     const STORE_QUEUE = 'shift_queue';
     const STORE_META = 'meta';
 
-    const CLOUD_MIGRATED_KEY = 'da_cloud_migrated_v1';
-    const CLOUD_MIGRATED_AT_KEY = 'da_cloud_migrated_v1_at';
-    let cloudMigrationPromise = null;
-
     const hooks = {
         getSyncUserId: () => '',
         getTabNumber: () => '',
+        getDepotId: () => '',
+        hasPendingShiftPersist: () => false,
+        hasCachedShifts: () => false,
         getPersonalRestKeys: () => [],
         getUserRole: () => '',
         buildShiftPayload: null,
         buildProfilePayload: null,
         applySyncPayload: null,
-        applyServerSavedShifts: null,
-        onAccountSwitched: null
+        applyServerSavedShifts: null
     };
 
     const CREW_SERVER_PUSH_DEBOUNCE_MS = 800;
     let pushTimer = null;
     const lastPushedHash = {};
+    const monthRequests = new Map();
+    let shiftWriteRevision = 0;
+    let shiftWritesInFlight = 0;
 
     function shiftPushHashKey(syncUserId, payload) {
         const date = String(payload?.shift_date || '').slice(0, 10);
@@ -40,7 +41,6 @@
     let sessionAnchorAt = 0;
     const SESSION_TTL_MS = 30 * 60 * 1000;
     const SESSION_PREFETCH_LEAD_MS = 10 * 1000;
-    const CREW_BG_SYNC_TIMEOUT_MS = 7000;
     const CREW_FETCH_TIMEOUT_MS = 10000;
     let sessionRefreshIdleStreak = 0;
     const SESSION_REFRESH_IDLE_MAX = 5;
@@ -205,167 +205,6 @@
             out.error = String(err && err.message ? err.message : err);
         }
         return out;
-    }
-
-    const REFERENCE_LOCAL_STORAGE_KEYS = new Set([
-        'cppk_spr_cache_v2',
-        'cppk_trains_local_cache',
-        'cppk_calendar_local_routes',
-        'cppk_shift_templates_bundle',
-        'cppk_shift_templates_session_at',
-        'da_route_updated_at'
-    ]);
-    const REFERENCE_LOCAL_STORAGE_PREFIXES = [
-        'cppk_spr_cache_v2_',
-        'cppk_trains_local_cache_',
-        'cppk_calendar_local_routes_',
-        'cppk_shift_templates_bundle_',
-        'cppk_shift_templates_session_at_',
-        'da_route_updated_at_',
-        'da_catalog_meta_version_',
-        'da_depot_config_v1_',
-        'da_route_stop_v1:',
-    ];
-    const CLOUD_DUMP_LS_MAX_VALUE_CHARS = 512 * 1024;
-
-    function shouldSkipLocalStorageKeyForCloudDump(key) {
-        if (!key || key.startsWith('__')) return true;
-        if (key === 'da_auth_jwt' || key === 'rzd_users') return true;
-        if (REFERENCE_LOCAL_STORAGE_KEYS.has(key)) return true;
-        if (REFERENCE_LOCAL_STORAGE_PREFIXES.some((prefix) => key.startsWith(prefix))) return true;
-        if (/(?:^|_)trainThreadsCache(?:_|$)|(?:^|_)stationScheduleCache(?:_|$)/.test(key)) return true;
-        if (key.startsWith('stops_') || key.startsWith('train_') || key.startsWith('route_')) return true;
-        if (/schedule_cache/i.test(key) || /thread_/i.test(key)) return true;
-        if (key.startsWith('cache_')) return true;
-        return false;
-    }
-
-    function collectLocalStorageDump() {
-        const bag = {};
-        const skippedKeys = [];
-        const skippedLarge = [];
-        try {
-            for (let i = 0; i < global.localStorage.length; i += 1) {
-                const key = global.localStorage.key(i);
-                if (key == null) continue;
-                if (shouldSkipLocalStorageKeyForCloudDump(key)) {
-                    skippedKeys.push(key);
-                    continue;
-                }
-                const value = global.localStorage.getItem(key);
-                if (value != null && value.length > CLOUD_DUMP_LS_MAX_VALUE_CHARS) {
-                    skippedLarge.push(key);
-                    continue;
-                }
-                bag[key] = value;
-            }
-            if (skippedKeys.length) bag.__cloud_dump_skipped_keys = skippedKeys;
-            if (skippedLarge.length) bag.__cloud_dump_skipped_large = skippedLarge;
-        } catch (err) {
-            bag.__error = String(err && err.message ? err.message : err);
-        }
-        return bag;
-    }
-
-    function isCloudMigratedForSyncUser(syncUserId) {
-        const id = String(syncUserId || '').trim();
-        if (!id) return false;
-        try {
-            const raw = global.localStorage.getItem(CLOUD_MIGRATED_KEY);
-            if (!raw) return false;
-            if (raw === 'true') return true;
-            const parsed = JSON.parse(raw);
-            if (parsed && parsed.syncUsers && parsed.syncUsers[id]) return true;
-            if (parsed && parsed.tabs && parsed.tabs[id]) return true;
-        } catch (_) {
-            return global.localStorage.getItem(CLOUD_MIGRATED_KEY) === 'true';
-        }
-        return false;
-    }
-
-    function markCloudMigrated(syncUserId, syncedAt) {
-        const id = String(syncUserId || '').trim();
-        if (!id) return;
-        let state = { syncUsers: {} };
-        try {
-            const raw = global.localStorage.getItem(CLOUD_MIGRATED_KEY);
-            if (raw && raw !== 'true') state = JSON.parse(raw) || state;
-            else if (raw === 'true') {
-                const legacyId = hooks.getSyncUserId?.();
-                if (legacyId) state.syncUsers[legacyId] = syncedAt || new Date().toISOString();
-            }
-        } catch (_) { /* */ }
-        if (!state.syncUsers) state.syncUsers = {};
-        state.syncUsers[id] = syncedAt || new Date().toISOString();
-        global.localStorage.setItem(CLOUD_MIGRATED_KEY, JSON.stringify(state));
-        global.localStorage.setItem(CLOUD_MIGRATED_AT_KEY, state.syncUsers[id]);
-    }
-
-    async function migrateAllDataToCloud() {
-        const { enabled } = cfg();
-        const syncUserId = hooks.getSyncUserId?.() || '';
-        const tab = hooks.getTabNumber?.() || '';
-        if (!enabled || !syncUserId) return { ok: false, skipped: true };
-        if (!global.navigator.onLine) return { ok: false, offline: true };
-        if (isCloudMigratedForSyncUser(syncUserId)) return { ok: true, skipped: true, reason: 'already_migrated' };
-
-        const appVersion = String(
-            global.APP_CONFIG?.APP_BUILD_ID
-            || global.APP_BUILD_ID
-            || ''
-        ).trim();
-
-        const indexedDB = await readIdbStoreDump();
-        const body = {
-            dump: {
-                localStorage: collectLocalStorageDump(),
-                indexedDB: { [DB_NAME]: indexedDB }
-            },
-            meta: {
-                sync_user_id: syncUserId,
-                tab_number: tab || null,
-                captured_at: new Date().toISOString(),
-                app_version: appVersion,
-                user_agent: String(global.navigator.userAgent || '').slice(0, 512)
-            }
-        };
-
-        console.info('[crew-api] cloud migration: uploading full dump…');
-        let data;
-        try {
-            data = await apiFetch('/api/v1/sync/full-dump', {
-                method: 'POST',
-                body
-            });
-        } catch (err) {
-            if (err && err.status === 413) {
-                console.warn('[crew-api] cloud migration: dump too large for server; retry with slimmer payload');
-            }
-            throw err;
-        }
-        if (data && data.ok) {
-            markCloudMigrated(syncUserId, data.synced_at);
-            console.info('[crew-api] cloud migration: ok', data.synced_at);
-        }
-        return data;
-    }
-
-    function maybeRunCloudMigration() {
-        const { enabled } = cfg();
-        const syncUserId = hooks.getSyncUserId?.() || '';
-        if (!enabled || !syncUserId || !global.navigator.onLine) return Promise.resolve(null);
-        if (!bgSyncAllowed()) return Promise.resolve(null);
-        if (isCloudMigratedForSyncUser(syncUserId)) return Promise.resolve(null);
-        if (cloudMigrationPromise) return cloudMigrationPromise;
-        cloudMigrationPromise = migrateAllDataToCloud()
-            .catch((err) => {
-                console.warn('[crew-api] cloud migration failed (will retry later)', err);
-                return null;
-            })
-            .finally(() => {
-                cloudMigrationPromise = null;
-            });
-        return cloudMigrationPromise;
     }
 
     async function readShiftQueue() {
@@ -570,12 +409,7 @@
         try {
             const now = new Date();
             const month = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
-            await Promise.race([
-                sync(month),
-                new Promise((_resolve, reject) => {
-                    setTimeout(() => reject(new Error('crew_bg_sync_timeout')), CREW_BG_SYNC_TIMEOUT_MS);
-                }),
-            ]);
+            await sync(month);
         } catch (e) {
             if (shouldForceAuthLockFromResponse(e)) {
                 handleCrewUnauthorized(e);
@@ -602,7 +436,7 @@
         scheduleCrewSessionRefresh();
     }
 
-    async function crewFetch(url, init, timeoutMs) {
+    async function crewFetch(url, init, timeoutMs, consume) {
         const ms = Number(timeoutMs) > 0 ? Number(timeoutMs) : CREW_FETCH_TIMEOUT_MS;
         const ac = new AbortController();
         const externalSignal = init?.signal;
@@ -615,7 +449,8 @@
             ac.abort();
         }, ms);
         try {
-            return await fetch(url, { ...init, signal: ac.signal });
+            const response = await fetch(url, { ...init, signal: ac.signal });
+            return consume ? await consume(response) : response;
         } catch (err) {
             if (err && err.name === 'AbortError' && timedOut) {
                 const timeoutErr = new Error('request_timeout');
@@ -635,6 +470,7 @@
             throw new Error('crew_api_disabled');
         }
         requireJwtOrLockApp();
+        const requestJwt = global.DaAuthSession?.getJwt?.();
         const syncUserId = resolveSyncUserIdFromSession();
         if (!syncUserId) {
             const err = new Error('missing_sync_user_id');
@@ -645,64 +481,116 @@
             };
             throw err;
         }
-        const url = `${baseUrl}${path}`;
-        const init = {
-            method: options.method || 'GET',
-            headers: { ...headers(), ...(options.headers || {}) },
-            cache: 'no-store',
-            signal: options.signal,
-        };
-        if (options.body != null) {
-            init.body = typeof options.body === 'string' ? options.body : JSON.stringify(options.body);
+        const writesShifts = options.method === 'POST' && path.startsWith('/api/v1/shifts/');
+        if (writesShifts) {
+            shiftWriteRevision += 1;
+            shiftWritesInFlight += 1;
         }
-        const res = await crewFetch(url, init, options.timeoutMs);
-        let data = null;
         try {
-            data = await res.json();
-        } catch (_) {
-            data = null;
-        }
-        if (!res.ok) {
-            const err = new Error((data && data.error) || `http_${res.status}`);
-            err.status = res.status;
-            err.payload = data;
-            if (res.status === 413) {
-                err.message = 'payload_too_large';
+            const url = `${baseUrl}${path}`;
+            const init = {
+                method: options.method || 'GET',
+                headers: { ...headers(), ...(options.headers || {}) },
+                cache: 'no-store',
+                signal: options.signal,
+            };
+            if (options.body != null) {
+                init.body = typeof options.body === 'string' ? options.body : JSON.stringify(options.body);
             }
-            handleCrewUnauthorized(err);
-            throw err;
+            const { res, data } = await crewFetch(url, init, options.timeoutMs, async (res) => {
+                try {
+                    return { res, data: await res.json() };
+                } catch (err) {
+                    if (res.ok || err?.name === 'AbortError') throw err;
+                    return { res, data: null };
+                }
+            });
+            if (!res.ok) {
+                const err = new Error((data && data.error) || `http_${res.status}`);
+                err.status = res.status;
+                err.payload = data;
+                if (res.status === 413) {
+                    err.message = 'payload_too_large';
+                }
+                if (requestJwt === global.DaAuthSession?.getJwt?.()) handleCrewUnauthorized(err);
+                throw err;
+            }
+            return data;
+        } finally {
+            if (writesShifts) shiftWritesInFlight -= 1;
         }
-        return data;
     }
 
     async function fetchWallFeed() {
         return apiFetch('/api/v1/wall/feed');
     }
 
-    async function sync(month, options) {
+    function sync(month, options = {}) {
         const m = String(month || '').trim();
-        if (!/^\d{4}-\d{2}$/.test(m)) {
-            throw new Error('invalid_month');
+        if (!/^\d{4}-\d{2}$/.test(m)) return Promise.reject(new Error('invalid_month'));
+        const syncUserId = resolveSyncUserIdFromSession();
+        const getContext = () => [
+            global.DaAuthSession?.getJwt?.(),
+            resolveSyncUserIdFromSession(),
+            hooks.getDepotId?.(),
+        ].join(':');
+        const context = getContext();
+        const includeWall = options.includeWall === true;
+        const key = `${context}:${m}:${includeWall}`;
+        const existing = monthRequests.get(key);
+        if (existing) {
+            existing.options.replaceShifts ||= options.replaceShifts === true;
+            return existing.promise;
         }
-        const opts = options && typeof options === 'object' ? { ...options } : {};
-        const qs = new URLSearchParams({ month: m });
-        qs.set('include_wall', opts.includeWall === true ? '1' : '0');
-        const data = await apiFetch(`/api/v1/sync?${qs.toString()}`, { signal: opts.signal });
-        await idbPutMetaScoped('last_sync_month', m);
-        await idbPutMetaScoped('last_sync_at', Date.now());
-        const serverShifts = Array.isArray(data?.shifts) ? data.shifts : [];
-        if (opts.replaceShifts && !serverShifts.length && typeof hooks.countLocalShiftDates === 'function') {
-            const localCount = hooks.countLocalShiftDates();
-            if (localCount > 0) {
-                opts.preserveLocalOnEmptyServer = true;
+
+        const controller = new AbortController();
+        const request = { options: { ...options, syncMonth: m }, controller };
+        const signal = options.signal;
+        const abort = () => controller.abort(signal.reason);
+        if (signal?.aborted) abort();
+        else signal?.addEventListener('abort', abort, { once: true });
+        let queuedDates = null;
+        const queuedDatesReady = readShiftQueue().then((rows) => {
+            queuedDates = new Set(rows.filter((row) => String(row.syncUserId || row.tab) === syncUserId)
+                .map((row) => String(row.payload?.shift_date || '').slice(0, 10)));
+        }).catch(() => {});
+        const writeRevision = shiftWriteRevision;
+        request.promise = (async () => {
+            const qs = new URLSearchParams({ month: m, include_wall: includeWall ? '1' : '0' });
+            const data = await apiFetch(`/api/v1/sync?${qs}`, { signal: controller.signal });
+            if (queuedDates === null && hooks.hasCachedShifts()) {
+                let queueTimer;
+                try {
+                    await Promise.race([queuedDatesReady, new Promise((resolve) => {
+                        queueTimer = global.setTimeout(resolve, 100);
+                    })]);
+                } finally {
+                    global.clearTimeout(queueTimer);
+                }
             }
-        }
-        if (typeof hooks.applySyncPayload === 'function') {
-            hooks.applySyncPayload(data, { ...opts, syncMonth: m });
-        }
-        await markCrewSessionFresh();
-        global.confirmNetworkOnline?.();
-        return data;
+            if (controller.signal.aborted || getContext() !== context) return null;
+            if (!data?.ok || !Array.isArray(data.shifts)) throw new Error('invalid_month_response');
+            const preserveCached = queuedDates === null || pushTimer || hooks.hasPendingShiftPersist()
+                || shiftWritesInFlight || writeRevision !== shiftWriteRevision;
+            hooks.applySyncPayload?.(data, { ...request.options, queuedDates, preserveCached });
+            void Promise.allSettled([
+                idbPutMetaScoped('last_sync_month', m),
+                idbPutMetaScoped('last_sync_at', Date.now()),
+                markCrewSessionFresh(),
+            ]);
+            global.confirmNetworkOnline?.();
+            return data;
+        })().finally(() => {
+            signal?.removeEventListener('abort', abort);
+            if (monthRequests.get(key) === request) monthRequests.delete(key);
+        });
+        monthRequests.set(key, request);
+        return request.promise;
+    }
+
+    function cancelMonthRequests() {
+        for (const { controller } of monthRequests.values()) controller.abort();
+        monthRequests.clear();
     }
 
     async function deleteShift(shiftDateIso) {
@@ -863,154 +751,6 @@
             method: 'PATCH',
             body: { depot_id: nextDepot },
         });
-    }
-
-    async function clearShiftQueueAll() {
-        const rows = await readShiftQueue();
-        if (!rows.length) return;
-        await deleteQueueIds(rows.map((r) => r.id));
-    }
-
-    async function applyClaimSyncSession(syncId, options) {
-        const opts = options && typeof options === 'object' ? options : {};
-        const id = String(syncId || '').trim();
-        if (!id) {
-            throw new Error('missing_sync_user_id');
-        }
-        if (typeof global.setSyncUserId === 'function') {
-            const ok = global.setSyncUserId(id, { skipLegacyMigrate: true });
-            if (!ok) {
-                throw new Error('invalid_sync_user_id');
-            }
-        } else {
-            try {
-                global.localStorage.setItem('app_sync_user_id', id);
-            } catch (_) { /* */ }
-        }
-        Object.keys(lastPushedHash).forEach((k) => delete lastPushedHash[k]);
-        try {
-            await clearShiftQueueAll();
-        } catch (err) {
-            console.warn('[crew-api] clearShiftQueueAll', err);
-        }
-        sessionAnchorAt = 0;
-        try {
-            await idbPutMetaScoped('crew_session_anchor_at', null);
-            await idbPutMetaScoped('last_sync_month', null);
-        } catch (_) { /* */ }
-        if (!opts.skipAccountSwitchHook && typeof hooks.onAccountSwitched === 'function') {
-            hooks.onAccountSwitched();
-        }
-    }
-
-    async function claimAndSync(payload) {
-        const { baseUrl, enabled } = cfg();
-        if (!enabled) {
-            if (typeof global.getOrCreateSyncUserId === 'function') {
-                global.getOrCreateSyncUserId();
-            }
-            return { ok: true, skipped: true };
-        }
-        const tab = String(payload && payload.tabNumber || payload && payload.tab_number || '').trim();
-        const role = String(payload && payload.role || '').trim();
-        const name = String(payload && payload.name || '').trim();
-        const shifts = Array.isArray(payload && payload.shifts) ? payload.shifts : [];
-        let syncUserId = String(
-            payload && payload.syncUserId || payload && payload.sync_user_id
-            || (typeof global.getOrCreateSyncUserId === 'function' ? global.getOrCreateSyncUserId() : '')
-        ).trim();
-        if (!/^usr_[a-zA-Z0-9_-]{8,128}$/.test(syncUserId)) {
-            if (typeof global.getOrCreateSyncUserId === 'function') {
-                syncUserId = global.getOrCreateSyncUserId();
-            }
-        }
-        if (!/^usr_[a-zA-Z0-9_-]{8,128}$/.test(syncUserId)) {
-            const err = new Error('invalid_sync_user_id');
-            err.payload = { error: 'invalid_sync_user_id', message: 'Не удалось подготовить идентификатор устройства.' };
-            throw err;
-        }
-        const url = `${baseUrl}/api/v1/auth/claim-and-sync`;
-        requireJwtOrLockApp();
-        const claimHeaders = {
-            'Content-Type': 'application/json',
-            ...(global.DaAuthSession?.authHeaders?.() || {})
-        };
-        const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
-        const timeoutMs = 45000;
-        const timeoutId = controller
-            ? setTimeout(() => controller.abort(), timeoutMs)
-            : null;
-        let res;
-        try {
-            res = await fetch(url, {
-                method: 'POST',
-                headers: claimHeaders,
-                body: JSON.stringify({
-                    tab_number: tab || null,
-                    name: name || null,
-                    role,
-                    sync_user_id: syncUserId,
-                    shifts
-                }),
-                cache: 'no-store',
-                signal: controller ? controller.signal : undefined,
-            });
-        } catch (fetchErr) {
-            if (timeoutId) clearTimeout(timeoutId);
-            if (fetchErr && fetchErr.name === 'AbortError') {
-                const err = new Error('claim_sync_timeout');
-                err.payload = {
-                    error: 'claim_sync_timeout',
-                    message: 'Сервер долго не отвечает. Вход выполнен — синхронизация повторится позже.',
-                };
-                throw err;
-            }
-            throw fetchErr;
-        }
-        if (timeoutId) clearTimeout(timeoutId);
-        let data = null;
-        try {
-            data = await res.json();
-        } catch (_) {
-            data = null;
-        }
-        if (!res.ok) {
-            const err = new Error((data && data.error) || `http_${res.status}`);
-            err.status = res.status;
-            err.payload = data;
-            handleCrewUnauthorized(err);
-            throw err;
-        }
-        const finalSyncId = String(
-            (data && data.sync_user_id) || syncUserId
-        ).trim();
-        await applyClaimSyncSession(finalSyncId, { skipAccountSwitchHook: true });
-        return data;
-    }
-
-    async function prefetchAuthorizedCatalogs() {
-        if (!hasValidJwt()) {
-            return { skipped: true, reason: 'no_jwt' };
-        }
-        if (typeof global.daLoadReferenceDataAfterAuth === 'function') {
-            await global.daLoadReferenceDataAfterAuth();
-        } else {
-            const ads = global.AppDataSource;
-            if (useCrewDataMirror() && ads?.fetchJson) {
-                const lightOpts = { requireAuth: true };
-                await Promise.allSettled([
-                    ads.fetchJson('spr.json', lightOpts),
-                    ads.fetchJson('trains-local.json', lightOpts),
-                ]);
-            }
-        }
-        const ads = global.AppDataSource;
-        if (useCrewDataMirror() && ads?.fetchJson) {
-            try {
-                await ads.fetchJson('data/meta_version.json', { requireAuth: true });
-            } catch (_) { /* optional */ }
-        }
-        return { ok: true };
     }
 
     async function postToWall(card) {
@@ -1329,10 +1069,9 @@
     global.DaCrewApi = {
         configure,
         sync,
+        cancelMonthRequests,
         fetchWallFeed,
         syncCurrentMonth,
-        claimAndSync,
-        prefetchAuthorizedCatalogs,
         saveShift,
         previewShift,
         profileAnalytics,
@@ -1353,8 +1092,6 @@
         flushProfileUpdate,
         onTabNumberChanged,
         clearIndexedDbCaches,
-        migrateAllDataToCloud,
-        maybeRunCloudMigration,
         submitFeedback,
         isEnabled: () => cfg().enabled,
         useCrewDataMirror,

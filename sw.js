@@ -1,6 +1,5 @@
-// Service Worker v6.0.0 da_v6_0_0 (network-first shell + query-aware cache)
-const CACHE_NAME = 'da_v6_0_0-shell.1';
-const NAVIGATE_NETWORK_TIMEOUT_MS = 2800;
+// Service Worker v6.1.0 da_v6_1_0 (network-first shell + query-aware cache)
+const CACHE_NAME = 'da_v6_1_0';
 const CRITICAL_MODULE_NETWORK_TIMEOUT_MS = 3000;
 const APP_SHELL_NETWORK_TIMEOUT_MS = 1200;
 const SHEDULE_MAX_NETWORK_TIMEOUT_MS = 9000;
@@ -28,19 +27,9 @@ async function matchCachedRequest(cache, request, { allowNavigateFallback = fals
     return null;
 }
 
-function revalidateInBackground(cache, request) {
-    fetch(request)
-        .then((response) => {
-            if (response && response.ok) {
-                cache.put(request, response.clone());
-            }
-        })
-        .catch(() => {});
-}
-
-function isAppShellRequest(pathname, mode) {
-    if (mode === 'navigate') return true;
-    return pathname.endsWith('/index.html') || pathname.endsWith('index.html');
+function isAppShellRequest(url) {
+    const scope = new URL(self.registration.scope);
+    return url.pathname === scope.pathname || url.pathname === new URL('index.html', scope).pathname;
 }
 
 function isReleaseNotesRequest(pathname) {
@@ -51,71 +40,9 @@ function isTrainUidsRequest(pathname) {
     return pathname.endsWith('/data/trains-uids.json') || pathname.endsWith('trains-uids.json');
 }
 
-/** Конфиг прокси — всегда из сети (не cache-first), иначе залипает старый workers.dev */
-function isAppConfigRequest(pathname) {
-    return pathname.endsWith('/js/app-config.js') || pathname.endsWith('app-config.js');
-}
-
-function isScheduleMaintenanceRequest(pathname) {
-    return pathname.endsWith('/js/schedule-maintenance.js') || pathname.endsWith('schedule-maintenance.js');
-}
-
-/** Модуль «Инструкции» — network-first, иначе залипают старые иконки/стили после правок */
-function isInstructionsModuleRequest(pathname) {
-    return pathname.endsWith('/js/instructions.js')
-        || pathname.endsWith('instructions.js')
-        || pathname.endsWith('/styles/instructions.css')
-        || pathname.endsWith('instructions.css')
-        || pathname.endsWith('/styles/tokens.css')
-        || pathname.endsWith('tokens.css')
-        || pathname.includes('/assets/wall-icons/');
-}
-
-/** Личный кабинет — network-first (плановые события, должность) */
-function isProfileModuleRequest(pathname) {
-    return pathname.endsWith('/js/profile-compliance.js')
-        || pathname.endsWith('profile-compliance.js')
-        || pathname.endsWith('/styles/profile.css')
-        || pathname.endsWith('profile.css');
-}
-
-/** Расписание ЦППК — network-first, иначе залипает старый код (8792, daily doc) */
 function isSheduleMaxModuleRequest(pathname) {
     return pathname.endsWith('/js/shedule-max-source.js')
         || pathname.endsWith('shedule-max-source.js');
-}
-
-function isCrewApiClientRequest(pathname) {
-    return pathname.endsWith('/js/crew-api-client.js')
-        || pathname.endsWith('crew-api-client.js');
-}
-
-function isDaAuthSessionRequest(pathname) {
-    return pathname.endsWith('/js/da-auth-session.js')
-        || pathname.endsWith('da-auth-session.js');
-}
-
-/** Подписка и согласия — network-first, иначе залипают скрытие триала и чекбокса */
-function isSubscriptionModuleRequest(pathname) {
-    return pathname.endsWith('/js/da-subscription.js')
-        || pathname.endsWith('da-subscription.js')
-        || pathname.endsWith('/js/da-legal-consent.js')
-        || pathname.endsWith('da-legal-consent.js')
-        || pathname.endsWith('/styles/subscription.css')
-        || pathname.endsWith('subscription.css')
-        || pathname.endsWith('/styles/legal-consent.css')
-        || pathname.endsWith('legal-consent.css');
-}
-
-function isSyncUserIdModuleRequest(pathname) {
-    return pathname.endsWith('/js/sync-user-id.js')
-        || pathname.endsWith('sync-user-id.js');
-}
-
-/** Маршруты — network-first, иначе залипают pending-карточки и routes.css */
-function isRoutesModuleRequest(pathname) {
-    return pathname.endsWith('/styles/routes.css')
-        || pathname.endsWith('routes.css');
 }
 
 function isVersionedStaticRequest(url) {
@@ -141,22 +68,6 @@ function isSameOriginStaticAsset(pathname) {
     return /\.(?:js|css|png|jpe?g|webp|svg|json|mjs|woff2?|html|txt)$/i.test(path);
 }
 
-async function networkFirst(request) {
-    const cache = await caches.open(CACHE_NAME);
-
-    try {
-        const response = await fetch(request);
-        if (response && response.ok) {
-            cache.put(request, response.clone());
-        }
-        return response;
-    } catch (err) {
-        const cached = await matchCachedRequest(cache, request);
-        if (cached) return cached;
-        throw err;
-    }
-}
-
 async function networkFirstWithTimeout(request, timeoutMs, options = {}) {
     const cache = await caches.open(CACHE_NAME);
     const ms = Number(timeoutMs) > 0 ? Number(timeoutMs) : APP_SHELL_NETWORK_TIMEOUT_MS;
@@ -170,8 +81,13 @@ async function networkFirstWithTimeout(request, timeoutMs, options = {}) {
             ...(allowNavigateFallback ? { cache: 'no-store' } : {}),
         });
         clearTimeout(timer);
+        if (response.status >= 500) {
+            const cached = await matchCachedRequest(cache, request, { allowNavigateFallback });
+            if (cached) return cached;
+        }
         if (response && response.ok) {
-            cache.put(request, response.clone());
+            const writing = cache.put(request, response.clone()).catch(() => {});
+            options.event?.waitUntil(writing);
         }
         return response;
     } catch (err) {
@@ -183,22 +99,21 @@ async function networkFirstWithTimeout(request, timeoutMs, options = {}) {
 }
 
 /** Мгновенно из кэша, обновление в фоне — для офлайн F5 */
-async function staleWhileRevalidate(request) {
+async function staleWhileRevalidate(request, event) {
     const cache = await caches.open(CACHE_NAME);
     const cached = await matchCachedRequest(cache, request);
 
     const networkUpdate = fetch(request)
         .then((response) => {
             if (response && response.ok) {
-                cache.put(request, response.clone());
+                return cache.put(request, response.clone()).catch(() => {}).then(() => response);
             }
             return response;
         })
         .catch(() => null);
 
     if (cached) {
-        revalidateInBackground(cache, request);
-        void networkUpdate;
+        event.waitUntil(networkUpdate);
         return cached;
     }
 
@@ -210,25 +125,11 @@ async function staleWhileRevalidate(request) {
     return networkFirstWithTimeout(request, APP_SHELL_NETWORK_TIMEOUT_MS);
 }
 
-function isAppShellModuleRequest(pathname) {
-    return isAppConfigRequest(pathname)
-        || isScheduleMaintenanceRequest(pathname)
-        || isRoutesModuleRequest(pathname)
-        || isCrewApiClientRequest(pathname)
-        || isDaAuthSessionRequest(pathname)
-        || isSyncUserIdModuleRequest(pathname);
-}
-
-async function cacheFirst(request, { revalidateOnHit = false } = {}) {
+async function cacheFirst(request) {
     const cache = await caches.open(CACHE_NAME);
     const cached = await cache.match(request);
 
-    if (cached) {
-        if (revalidateOnHit) {
-            revalidateInBackground(cache, request);
-        }
-        return cached;
-    }
+    if (cached) return cached;
 
     try {
         const response = await fetch(request);
@@ -249,7 +150,15 @@ self.addEventListener('install', (event) => {
         const shell = new Request(new URL('index.html', self.registration.scope), {
             cache: 'no-store',
         });
-        await cache.add(shell);
+        const response = await fetch(shell);
+        if (!response.ok) throw new Error('app_shell_unavailable');
+        const html = await response.clone().text();
+        const files = [...html.matchAll(/(?:src|href)="((?:js|styles)\/[^"]+\?v=[^"]+)"/g)]
+            .map((match) => new URL(match[1], self.registration.scope).href);
+        if (!files.length) throw new Error('app_shell_manifest_empty');
+        files.push(new URL(['js', 'catalog-json-worker.js'].join('/'), self.registration.scope).href);
+        await cache.addAll([...new Set(files)].map((url) => new Request(url, { cache: 'reload' })));
+        await cache.put(shell, response);
         await self.skipWaiting();
     })());
 });
@@ -258,7 +167,8 @@ self.addEventListener('activate', (event) => {
     event.waitUntil(
         caches.keys()
             .then((keys) => Promise.all(
-                keys.filter((key) => key !== CACHE_NAME).map((key) => caches.delete(key))
+                keys.filter((key) => key !== CACHE_NAME && /^(?:da-shell-|da_v[\d_]+(?:-shell)?$|^da_v[\d_]+-shell)/.test(key))
+                    .map((key) => caches.delete(key))
             ))
             .then(() => self.clients.claim())
     );
@@ -395,57 +305,40 @@ self.addEventListener('fetch', (event) => {
         return;
     }
     if (isSheduleMaxDataRequest(url)) {
-        event.respondWith(networkFirstWithTimeout(request, SHEDULE_MAX_NETWORK_TIMEOUT_MS));
+        event.respondWith(networkFirstWithTimeout(request, SHEDULE_MAX_NETWORK_TIMEOUT_MS, { event }));
         return;
     }
     if (url.origin !== self.location.origin) return;
 
-    if (isAppShellModuleRequest(url.pathname)) {
-        event.respondWith(networkFirstWithTimeout(request, CRITICAL_MODULE_NETWORK_TIMEOUT_MS));
-        return;
-    }
-
-    if (isInstructionsModuleRequest(url.pathname)) {
-        event.respondWith(networkFirstWithTimeout(request, CRITICAL_MODULE_NETWORK_TIMEOUT_MS));
-        return;
-    }
-
-    if (isProfileModuleRequest(url.pathname)) {
-        event.respondWith(networkFirstWithTimeout(request, CRITICAL_MODULE_NETWORK_TIMEOUT_MS));
-        return;
-    }
-
-    if (isSubscriptionModuleRequest(url.pathname)) {
-        event.respondWith(networkFirstWithTimeout(request, CRITICAL_MODULE_NETWORK_TIMEOUT_MS));
-        return;
-    }
-
-    if (isSheduleMaxModuleRequest(url.pathname)) {
-        event.respondWith(staleWhileRevalidate(request));
-        return;
-    }
-
-    if (isReleaseNotesRequest(url.pathname) || isTrainUidsRequest(url.pathname)) {
-        event.respondWith(staleWhileRevalidate(request));
-        return;
-    }
-
-    if (isAppShellRequest(url.pathname, request.mode)) {
-        event.respondWith(networkFirstWithTimeout(request, NAVIGATE_NETWORK_TIMEOUT_MS, { allowNavigateFallback: true }));
-        return;
-    }
-
-    if (isDepotCatalogJsonRequest(url.pathname)) {
-        event.respondWith(networkFirstWithTimeout(request, CRITICAL_MODULE_NETWORK_TIMEOUT_MS));
+    if (isAppShellRequest(url)) {
+        event.respondWith((async () => {
+            const cache = await caches.open(CACHE_NAME);
+            return await matchNavigationFallback(cache) || fetch(request);
+        })());
         return;
     }
 
     if (isVersionedStaticRequest(url)) {
-        event.respondWith(cacheFirst(request, { revalidateOnHit: false }));
+        event.respondWith(cacheFirst(request));
+        return;
+    }
+
+    if (isSheduleMaxModuleRequest(url.pathname)) {
+        event.respondWith(staleWhileRevalidate(request, event));
+        return;
+    }
+
+    if (isReleaseNotesRequest(url.pathname) || isTrainUidsRequest(url.pathname)) {
+        event.respondWith(staleWhileRevalidate(request, event));
+        return;
+    }
+
+    if (isDepotCatalogJsonRequest(url.pathname)) {
+        event.respondWith(networkFirstWithTimeout(request, CRITICAL_MODULE_NETWORK_TIMEOUT_MS, { event }));
         return;
     }
 
     if (isSameOriginStaticAsset(url.pathname)) {
-        event.respondWith(staleWhileRevalidate(request));
+        event.respondWith(staleWhileRevalidate(request, event));
     }
 });
