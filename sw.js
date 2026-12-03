@@ -1,5 +1,5 @@
 // Service Worker v6.0.0 da_v6_0_0 (network-first shell + query-aware cache)
-const CACHE_NAME = 'da_v6_0_0';
+const CACHE_NAME = 'da_v6_0_0-shell.1';
 const NAVIGATE_NETWORK_TIMEOUT_MS = 2800;
 const CRITICAL_MODULE_NETWORK_TIMEOUT_MS = 3000;
 const APP_SHELL_NETWORK_TIMEOUT_MS = 1200;
@@ -7,9 +7,9 @@ const SHEDULE_MAX_NETWORK_TIMEOUT_MS = 9000;
 const NOTIFICATION_ICON = './assets/app-icon.png';
 
 async function matchNavigationFallback(cache) {
-    return cache.match('./index.html')
-        || cache.match('index.html')
-        || cache.match('./')
+    return await cache.match('./index.html')
+        || await cache.match('index.html')
+        || await cache.match('./')
         || cache.match('/');
 }
 
@@ -165,7 +165,10 @@ async function networkFirstWithTimeout(request, timeoutMs, options = {}) {
     const timer = setTimeout(() => controller.abort(), ms);
 
     try {
-        const response = await fetch(request, { signal: controller.signal });
+        const response = await fetch(request, {
+            signal: controller.signal,
+            ...(allowNavigateFallback ? { cache: 'no-store' } : {}),
+        });
         clearTimeout(timer);
         if (response && response.ok) {
             cache.put(request, response.clone());
@@ -240,8 +243,15 @@ async function cacheFirst(request, { revalidateOnHit = false } = {}) {
     }
 }
 
-self.addEventListener('install', () => {
-    self.skipWaiting();
+self.addEventListener('install', (event) => {
+    event.waitUntil((async () => {
+        const cache = await caches.open(CACHE_NAME);
+        const shell = new Request(new URL('index.html', self.registration.scope), {
+            cache: 'no-store',
+        });
+        await cache.add(shell);
+        await self.skipWaiting();
+    })());
 });
 
 self.addEventListener('activate', (event) => {
