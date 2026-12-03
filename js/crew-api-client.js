@@ -178,7 +178,7 @@
             });
             tx.oncomplete = () => {
                 db.close();
-                global.setNetworkStatus?.('offline');
+                if (global.navigator?.onLine === false) global.setNetworkStatus?.('offline');
                 resolve();
             };
             tx.onerror = () => { db.close(); reject(tx.error); };
@@ -1322,7 +1322,7 @@
         bindCrewBackgroundVisibilityGuard();
         void bootstrapCrewSessionAnchor();
         void hasPendingChanges().then((pending) => {
-            if (pending) global.setNetworkStatus?.('offline');
+            if (pending && global.navigator?.onLine === false) global.setNetworkStatus?.('offline');
         });
     }
 

@@ -1,9 +1,9 @@
-// Service Worker v5.9.23 da_v5_9_23 (network-first shell + query-aware cache)
-const CACHE_NAME = 'da_v5_9_23';
+// Service Worker v6.0.0 da_v6_0_0 (network-first shell + query-aware cache)
+const CACHE_NAME = 'da_v6_0_0';
 const NAVIGATE_NETWORK_TIMEOUT_MS = 2800;
 const CRITICAL_MODULE_NETWORK_TIMEOUT_MS = 3000;
 const APP_SHELL_NETWORK_TIMEOUT_MS = 1200;
-const SHEDULE_MAX_NETWORK_TIMEOUT_MS = 3000;
+const SHEDULE_MAX_NETWORK_TIMEOUT_MS = 9000;
 const NOTIFICATION_ICON = './assets/app-icon.png';
 
 async function matchNavigationFallback(cache) {

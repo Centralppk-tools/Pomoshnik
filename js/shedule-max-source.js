@@ -41,8 +41,10 @@
     const trainStopsMem = Object.create(null);
     const dayBundleMem = Object.create(null);
     const dayBundleInflight = Object.create(null);
-    const dayStopsBundleUnavailable = Object.create(null);
+    const STOPS_BUNDLE_RETRY_MS = 30000;
+    const dayStopsBundleRetryAt = Object.create(null);
     const FETCH_TIMEOUT_MS = 4500;
+    const BOARD_FETCH_TIMEOUT_MS = 12000;
     const BUNDLE_FETCH_TIMEOUT_MS = 60000;
     const STOPS_BUNDLE_SWR_MS = 3 * 60 * 60 * 1000;
     const TRAINS_STOPS_SYNC_KEY = 'trains-stops';
@@ -89,7 +91,24 @@
         const want = String(date || '').trim().slice(0, 10);
         if (!want) return true;
         const got = String(payload?.date || payload?.scheduleDate || '').trim().slice(0, 10);
-        return !got || got === want;
+        if (!got || got === want) return true;
+        const serviceDay = Date.parse(got);
+        const requestedDay = Date.parse(want);
+        if (!Number.isFinite(serviceDay) || Math.abs(requestedDay - serviceDay) !== 86400000) return false;
+
+        const stops = Array.isArray(payload?.stops) ? payload.stops : [];
+        const times = stops.flatMap((stop) => [
+            stop?.arr || stop?.arrival,
+            stop?.dep || stop?.departure,
+        ]).filter(Boolean);
+        if (times.some((time) => String(time).slice(0, 10) === want)) return true;
+
+        // A clock-only itinerary can continue into the day after its service date.
+        if (requestedDay < serviceDay) return false;
+        const clocks = [payload?.depTime || payload?.startTime, ...times,
+            payload?.arrTime || payload?.finishTime].map(clockHms).filter(Boolean);
+        return clocks.some((clock, i) => i > 0 && clock < clocks[i - 1]
+            && clocks[i - 1] >= '18:00' && clock < '06:00');
     }
 
     function normalizeStopLoadError(err, fallbackCode = 'FETCH_FAILED') {
@@ -266,10 +285,11 @@
 
     function isStopsBundleV1(bundle) {
         if (!bundle || typeof bundle !== 'object' || Array.isArray(bundle)) return false;
-        if (bundle.format === 'stops_bundle_v1') return true;
-        const hasTrains = bundle.trains && typeof bundle.trains === 'object' && !Array.isArray(bundle.trains);
-        const hasById = bundle.byScheduleId && typeof bundle.byScheduleId === 'object' && !Array.isArray(bundle.byScheduleId);
-        return bundle.ok !== false && (hasTrains || hasById);
+        if (bundle.ok === false) return false;
+        const indexes = bundle.format === 'stops_bundle_v1'
+            ? [bundle.threadsByTrainNumber, bundle.threadsByScheduleId, bundle.trains, bundle.byScheduleId]
+            : [bundle.trains, bundle.byScheduleId];
+        return indexes.some((index) => index && typeof index === 'object' && !Array.isArray(index));
     }
 
     function trainNumberCandidates(number) {
@@ -468,7 +488,7 @@
 
     function scheduleStopsBundleBackgroundRevalidate(key, oldBundle) {
         const online = typeof navigator === 'undefined' || navigator.onLine !== false;
-        if (!online || dayBundleInflight[key]) return;
+        if (!online || dayBundleInflight[key] || dayStopsBundleRetryAt[key] > Date.now()) return;
         void fetchDayStopsBundleFromNetwork(key, {
             fresh: false,
             background: true,
@@ -487,26 +507,24 @@
                 showSyncIndicator: true,
             });
         }
-        if (dayStopsBundleUnavailable[key]) return null;
-
         const today = todayIsoLocal();
         const isPastDay = key < today;
-        let cached = await resolveStopsBundleFromCaches(key);
+        const cached = await resolveStopsBundleFromCaches(key);
 
-        if (isPastDay) {
-            return cached;
-        }
+        const retryAt = dayStopsBundleRetryAt[key];
+        if (isPastDay && cached && !retryAt) return cached;
 
         if (isStopsBundleV1(cached)) {
             const cachedAt = Number(cached.cachedAt) || 0;
             const stale = Date.now() - cachedAt > STOPS_BUNDLE_SWR_MS;
-            if (stale) {
+            if (stale || retryAt) {
                 scheduleStopsBundleBackgroundRevalidate(key, cached);
             }
             return cached;
         }
 
         if (dayBundleInflight[key]) return dayBundleInflight[key];
+        if (retryAt > Date.now() || global.navigator?.onLine === false) return null;
         const loadMissingBundle = ({ signal } = {}) => fetchDayStopsBundleFromNetwork(key, {
             fresh: false,
             background: false,
@@ -557,7 +575,7 @@
         const showSyncIndicator = opts.showSyncIndicator !== false;
         if (dayBundleInflight[key]) return dayBundleInflight[key];
         const urls = stopsBundleUrls(key, fresh);
-        if (!urls.length) return Promise.resolve(null);
+        if (!urls.length) return resolveStopsBundleFromCaches(key);
 
         dayBundleInflight[key] = (async () => {
             let indicatorArmed = false;
@@ -579,32 +597,22 @@
                         const contentChanged = String(oldBundle?.updatedAt || oldBundle?.updated_at || '')
                             !== String(payload.updatedAt || payload.updated_at || '');
                         applyStopsBundleToCaches(key, payload, oldBundle, contentChanged);
-                        delete dayStopsBundleUnavailable[key];
+                        delete dayStopsBundleRetryAt[key];
+                        if (global.navigator?.onLine !== false) global.confirmNetworkOnline?.();
                         return dayBundleMem[key] || payload;
                     } catch (err) {
                         if (err?.name === 'AbortError') throw err;
                         lastErr = err;
                     }
                 }
-                if (!background) {
-                    if (lastErr?.code !== 'TIMEOUT') {
-                        dayStopsBundleUnavailable[key] = true;
-                    }
-                    if (lastErr && lastErr?.code !== 'NOT_FOUND') {
-                        console.warn('[shedule-max] day bundle miss', key, lastErr?.code || lastErr?.message);
-                    }
+                dayStopsBundleRetryAt[key] = Date.now() + STOPS_BUNDLE_RETRY_MS;
+                if (!background && lastErr?.code !== 'NOT_FOUND') {
+                    console.warn('[shedule-max] day bundle miss', key, lastErr?.code || lastErr?.message || 'INVALID_BUNDLE');
                 }
-                return background ? (dayBundleMem[key] || null) : null;
+                return resolveStopsBundleFromCaches(key);
             } catch (err) {
-                if (!background && err?.name !== 'AbortError') {
-                    if (err?.code !== 'TIMEOUT') {
-                        dayStopsBundleUnavailable[key] = true;
-                    }
-                    if (err?.code !== 'NOT_FOUND') {
-                        console.warn('[shedule-max] day bundle miss', key, err?.code || err?.message);
-                    }
-                }
-                return background ? (dayBundleMem[key] || null) : null;
+                if (err?.name !== 'AbortError') throw err;
+                return null;
             } finally {
                 if (indicatorArmed) releaseTrainsStopsSyncIndicator();
             }
@@ -612,6 +620,11 @@
             delete dayBundleInflight[key];
         });
         return dayBundleInflight[key];
+    }
+
+    function isDayStopsBundleUnavailable(day) {
+        const key = String(day || '').trim().slice(0, 10);
+        return dayStopsBundleRetryAt[key] > Date.now() && !isStopsBundleV1(dayBundleMem[key]);
     }
 
     async function dayStopsBundleAvailable(day, fresh) {
@@ -750,7 +763,7 @@
         const stops = raw.map((stop, index) => {
             const skipped = isSkipStop(stop, index, raw.length);
             const title = String(stop?.name || 'Станция');
-            const expanded = expandRepeatedHalt(stop?.arr, stop?.dep, {
+            const expanded = expandRepeatedHalt(stop?.arr || stop?.arrival, stop?.dep || stop?.departure, {
                 skip: skipped,
                 first: index === 0,
                 last: raw.length > 1 && index === raw.length - 1,
@@ -967,10 +980,15 @@
             const cached = await readCachedJson(url);
             if (cached) return cached;
         }
-        return readJson(url, FETCH_TIMEOUT_MS, {
+        const payload = await readJson(url, BOARD_FETCH_TIMEOUT_MS, {
             fresh: forceRefresh,
             signal: options.signal,
         });
+        if (global.navigator?.onLine !== false
+            && DIRS.some((direction) => trainsFromBoardPayload(payload, direction).length)) {
+            global.confirmNetworkOnline?.();
+        }
+        return payload;
     }
 
     function mapBoardTrains(payload, date, direction) {
@@ -1164,7 +1182,6 @@
         const day = String(date || '').trim();
         const candidates = trainNumberCandidates(trainNumber);
         if (!day || !candidates.length) return null;
-        if (dayStopsBundleUnavailable[day]) return null;
         const cleanUid = String(uid || '').trim();
         if (cleanUid && isStopsBundleV1(dayBundleMem[day])) {
             const byId = dayBundleMem[day].threadsByScheduleId || dayBundleMem[day].byScheduleId || {};
@@ -1201,7 +1218,6 @@
         const day = String(date || '').trim();
         const candidates = trainNumberCandidates(trainNumber);
         if (!day || !candidates.length) return [];
-        if (dayStopsBundleUnavailable[day]) return [];
         if (isStopsBundleV1(dayBundleMem[day])) {
             const rawMatches = collectThreadsFromBundle(dayBundleMem[day], trainNumber);
             const mapped = [];
@@ -1222,7 +1238,6 @@
         const { number, uid } = threadLookupKeys(trainData);
         const byNumber = lookupStopsByTrain(day, number, uid);
         if (byNumber) return byNumber;
-        if (dayStopsBundleUnavailable[day]) return null;
         const mem = trainStopsMem[trainStopsKey(day, number)];
         if (mem && stopPayloadMatchesDate(mem, day)) return threadFromPayload(mem, number, date);
         return null;
@@ -1280,17 +1295,7 @@
         const num = normalizeTrainKey(number);
         const candidates = trainNumberCandidates(number);
 
-        if (bypassCache) {
-            delete trainStopsMem[key];
-            candidates.forEach((cand) => {
-                delete trainStopsMem[trainStopsKey(day, cand)];
-                try {
-                    global.localStorage?.removeItem(routeStopStorageKey(day, cand));
-                } catch {
-                    /* ignore */
-                }
-            });
-        } else if (trainStopsMem[key] && !fresh) {
+        if (trainStopsMem[key] && !fresh) {
             if (stopsPayloadHasMiddleClocks(trainStopsMem[key])) {
                 return trainStopsMem[key];
             }
@@ -1330,7 +1335,7 @@
             if (!fromBundle) return null;
             const stored = tryStore(fromBundle);
             const resolvedNum = normalizeTrainKey(fromBundle.trainNumber || '');
-            if (resolvedNum && resolvedNum !== num) {
+            if (stored && resolvedNum && resolvedNum !== num) {
                 const resolvedKey = trainStopsKey(day, resolvedNum);
                 if (resolvedKey) rememberStopsPayload(resolvedKey, '', fromBundle);
             }
@@ -1341,14 +1346,7 @@
         const bundleStored = await storeFromBundle();
         if (bundleStored) return bundleStored;
 
-        if (dayStopsBundleUnavailable[day] && !fresh && !bypassCache) {
-            return null;
-        }
-
-        if (bypassCache) {
-            if (dayStopsBundleUnavailable[day]) {
-                return null;
-            }
+        if (bypassCache && !isDayStopsBundleUnavailable(day)) {
             const err = new Error(`Поезд ${num} не найден на сервере (${day})`);
             err.code = 'NOT_FOUND';
             throw err;
@@ -1389,7 +1387,7 @@
         Object.keys(trainStopsMem).forEach((k) => { delete trainStopsMem[k]; });
         Object.keys(dayBundleMem).forEach((k) => { delete dayBundleMem[k]; });
         Object.keys(dayBundleInflight).forEach((k) => { delete dayBundleInflight[k]; });
-        Object.keys(dayStopsBundleUnavailable).forEach((k) => { delete dayStopsBundleUnavailable[k]; });
+        Object.keys(dayStopsBundleRetryAt).forEach((k) => { delete dayStopsBundleRetryAt[k]; });
     }
 
     async function clearCacheStopsFromCacheStorage() {
@@ -1464,10 +1462,7 @@
         lookupAllStopsByTrain,
         loadTrainStops,
         dayStopsBundleAvailable,
-        isDayStopsBundleUnavailable(day) {
-            const key = String(day || '').trim().slice(0, 10);
-            return Boolean(key && dayStopsBundleUnavailable[key]);
-        },
+        isDayStopsBundleUnavailable,
         stopsPayloadHasMiddleClocks,
         hydrateDayStopsCacheOnly,
         prefetchDayStops: hydrateDayStopsCacheOnly,
