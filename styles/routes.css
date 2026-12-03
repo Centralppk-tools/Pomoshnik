@@ -4049,7 +4049,8 @@
 .route-mark-divider__line {
     flex: 1;
     height: 1px;
-    background: var(--border-subtle, rgba(148, 163, 184, 0.25));
+    background: var(--text-muted, #64748b);
+    opacity: 0.6;
 }
 
 .route-mark-divider__label {
@@ -4074,37 +4075,26 @@
     line-height: 1.35;
 }
 
-.route-mark-card--consist {
-    border-style: solid;
-    border-color: rgba(56, 189, 248, 0.32);
-    background: rgba(56, 189, 248, 0.09);
-}
-
-.route-mark-card--take {
-    border-color: rgba(16, 185, 129, 0.38);
-    background: rgba(16, 185, 129, 0.09);
-}
-
-.route-mark-card--prepare {
-    border-color: rgba(245, 158, 11, 0.38);
-    background: rgba(245, 158, 11, 0.09);
-}
-
+.route-mark-card--consist,
+.route-mark-card--take,
 .route-mark-card--handover {
-    border-color: rgba(168, 85, 247, 0.38);
-    background: rgba(168, 85, 247, 0.09);
+    --route-mark-color: #0ea5a4;
 }
 
-.route-mark-card--passenger {
-    border-color: rgba(99, 102, 241, 0.35);
-    background: rgba(99, 102, 241, 0.09);
-}
-
+.route-mark-card--prepare,
 .route-mark-card--depot,
+.route-mark-card--passenger {
+    --route-mark-color: #3b82f6;
+}
+
 .route-mark-card--lunch,
 .route-mark-card--reserve {
-    border-color: rgba(148, 163, 184, 0.32);
-    background: rgba(148, 163, 184, 0.08);
+    --route-mark-color: #b7791f;
+}
+
+.route-mark-card {
+    border-style: solid;
+    border-inline-start: 3px solid var(--route-mark-color, #64748b);
 }
 
 .route-mark-card__row {
@@ -4114,9 +4104,19 @@
 }
 
 .route-mark-card__icon {
+    display: grid;
+    place-items: center;
+    width: 26px;
+    height: 26px;
     flex-shrink: 0;
-    font-size: 14px;
-    line-height: 1;
+    color: var(--route-mark-color, #64748b);
+    border-radius: 6px;
+    background: color-mix(in srgb, currentColor 12%, transparent);
+}
+
+.route-mark-card__icon svg {
+    width: 17px;
+    height: 17px;
 }
 
 .route-mark-card__text {

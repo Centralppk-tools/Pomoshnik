@@ -221,11 +221,15 @@
     }
 
     function shortStationTitle(title) {
-        const t = String(title || '').trim();
-        if (!t) return '';
-        if (/[→\-–—−]/.test(t)) return t.length > 22 ? `${t.slice(0, 21)}…` : t;
-        if (/^москва\b/i.test(t) && /ярослав/i.test(t)) return 'Москва Яр.';
-        return t.length > 22 ? `${t.slice(0, 21)}…` : t;
+        const text = String(title || '').trim();
+        if (!text) return '';
+        if (/^москва(?=$|[\s(–—-])/i.test(text)) {
+            if (/ярослав/i.test(text)) return 'Москва Яр.';
+            if (/киевск/i.test(text)) return 'Москва Киев.';
+            if (/курск/i.test(text)) return 'Москва Кур.';
+        }
+        const station = text.replace(/\s*\(г\.\s*[^()]+\)\s*$/i, '').trim();
+        return station.length > 22 ? `${station.slice(0, 21)}…` : station;
     }
 
     function kmKey(km) {
