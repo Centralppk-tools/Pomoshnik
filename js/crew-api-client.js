@@ -215,14 +215,25 @@
         'cppk_shift_templates_session_at',
         'da_route_updated_at'
     ]);
+    const REFERENCE_LOCAL_STORAGE_PREFIXES = [
+        'cppk_spr_cache_v2_',
+        'cppk_trains_local_cache_',
+        'cppk_calendar_local_routes_',
+        'cppk_shift_templates_bundle_',
+        'cppk_shift_templates_session_at_',
+        'da_route_updated_at_',
+        'da_catalog_meta_version_',
+        'da_depot_config_v1_',
+        'da_route_stop_v1:',
+    ];
     const CLOUD_DUMP_LS_MAX_VALUE_CHARS = 512 * 1024;
 
     function shouldSkipLocalStorageKeyForCloudDump(key) {
         if (!key || key.startsWith('__')) return true;
         if (key === 'da_auth_jwt' || key === 'rzd_users') return true;
         if (REFERENCE_LOCAL_STORAGE_KEYS.has(key)) return true;
-        if (key.startsWith('da_route_stop_v1:')) return true;
-        if (key.endsWith('_trainThreadsCache') || key.endsWith('_stationScheduleCache')) return true;
+        if (REFERENCE_LOCAL_STORAGE_PREFIXES.some((prefix) => key.startsWith(prefix))) return true;
+        if (/(?:^|_)trainThreadsCache(?:_|$)|(?:^|_)stationScheduleCache(?:_|$)/.test(key)) return true;
         if (key.startsWith('stops_') || key.startsWith('train_') || key.startsWith('route_')) return true;
         if (/schedule_cache/i.test(key) || /thread_/i.test(key)) return true;
         if (key.startsWith('cache_')) return true;
@@ -415,8 +426,18 @@
         throw err;
     }
 
-    function shouldForceAuthLockFromResponse(err) {
+    function isTransientServerOrNetworkError(err) {
         if (!err) return false;
+        if (err.code === 'TIMEOUT' || err.message === 'request_timeout' || err.message === 'crew_bg_sync_timeout') {
+            return true;
+        }
+        if (err.name === 'AbortError' || err instanceof TypeError) return true;
+        const status = Number(err.status);
+        return status === 500 || status === 502 || status === 503 || status === 504;
+    }
+
+    function shouldForceAuthLockFromResponse(err) {
+        if (!err || isTransientServerOrNetworkError(err)) return false;
         const status = err.status;
         const code = String((err.payload && err.payload.error) || err.message || '').trim();
         if (status === 401) return true;
@@ -538,7 +559,7 @@
             return;
         }
         const { enabled } = cfg();
-        if (!enabled || !hooks.getSyncUserId?.()) {
+        if (!enabled || !resolveSyncUserIdFromSession()) {
             scheduleCrewSessionRefresh();
             return;
         }
@@ -616,12 +637,11 @@
         requireJwtOrLockApp();
         const syncUserId = resolveSyncUserIdFromSession();
         if (!syncUserId) {
-            forceAuthLock();
-            const err = new Error('missing_token');
-            err.status = 401;
+            const err = new Error('missing_sync_user_id');
+            err.code = 'missing_sync_user_id';
             err.payload = {
                 error: 'missing_sync_user_id',
-                message: 'Нет привязки аккаунта. Войдите снова.',
+                message: 'Нет привязки аккаунта.',
             };
             throw err;
         }
@@ -832,6 +852,17 @@
         const res = await apiFetch('/api/v1/profile', { method: 'POST', body: data });
         await idbPutMetaScoped('profile_pending', null);
         return res;
+    }
+
+    async function updateProfileDepot(depotId) {
+        const nextDepot = String(depotId || '').trim().toLowerCase();
+        if (!nextDepot) {
+            throw new Error('invalid_depot_id');
+        }
+        return apiFetch('/api/v1/profile/depot', {
+            method: 'PATCH',
+            body: { depot_id: nextDepot },
+        });
     }
 
     async function clearShiftQueueAll() {
@@ -1307,6 +1338,7 @@
         profileAnalytics,
         deleteShift,
         updateProfile,
+        updateProfileDepot,
         postToWall,
         fetchWallComments,
         postWallComment,

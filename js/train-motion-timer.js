@@ -45,7 +45,7 @@
         let text = String(title || '').trim();
         text = text.replace(/\s*\([^)]*\)\s*/g, ' ').replace(/\s+/g, ' ').trim();
         if (!text) return '—';
-        const first = text.split(/[\s,–—-]/)[0] || text;
+        const first = text.split(/[\s,–—]/)[0] || text;
         const limit = Math.max(3, Number(maxLen) || 9);
         if (first.length <= limit) return first;
         return first.slice(0, limit);
@@ -345,8 +345,10 @@
             if (!arrDt) return null;
             const rem = arrDt.getTime() - nowDate.getTime();
             const overdue = rem < 0;
+            const absRem = Math.abs(rem);
+            const timeText = absRem >= MS_HOUR ? formatHourMinRu(absRem) : formatMmSs(absRem);
             return {
-                text: `В пути ${formatMmSs(Math.abs(rem))}`,
+                text: `В пути ${timeText}`,
                 accent: accentFromRemainingMs(rem, overdue),
             };
         }
@@ -635,7 +637,9 @@
             const rem = arrDt.getTime() - nowDate.getTime();
             const travelEl = document.querySelector(`.route-live-travel[data-train-index="${idx}"]`);
             if (travelEl) {
-                const baseText = `В пути: ${formatMmSs(Math.max(0, rem))}`;
+                const remMs = Math.max(0, rem);
+                const remText = remMs >= MS_HOUR ? formatTurnaroundRemainingRu(remMs) : formatMmSs(remMs);
+                const baseText = `В пути: ${remText}`;
                 if (btState?.nextPoint) {
                     const warn = btState.nextPoint.remainingMs <= BRAKE_TRANSIT_WARN_MS;
                     travelEl.innerHTML = `${baseText}<span class="route-live-pt${warn ? ' is-warn' : ''}"> · до ПТ ${formatMmSs(btState.nextPoint.remainingMs)}</span>`;

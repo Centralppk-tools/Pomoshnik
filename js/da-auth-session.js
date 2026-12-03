@@ -94,6 +94,10 @@
         } else if (role) {
             try { global.localStorage.setItem('depotPosition', 'assistant'); } catch (_) { /* */ }
         }
+        const depotId = String(user.depot_id || '').trim().toLowerCase();
+        if (depotId) {
+            try { global.localStorage.setItem('da_active_depot_id', depotId); } catch (_) { /* */ }
+        }
     }
 
     function authHeaders() {
@@ -330,6 +334,8 @@
         if (err.code === 'TIMEOUT' || err.message === 'request_timeout') return true;
         if (err.name === 'AbortError') return true;
         if (err instanceof TypeError) return true;
+        const status = Number(err.status);
+        if (status === 500 || status === 502 || status === 503 || status === 504) return true;
         return false;
     }
 
@@ -345,8 +351,15 @@
         }
         fetchMeInflight = (async () => {
             try {
+                const prevDepot = String(getStoredUser()?.depot_id || '').trim().toLowerCase();
                 const data = await authFetch('/api/auth/me', { method: 'GET' });
-                if (data?.user) persistSession(getJwt(), data.user);
+                if (data?.user) {
+                    persistSession(getJwt(), data.user);
+                    const nextDepot = String(data.user.depot_id || '').trim().toLowerCase();
+                    if (nextDepot && nextDepot !== prevDepot && typeof global.onDepotChanged === 'function') {
+                        void global.onDepotChanged(nextDepot);
+                    }
+                }
                 fetchMeLastAt = Date.now();
                 return data;
             } catch (err) {

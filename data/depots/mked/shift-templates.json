@@ -284,7 +284,8 @@
           "endTime": "20:10",
           "workHours": "12:00",
           "nightHours": "0:00",
-          "lunch": "12:45-14:05 **"
+          "lunch": "12:45-14:05 **",
+          "endPlace": "Мкур"
         },
         {
           "date": "пн-чт",
@@ -1799,7 +1800,8 @@
           "endTime": "20:10",
           "workHours": "12:00",
           "nightHours": "0:00",
-          "lunch": "12:45-14:05 **"
+          "lunch": "12:45-14:05 **",
+          "endPlace": "Мкур"
         },
         {
           "date": "пт",
@@ -3436,7 +3438,8 @@
           "endTime": "20:10",
           "workHours": "12:00",
           "nightHours": "0:00",
-          "lunch": "12:45-14:05 **"
+          "lunch": "12:45-14:05 **",
+          "endPlace": "Мкур"
         },
         {
           "date": "сб",
@@ -5050,7 +5053,8 @@
           "endTime": "20:10",
           "workHours": "12:00",
           "nightHours": "0:00",
-          "lunch": "12:45-14:05 **"
+          "lunch": "12:45-14:05 **",
+          "endPlace": "Мкур"
         },
         {
           "date": "вс",
@@ -6700,7 +6704,8 @@
       "endTime": "20:10",
       "workHours": "12:00",
       "nightHours": "0:00",
-      "lunch": "12:45-14:05 **"
+      "lunch": "12:45-14:05 **",
+      "endPlace": "Мкур"
     },
     {
       "date": "пн-чт",
@@ -8215,7 +8220,8 @@
       "endTime": "20:10",
       "workHours": "12:00",
       "nightHours": "0:00",
-      "lunch": "12:45-14:05 **"
+      "lunch": "12:45-14:05 **",
+      "endPlace": "Мкур"
     },
     {
       "date": "пт",
@@ -9852,7 +9858,8 @@
       "endTime": "20:10",
       "workHours": "12:00",
       "nightHours": "0:00",
-      "lunch": "12:45-14:05 **"
+      "lunch": "12:45-14:05 **",
+      "endPlace": "Мкур"
     },
     {
       "date": "сб",
@@ -11466,7 +11473,8 @@
       "endTime": "20:10",
       "workHours": "12:00",
       "nightHours": "0:00",
-      "lunch": "12:45-14:05 **"
+      "lunch": "12:45-14:05 **",
+      "endPlace": "Мкур"
     },
     {
       "date": "вс",

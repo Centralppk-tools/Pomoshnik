@@ -126,6 +126,10 @@
 
     function isMoscowYarTerminal(title) {
         const t = normalizeStationTitle(title);
+        const kws = global.DA_DEPOT_CONFIG?.flightMap?.terminalKeywords;
+        if (Array.isArray(kws) && kws.length) {
+            return kws.some((kw) => t.includes(normalizeStationTitle(kw)));
+        }
         return t.includes('москва') || t.includes('ярослав');
     }
 
@@ -304,13 +308,15 @@
         });
 
         const stopKms = [...byKm.values()].map((e) => e.km);
+        if (!stopKms.length) return [];
         let minK = Math.min(...stopKms);
         let maxK = Math.max(...stopKms);
         minK = Math.max(profile.kmMin ?? 0, minK - 0.35);
         maxK = Math.min(profile.kmMax ?? 200, maxK + 0.35);
 
+        const defBranch = global.DA_DEPOT_CONFIG?.flightMap?.defaultBranch || 'msk-myt';
         (profile.brakeMarks || []).forEach((b) => {
-            if (b.branch && b.branch !== 'msk-myt') return;
+            if (b.branch && b.branch !== defBranch) return;
             if (b.km < minK - 0.5 || b.km > maxK + 0.5) return;
             putRouteEvent(byKm, {
                 km: b.km,
@@ -650,7 +656,7 @@
     function buildShortRouteTitle(fullTitle) {
         const raw = String(fullTitle || '').trim();
         if (!raw) return '';
-        const parts = raw.split(/\s*[→\-–—−]\s*/).map((p) => p.trim()).filter(Boolean);
+        const parts = raw.split(/\s*(?:→|—|–|−)\s*|\s+-\s+/).map((p) => p.trim()).filter(Boolean);
         if (parts.length >= 2) {
             const from = shortStationTitle(parts[0]);
             const to = shortStationTitle(parts[parts.length - 1]);
@@ -954,8 +960,9 @@
         rememberRouteContext(ctx);
         const activePath = resolveActivePathNum(ctx);
         const profile = pickProfile(displayStops, getChainage, activePath);
+        const depotTitle = global.DA_DEPOT_CONFIG?.shortTitle || 'МЯЭД';
         if (headSection) headSection.textContent = 'Полётная карта';
-        if (headMeta) headMeta.textContent = `Путь ${pathRoman(activePath)} · МЯЭД`;
+        if (headMeta) headMeta.textContent = `Путь ${pathRoman(activePath)} · ${depotTitle}`;
 
         syncHeaderPathBar(ctx);
 
@@ -964,7 +971,7 @@
             const yar = isYaroslavskoyeRoute(displayStops, getChainage);
             const warnText = yar && !isPathSelectable(activePath, displayStops)
                 ? `Путь ${pathRoman} не действует на этом маршруте. Выберите другой путь в шапке.`
-                : 'Для этого направления пока нет загруженной полётной карты по МЯЭД. Станции как на «Расписании»; скорости появятся после привязки участка.';
+                : `Для этого направления пока нет загруженной полётной карты по ${depotTitle}. Станции как на «Расписании»; скорости появятся после привязки участка.`;
             root.innerHTML = `
                 <p class="flight-map__warn">${escapeText(warnText)}</p>
                 <div class="flight-map__ribbon" role="list">
@@ -1068,7 +1075,7 @@
     }
 
     global.DaFlightMap = {
-        speedLimitsRef: () => global.FLIGHT_SPEED_LIMITS,
+        speedLimitsRef: () => global.DA_DEPOT_CONFIG?.flightMap || global.FLIGHT_SPEED_LIMITS,
         pathDataStatus,
         defaultPathForRoute,
         resolveActivePathNum,

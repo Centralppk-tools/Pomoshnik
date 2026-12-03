@@ -3944,3 +3944,57 @@ button.da-time-pill:active {
     cursor: pointer;
 }
 
+/* === Маршрутные отметки в панели смены Календаря === */
+.shift-card__row--marks {
+    align-items: flex-start;
+}
+
+.shift-summary__marks-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+}
+
+.shift-mark-chip {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 8px;
+    border-radius: 7px;
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1.25;
+    border: 1px solid rgba(148, 163, 184, 0.3);
+    background: rgba(148, 163, 184, 0.12);
+    color: inherit;
+}
+
+.shift-mark-chip--consist {
+    border-color: rgba(56, 189, 248, 0.38);
+    background: rgba(56, 189, 248, 0.12);
+    color: #38bdf8;
+}
+
+.shift-mark-chip--take {
+    border-color: rgba(16, 185, 129, 0.4);
+    background: rgba(16, 185, 129, 0.12);
+    color: #34d399;
+}
+
+.shift-mark-chip--prepare {
+    border-color: rgba(245, 158, 11, 0.4);
+    background: rgba(245, 158, 11, 0.12);
+    color: #fbbf24;
+}
+
+.shift-mark-chip--handover {
+    border-color: rgba(168, 85, 247, 0.4);
+    background: rgba(168, 85, 247, 0.12);
+    color: #c084fc;
+}
+
+.shift-mark-chip--passenger {
+    border-color: rgba(99, 102, 241, 0.4);
+    background: rgba(99, 102, 241, 0.12);
+    color: #a5b4fc;
+}
+

@@ -35,7 +35,7 @@
         },
         schedule: {
             before: { chip: 'До отпр.', text: 'Отпр 05:10', hasPt: false, accent: 'muted' },
-            transit: { chip: 'В пути', text: 'Мытищи 03:15', hasPt: true, accent: 'muted' },
+            transit: { chip: 'В пути', text: 'Станция 03:15', hasPt: true, accent: 'muted' },
             dwell: { chip: 'Стоянка', text: 'Стоянка 00:30', hasPt: false, accent: 'dwell' },
         },
     };

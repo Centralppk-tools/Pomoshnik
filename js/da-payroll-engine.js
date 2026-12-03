@@ -2,7 +2,7 @@
  * Движок расчёта зарплаты (правила: DaPayrollRules, профиль: DaPayrollProfile).
  */
 (function (global) {
-    const rules = () => global.DaPayrollRules;
+    const rules = () => (global.DaPayrollRules?.getEffective ? global.DaPayrollRules.getEffective() : global.DaPayrollRules);
     const profileApi = () => global.DaPayrollProfile;
 
     function getRoleConfig(roleId) {
@@ -115,7 +115,7 @@
 
         if (kind === 'donor' || kind === 'medical' || kind === 'study' || kind === 'substitute' || kind === 'od') {
             let hours = workHours;
-            if (kind === 'od') hours = C.odExtraHours || 4;
+            if (kind === 'od') hours = C.odExtraHours ?? 4;
             const total = hourly > 0 ? hourly * hours : 0;
             return {
                 total: Math.round(total),
@@ -132,7 +132,7 @@
         if (kind === 'briefing' || kind === 'attendance') {
             const capHours = kind === 'attendance' ? Math.min(workHours, 2) : workHours;
             const base = capHours * chts;
-            const holidayExtra = holidayH > 0 ? holidayH * chts * (C.holidayPremium || 1) : 0;
+            const holidayExtra = holidayH > 0 ? holidayH * chts * (C.holidayPremium ?? 1) : 0;
             const subtotal = base + holidayExtra;
             return {
                 total: Math.round(subtotal),
@@ -142,7 +142,7 @@
 
         if (kind === 'to') {
             const base = workHours * chts;
-            const holidayExtra = holidayH > 0 ? holidayH * chts * (C.holidayPremium || 1) : 0;
+            const holidayExtra = holidayH > 0 ? holidayH * chts * (C.holidayPremium ?? 1) : 0;
             const subtotal = base + holidayExtra;
             return {
                 total: Math.round(subtotal),
@@ -151,14 +151,14 @@
         }
 
         const baseBare = workHours * chts;
-        const holidayExtra = holidayH > 0 ? holidayH * chts * (C.holidayPremium || 1) : 0;
-        const nightExtra = nightHours * chts * (C.nightPremium || 0.4);
+        const holidayExtra = holidayH > 0 ? holidayH * chts * (C.holidayPremium ?? 1) : 0;
+        const nightExtra = nightHours * chts * (C.nightPremium ?? 0.4);
         const percents = percentAddonsOnBase(baseBare, roleId, roleConfig, profile);
         let meals = 0;
         let intensity = 0;
         if (input.isWorkShift !== false && workHours > 0) {
-            meals = C.mealPerShift || 0;
-            if (input.mcdIntensity) intensity = C.mcdIntensityPerShift || 0;
+            meals = C.mealPerShift ?? 0;
+            if (input.mcdIntensity) intensity = C.mcdIntensityPerShift ?? 0;
         }
         const subtotal = baseBare + holidayExtra + nightExtra + percents.total + meals + intensity;
         const advanceEligible = subtotal - percents.premium;
@@ -200,15 +200,15 @@
         const C = rules()?.common || {};
         const chts = roleConfig.chts;
         const premium = effectivePremiumRate(roleConfig, profile);
-        const regional = C.regional || 0;
-        const harm = C.harm || 0;
+        const regional = C.regional ?? 0;
+        const harm = C.harm ?? 0;
         let classPct = 0;
         if (roleId === 'machinist' && roleConfig.qualificationClasses) {
             const cl = profile?.qualificationClass ?? 4;
             classPct = roleConfig.qualificationClasses[cl] || 0;
         }
-        const rightsN = Math.min(C.extraRightMax || 3, Math.max(0, profile?.extraRightsCount || 0));
-        const rightsPct = (C.extraRightEach || 0) * rightsN;
+        const rightsN = Math.min(C.extraRightMax ?? 3, Math.max(0, profile?.extraRightsCount || 0));
+        const rightsPct = (C.extraRightEach ?? 0) * rightsN;
         return chts * (1 + premium + regional + harm + classPct + rightsPct);
     }
 

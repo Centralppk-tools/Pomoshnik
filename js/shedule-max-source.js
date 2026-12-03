@@ -15,9 +15,25 @@
         return Boolean(s3Base()) && cfg().useDirectS3 === true;
     }
 
+    function isLocalDevHost() {
+        if (typeof global.AppDataSource?.isLocalDevHost === 'function') {
+            return global.AppDataSource.isLocalDevHost();
+        }
+        const host = String(global.location?.hostname || '');
+        return host === '127.0.0.1' || host === 'localhost';
+    }
+
+    function apiBaseUrl() {
+        return String(cfg().apiBaseUrl || '').trim().replace(/\/$/, '');
+    }
+
     function remoteStorageEnabled() {
         if (useDirectS3()) return true;
         return Boolean(global.DaCrewApi?.useCrewDataMirror?.() && global.DaCrewApi?.hasValidJwt?.());
+    }
+
+    function stopsBundleStorageEnabled() {
+        return remoteStorageEnabled() || isLocalDevHost() || Boolean(apiBaseUrl());
     }
 
     const dayStopsCache = Object.create(null);
@@ -27,13 +43,43 @@
     const dayBundleInflight = Object.create(null);
     const dayStopsBundleUnavailable = Object.create(null);
     const FETCH_TIMEOUT_MS = 4500;
-    const BUNDLE_FETCH_TIMEOUT_MS = 12000;
+    const BUNDLE_FETCH_TIMEOUT_MS = 60000;
     const STOPS_BUNDLE_SWR_MS = 3 * 60 * 60 * 1000;
     const TRAINS_STOPS_SYNC_KEY = 'trains-stops';
     const TRAINS_STOPS_SYNC_LABEL = 'Сверка ниток…';
-    const DAY_CACHE_NAME = 'da_shedulemax_tpl_v3';
+    const DAY_CACHE_NAME_PREFIX = 'da_shedulemax_tpl_v3';
+    const DAY_IDB_NAME_PREFIX = 'da_shedulemax_idb';
     const ROUTE_STOP_LS = 'da_route_stop_v1:';
     const ROUTE_UPDATED_LS = 'da_route_updated_at';
+
+    function activeDepotId() {
+        const raw = global.AppDataSource?.activeDepotId?.()
+            || global.DaAuthSession?.getStoredUser?.()?.depot_id
+            || cfg().depotId
+            || 'yaroslavl';
+        return String(raw || 'yaroslavl').trim().toLowerCase() || 'yaroslavl';
+    }
+
+    function depotDataPath(relPath) {
+        if (typeof global.AppDataSource?.depotRelPath === 'function') {
+            return global.AppDataSource.depotRelPath(relPath);
+        }
+        const depot = activeDepotId();
+        const clean = String(relPath || '').trim().replace(/^\.\//, '').replace(/^data\//, '');
+        return depot === 'yaroslavl' ? `data/${clean}` : `data/depots/${depot}/${clean}`;
+    }
+
+    function dayCacheName() {
+        return `${DAY_CACHE_NAME_PREFIX}_${activeDepotId()}`;
+    }
+
+    function dayIdbName() {
+        return `${DAY_IDB_NAME_PREFIX}_${activeDepotId()}`;
+    }
+
+    function routeUpdatedStorageKey() {
+        return `${ROUTE_UPDATED_LS}_${activeDepotId()}`;
+    }
 
     function stopPayloadFresh(payload) {
         return Boolean(payload && Array.isArray(payload.stops) && payload.stops.length > 0);
@@ -68,18 +114,36 @@
 
     function scheduleObjectPath(date) {
         const day = String(date || '').trim().slice(0, 10);
-        if (!day) return `data/cache_schedule/schedule_${weekdayTemplateId(date)}.json`;
-        return `data/cache_schedule/${dayToken(day)}.json`;
+        const rel = !day
+            ? `data/cache_schedule/schedule_${weekdayTemplateId(date)}.json`
+            : `data/cache_schedule/${dayToken(day)}.json`;
+        return depotDataPath(rel);
     }
 
     function dayStopsPath(date) {
         return '';
     }
 
+    function normalizeTrainKey(trainNumber) {
+        return String(trainNumber || '')
+            .replace(/[^\d/]/g, '')
+            .replace(/\/+/g, '/')
+            .replace(/^\/|\/$/g, '');
+    }
+
+    function extractUniqueTrainPartNumbers(trainNumber) {
+        const parts = String(trainNumber || '').match(/\d{4}/g) || [];
+        const list = [];
+        parts.forEach((p) => {
+            if (!list.includes(p)) list.push(p);
+        });
+        return list;
+    }
+
     function routeStopStorageKey(date, trainNumber) {
         const day = String(date || '').trim().slice(0, 10);
-        const num = String(trainNumber || '').replace(/\D/g, '');
-        return day && num ? `${ROUTE_STOP_LS}${day}|${num}` : '';
+        const num = normalizeTrainKey(trainNumber);
+        return day && num ? `${ROUTE_STOP_LS}${activeDepotId()}:${day}|${num}` : '';
     }
 
     function readRouteStopFromDevice(date, trainNumber) {
@@ -123,7 +187,7 @@
     function markRouteDataUpdated(iso) {
         const stamp = iso || new Date().toISOString();
         try {
-            global.localStorage?.setItem(ROUTE_UPDATED_LS, stamp);
+            global.localStorage?.setItem(routeUpdatedStorageKey(), stamp);
         } catch {
             /* ignore */
         }
@@ -133,7 +197,7 @@
     function getRouteDataUpdatedLabel() {
         let raw = '';
         try {
-            raw = global.localStorage?.getItem(ROUTE_UPDATED_LS) || '';
+            raw = global.localStorage?.getItem(routeUpdatedStorageKey()) || '';
         } catch {
             return '';
         }
@@ -147,7 +211,7 @@
 
     function trainStopsKey(date, number) {
         const day = String(date || '').trim();
-        const num = String(number || '').replace(/\D/g, '');
+        const num = normalizeTrainKey(number);
         return day && num ? `${day}|${num}` : '';
     }
 
@@ -172,12 +236,12 @@
         const day = String(date || '').trim().slice(0, 10);
         const num = String(trainNumber || '').replace(/\D/g, '');
         if (!day || !num) return '';
-        return `data/cache_stops/${dayToken(day)}/${num}.json`;
+        return depotDataPath(`data/cache_stops/${dayToken(day)}/${num}.json`);
     }
 
     function stopsBundleObjectPath(date) {
         const day = String(date || '').trim().slice(0, 10);
-        return day ? `data/cppk_export/stops/stops_${day}.json` : '';
+        return day ? depotDataPath(`data/cppk_export/stops/stops_${day}.json`) : '';
     }
 
     function stopRowHasClock(stop) {
@@ -200,14 +264,147 @@
         return middles.some(stopRowHasClock);
     }
 
+    function isStopsBundleV1(bundle) {
+        if (!bundle || typeof bundle !== 'object' || Array.isArray(bundle)) return false;
+        if (bundle.format === 'stops_bundle_v1') return true;
+        const hasTrains = bundle.trains && typeof bundle.trains === 'object' && !Array.isArray(bundle.trains);
+        const hasById = bundle.byScheduleId && typeof bundle.byScheduleId === 'object' && !Array.isArray(bundle.byScheduleId);
+        return bundle.ok !== false && (hasTrains || hasById);
+    }
+
+    function trainNumberCandidates(number) {
+        const raw = String(number || '').trim();
+        const normalized = normalizeTrainKey(raw);
+        const list = [];
+        if (normalized && normalized.includes('/')) {
+            list.push(normalized);
+        }
+        const parts = extractUniqueTrainPartNumbers(raw);
+        parts.forEach((p) => {
+            if (!list.includes(p)) list.push(p);
+        });
+        if (!list.length) {
+            const digits = raw.replace(/\D/g, '');
+            if (digits) list.push(digits);
+        }
+        return list;
+    }
+
+    function isOppositeSlashTrainNumber(targetNumber, candidateNumber) {
+        const tParts = extractUniqueTrainPartNumbers(targetNumber);
+        const cParts = extractUniqueTrainPartNumbers(candidateNumber);
+        if (tParts.length < 2 || cParts.length < 2) return false;
+        return tParts[0] !== cParts[0] && tParts[0] === cParts[1] && tParts[1] === cParts[0];
+    }
+
+    function collectThreadsFromBundle(bundle, number) {
+        if (!isStopsBundleV1(bundle)) return [];
+        if (!bundle._byNumListCache) {
+            const index = new Map();
+            const addEntry = (rawNum, entry) => {
+                if (!entry || typeof entry !== 'object' || !Array.isArray(entry.stops)) return;
+                const parts = extractUniqueTrainPartNumbers(rawNum);
+                const keys = new Set();
+                const norm = String(rawNum || '').replace(/\s+/g, '');
+                if (norm) keys.add(norm);
+                parts.forEach((p) => keys.add(String(p)));
+                keys.forEach((k) => {
+                    if (!index.has(k)) index.set(k, []);
+                    index.get(k).push(entry);
+                });
+            };
+            const scanContainer = (container) => {
+                if (!container || typeof container !== 'object') return;
+                if (Array.isArray(container)) {
+                    container.forEach((item) => {
+                        if (!item || typeof item !== 'object') return;
+                        if (Array.isArray(item.stops) && (item.trainNumber || item.number)) {
+                            addEntry(item.trainNumber || item.number, item);
+                        } else {
+                            scanContainer(item);
+                        }
+                    });
+                    return;
+                }
+                Object.entries(container).forEach(([k, val]) => {
+                    if (!val || typeof val !== 'object') return;
+                    if (Array.isArray(val.stops) && (val.trainNumber || val.number || /^\d/.test(k))) {
+                        addEntry(val.trainNumber || val.number || k, val);
+                    } else {
+                        scanContainer(val);
+                    }
+                });
+            };
+            Object.entries(bundle).forEach(([topKey, topVal]) => {
+                if (topKey === '_byNumListCache' || !topVal || typeof topVal !== 'object') return;
+                scanContainer(topVal);
+            });
+            Object.defineProperty(bundle, '_byNumListCache', {
+                value: index,
+                enumerable: false,
+                configurable: true,
+            });
+        }
+        const candidates = trainNumberCandidates(number);
+        const partKeys = extractUniqueTrainPartNumbers(number).map(String);
+        const seen = new Set();
+        const result = [];
+        const tryPush = (entry) => {
+            if (!entry) return;
+            const entryNum = entry?.trainNumber || entry?.number || '';
+            if (isOppositeSlashTrainNumber(number, entryNum)) return;
+            const uid = String(entry?.voyageCode || entry?.scheduleId || entry?.uid || '').trim();
+            const firstStop = String(entry?.stops?.[0]?.name || entry?.stops?.[0]?.station?.title || '').trim().toLowerCase();
+            const firstDep = String(entry?.stops?.[0]?.dep || entry?.stops?.[0]?.departure || entry?.dep || entry?.departure || '').trim();
+            const dedupeKey = `${uid}|${firstStop}|${firstDep}`;
+            if (seen.has(dedupeKey)) return;
+            seen.add(dedupeKey);
+            result.push({ ...entry });
+        };
+        candidates.forEach((c) => {
+            (bundle._byNumListCache.get(String(c)) || []).forEach(tryPush);
+        });
+        partKeys.forEach((p) => {
+            (bundle._byNumListCache.get(p) || []).forEach(tryPush);
+        });
+        return result;
+    }
+
     function pickThreadFromBundle(bundle, number, voyageCode) {
-        if (!bundle || bundle.format !== 'stops_bundle_v1') return null;
-        const byId = bundle.threadsByScheduleId || {};
-        const byNum = bundle.threadsByTrainNumber || {};
+        if (!isStopsBundleV1(bundle)) return null;
+        const byId = bundle.threadsByScheduleId || bundle.byScheduleId || {};
+        const byNum = bundle.threadsByTrainNumber || bundle.trains || {};
         const code = String(voyageCode || '').trim();
-        if (code && byId[code]) return { ...byId[code] };
-        const num = String(number || '').replace(/\D/g, '');
-        if (num && byNum[num]) return { ...byNum[num] };
+        if (code && byId[code]) {
+            const hit = byId[code];
+            if (!isOppositeSlashTrainNumber(number, hit?.trainNumber || hit?.number)) {
+                return { ...hit };
+            }
+        }
+        const candidates = trainNumberCandidates(number);
+        for (const num of candidates) {
+            if (num && byNum[num]) {
+                const rawEntry = byNum[num];
+                const hit = Array.isArray(rawEntry) ? rawEntry[0] : rawEntry;
+                if (hit && !isOppositeSlashTrainNumber(number, hit?.trainNumber || hit?.number || num)) {
+                    return { ...hit };
+                }
+            }
+        }
+        // Fallback: если в бандле ключ со слэшем (напр. 6848/6847), а ищем часть (6847)
+        const partSet = new Set(extractUniqueTrainPartNumbers(number));
+        if (partSet.size) {
+            for (const [key, val] of Object.entries(byNum)) {
+                if (!key || !key.includes('/')) continue;
+                if (isOppositeSlashTrainNumber(number, key) || isOppositeSlashTrainNumber(number, val?.trainNumber || val?.number)) {
+                    continue;
+                }
+                const keyParts = extractUniqueTrainPartNumbers(key);
+                if (keyParts.some((p) => partSet.has(p))) {
+                    return { ...val };
+                }
+            }
+        }
         return null;
     }
 
@@ -217,10 +414,6 @@
         const m = String(d.getMonth() + 1).padStart(2, '0');
         const dd = String(d.getDate()).padStart(2, '0');
         return `${y}-${m}-${dd}`;
-    }
-
-    function isStopsBundleV1(bundle) {
-        return Boolean(bundle && bundle.format === 'stops_bundle_v1');
     }
 
     function armTrainsStopsSyncIndicator() {
@@ -286,7 +479,7 @@
 
     async function loadDayStopsBundle(day, fresh) {
         const key = String(day || '').trim().slice(0, 10);
-        if (!key || !remoteStorageEnabled()) return null;
+        if (!key || !stopsBundleStorageEnabled()) return null;
         if (fresh) {
             return fetchDayStopsBundleFromNetwork(key, {
                 fresh: true,
@@ -331,17 +524,40 @@
         return loadMissingBundle();
     }
 
+    function stopsBundleUrls(day, fresh) {
+        const path = stopsBundleObjectPath(day);
+        if (!path) return [];
+        const bust = fresh ? `?t=${Date.now()}` : '';
+        const urls = [];
+        const add = (u) => {
+            if (u && !urls.includes(u)) urls.push(u);
+        };
+        const api = apiBaseUrl();
+        const depot = activeDepotId();
+        const apiUrl = api
+            ? `${api}/api/stops_bundle?date=${encodeURIComponent(day)}&branch=${encodeURIComponent(depot)}${fresh ? `&t=${Date.now()}` : ''}`
+            : '';
+        const remoteUrl = remoteStorageEnabled() ? s3Url(`${path}${bust}`) : '';
+
+        if (isLocalDevHost()) {
+            add(`./${path}${bust}`);
+            add(apiUrl);
+            add(remoteUrl);
+        } else {
+            add(remoteUrl);
+            add(apiUrl);
+        }
+        return urls;
+    }
+
     function fetchDayStopsBundleFromNetwork(key, options = {}) {
         const opts = options && typeof options === 'object' ? options : {};
         const fresh = opts.fresh === true;
         const background = opts.background === true;
         const showSyncIndicator = opts.showSyncIndicator !== false;
         if (dayBundleInflight[key]) return dayBundleInflight[key];
-        const path = stopsBundleObjectPath(key);
-        if (!path) return Promise.resolve(null);
-        const bust = fresh ? `?t=${Date.now()}` : '';
-        const url = s3Url(`${path}${bust}`);
-        if (!url) return Promise.resolve(null);
+        const urls = stopsBundleUrls(key, fresh);
+        if (!urls.length) return Promise.resolve(null);
 
         dayBundleInflight[key] = (async () => {
             let indicatorArmed = false;
@@ -350,23 +566,40 @@
                 indicatorArmed = true;
             }
             try {
-                const payload = await readJson(url, BUNDLE_FETCH_TIMEOUT_MS, {
-                    fresh: Boolean(fresh),
-                    signal: opts.signal,
-                });
-                if (!isStopsBundleV1(payload)) {
-                    if (!background) dayStopsBundleUnavailable[key] = true;
-                    return background ? (dayBundleMem[key] || null) : null;
+                let lastErr = null;
+                for (const url of urls) {
+                    try {
+                        const payload = await readJson(url, BUNDLE_FETCH_TIMEOUT_MS, {
+                            fresh: Boolean(fresh),
+                            signal: opts.signal,
+                        });
+                        if (!isStopsBundleV1(payload)) continue;
+                        const oldBundle = opts.oldBundle || dayBundleMem[key]
+                            || await global.DaReferenceCache?.getStopsBundleByDay?.(key);
+                        const contentChanged = String(oldBundle?.updatedAt || oldBundle?.updated_at || '')
+                            !== String(payload.updatedAt || payload.updated_at || '');
+                        applyStopsBundleToCaches(key, payload, oldBundle, contentChanged);
+                        delete dayStopsBundleUnavailable[key];
+                        return dayBundleMem[key] || payload;
+                    } catch (err) {
+                        if (err?.name === 'AbortError') throw err;
+                        lastErr = err;
+                    }
                 }
-                const oldBundle = opts.oldBundle || dayBundleMem[key]
-                    || await global.DaReferenceCache?.getStopsBundleByDay?.(key);
-                const contentChanged = String(oldBundle?.updatedAt || '') !== String(payload.updatedAt || '');
-                applyStopsBundleToCaches(key, payload, oldBundle, contentChanged);
-                delete dayStopsBundleUnavailable[key];
-                return dayBundleMem[key] || payload;
+                if (!background) {
+                    if (lastErr?.code !== 'TIMEOUT') {
+                        dayStopsBundleUnavailable[key] = true;
+                    }
+                    if (lastErr && lastErr?.code !== 'NOT_FOUND') {
+                        console.warn('[shedule-max] day bundle miss', key, lastErr?.code || lastErr?.message);
+                    }
+                }
+                return background ? (dayBundleMem[key] || null) : null;
             } catch (err) {
                 if (!background && err?.name !== 'AbortError') {
-                    dayStopsBundleUnavailable[key] = true;
+                    if (err?.code !== 'TIMEOUT') {
+                        dayStopsBundleUnavailable[key] = true;
+                    }
                     if (err?.code !== 'NOT_FOUND') {
                         console.warn('[shedule-max] day bundle miss', key, err?.code || err?.message);
                     }
@@ -527,7 +760,7 @@
             return {
                 station: {
                     title,
-                    code: String(stop?.nnst || ''),
+                    code: String(stop?.nnst || stop?.stationId || ''),
                 },
                 arrival: expanded.arr || null,
                 departure: expanded.dep || null,
@@ -556,9 +789,9 @@
         const dest = last?.station?.title || '';
         const trip = {
             number: String(payload?.trainNumber || trainNumber || ''),
-            uid: String(payload?.voyageCode || ''),
+            uid: String(payload?.voyageCode || payload?.scheduleId || ''),
             title: payload?.route || (origin && dest ? `${origin} — ${dest}` : ''),
-            transport_type: /экспресс/i.test(String(payload?.serviceType || '')) ? 'РЭКС / Экспресс' : 'Пригородный',
+            transport_type: /экспресс/i.test(String(payload?.serviceType || payload?.category || '')) ? 'РЭКС / Экспресс' : 'Пригородный',
             departure: departureTime,
             arrival: arrivalTime,
             depTime: departureTime,
@@ -575,7 +808,7 @@
     async function openDayCache() {
         if (!global.caches?.open) return null;
         try {
-            return await global.caches.open(DAY_CACHE_NAME);
+            return await global.caches.open(dayCacheName());
         } catch {
             return null;
         }
@@ -585,7 +818,7 @@
         if (!global.indexedDB) return Promise.resolve(null);
         return new Promise((resolve) => {
             try {
-                const req = global.indexedDB.open('da_shedulemax_idb', 1);
+                const req = global.indexedDB.open(dayIdbName(), 1);
                 req.onupgradeneeded = () => {
                     if (!req.result.objectStoreNames.contains('day')) {
                         req.result.createObjectStore('day');
@@ -764,8 +997,11 @@
     }
 
     async function fetchYaroslavlBoard(date, options = {}) {
-        if (!remoteStorageEnabled()) throw new Error(`Табло ${date} недоступно`);
-        const url = s3Url(scheduleObjectPath(date));
+        const relPath = scheduleObjectPath(date);
+        const url = remoteStorageEnabled()
+            ? s3Url(relPath)
+            : (isLocalDevHost() ? `./${relPath}` : '');
+        if (!url) throw new Error(`Табло ${date} недоступно`);
         const forceRefresh = options.forceRefresh === true;
         const cached = forceRefresh ? null : await readCachedJson(url);
         let payload = cached;
@@ -782,7 +1018,9 @@
         } else if (!forceRefresh) {
             armTrainsStopsSyncIndicator();
             void readBoardPayload(url, { forceRefresh: true })
-                .catch(() => {})
+                .catch((err) => {
+                    console.warn('[shedule-max] background board refresh failed:', date, err);
+                })
                 .finally(releaseTrainsStopsSyncIndicator);
         }
         const schedule = mergeBoardTrainLists(
@@ -816,8 +1054,16 @@
         const trainNumber = String(trip.trainNumber || trip.number || '').trim();
         const voyage = String(trip.voyageCode || '').trim();
         const scheduleId = String(trip.scheduleId || '').trim();
+        if (number && trainNumber && isOppositeSlashTrainNumber(number, trainNumber)) return false;
         if (uid && (voyage === uid || scheduleId === uid || trainNumber === uid)) return true;
         if (number && trainNumber === number) return true;
+        if (number && trainNumber) {
+            const targetParts = extractUniqueTrainPartNumbers(number);
+            const tripParts = extractUniqueTrainPartNumbers(trainNumber);
+            if (targetParts.length && tripParts.length && targetParts.some((p) => tripParts.includes(p))) {
+                return true;
+            }
+        }
         return false;
     }
 
@@ -914,25 +1160,67 @@
         return mapStops(payload, number, date);
     }
 
-    function lookupStopsByTrain(date, trainNumber) {
+    function lookupStopsByTrain(date, trainNumber, uid = '') {
         const day = String(date || '').trim();
-        const number = String(trainNumber || '').replace(/\D/g, '');
-        if (!day || !number) return null;
+        const candidates = trainNumberCandidates(trainNumber);
+        if (!day || !candidates.length) return null;
         if (dayStopsBundleUnavailable[day]) return null;
-        let mem = trainStopsMem[trainStopsKey(day, number)];
-        if (!mem || !stopPayloadMatchesDate(mem, day)) {
-            mem = readRouteStopFromDevice(day, number);
-            if (mem) trainStopsMem[trainStopsKey(day, number)] = mem;
+        const cleanUid = String(uid || '').trim();
+        if (cleanUid && isStopsBundleV1(dayBundleMem[day])) {
+            const byId = dayBundleMem[day].threadsByScheduleId || dayBundleMem[day].byScheduleId || {};
+            const direct = byId[cleanUid];
+            if (
+                direct
+                && stopPayloadFresh(direct)
+                && stopPayloadMatchesDate(direct, day)
+                && !isOppositeSlashTrainNumber(trainNumber, direct?.trainNumber || direct?.number)
+            ) {
+                return threadFromPayload({ ...direct }, candidates[0] || trainNumber, day);
+            }
         }
-        if (!mem || !stopPayloadMatchesDate(mem, day)) return null;
-        return threadFromPayload(mem, number, day);
+        for (const number of candidates) {
+            let mem = trainStopsMem[trainStopsKey(day, number)];
+            if (!mem || !stopPayloadMatchesDate(mem, day)) {
+                mem = readRouteStopFromDevice(day, number);
+                if (mem) trainStopsMem[trainStopsKey(day, number)] = mem;
+            }
+            if ((!mem || !stopPayloadMatchesDate(mem, day)) && isStopsBundleV1(dayBundleMem[day])) {
+                const slice = pickThreadFromBundle(dayBundleMem[day], number, uid);
+                if (stopPayloadFresh(slice) && stopPayloadMatchesDate(slice, day)) {
+                    mem = rememberStopsPayload(trainStopsKey(day, number), '', slice);
+                }
+            }
+            if (mem && stopPayloadMatchesDate(mem, day) && !isOppositeSlashTrainNumber(trainNumber, mem.trainNumber || mem.number)) {
+                return threadFromPayload(mem, number, day);
+            }
+        }
+        return null;
+    }
+
+    function lookupAllStopsByTrain(date, trainNumber) {
+        const day = String(date || '').trim();
+        const candidates = trainNumberCandidates(trainNumber);
+        if (!day || !candidates.length) return [];
+        if (dayStopsBundleUnavailable[day]) return [];
+        if (isStopsBundleV1(dayBundleMem[day])) {
+            const rawMatches = collectThreadsFromBundle(dayBundleMem[day], trainNumber);
+            const mapped = [];
+            for (const item of rawMatches) {
+                if (!stopPayloadFresh(item) || !stopPayloadMatchesDate(item, day)) continue;
+                const thr = threadFromPayload(item, candidates[0] || trainNumber, day);
+                if (thr) mapped.push(thr);
+            }
+            if (mapped.length) return mapped;
+        }
+        const single = lookupStopsByTrain(day, trainNumber, '');
+        return single ? [single] : [];
     }
 
     function lookupThreadSync(trainData, date) {
         const day = String(date || '').trim();
         if (!day) return null;
         const { number, uid } = threadLookupKeys(trainData);
-        const byNumber = lookupStopsByTrain(day, number);
+        const byNumber = lookupStopsByTrain(day, number, uid);
         if (byNumber) return byNumber;
         if (dayStopsBundleUnavailable[day]) return null;
         const mem = trainStopsMem[trainStopsKey(day, number)];
@@ -989,25 +1277,38 @@
         const bypassCache = options.bypassCache === true;
         const fresh = options.fresh === true || bypassCache;
         const day = String(date || '').trim().slice(0, 10);
-        const num = String(number || '').replace(/\D/g, '');
+        const num = normalizeTrainKey(number);
+        const candidates = trainNumberCandidates(number);
 
         if (bypassCache) {
             delete trainStopsMem[key];
-            try {
-                global.localStorage?.removeItem(routeStopStorageKey(day, num));
-            } catch {
-                /* ignore */
-            }
+            candidates.forEach((cand) => {
+                delete trainStopsMem[trainStopsKey(day, cand)];
+                try {
+                    global.localStorage?.removeItem(routeStopStorageKey(day, cand));
+                } catch {
+                    /* ignore */
+                }
+            });
         } else if (trainStopsMem[key] && !fresh) {
             if (stopsPayloadHasMiddleClocks(trainStopsMem[key])) {
                 return trainStopsMem[key];
             }
             delete trainStopsMem[key];
         } else if (!fresh) {
-            const offline = readRouteStopFromDevice(day, num);
-            if (offline && stopsPayloadHasMiddleClocks(offline)) {
-                trainStopsMem[key] = offline;
-                return offline;
+            for (const cand of candidates) {
+                const candKey = trainStopsKey(day, cand);
+                const memHit = trainStopsMem[candKey];
+                if (memHit && stopsPayloadHasMiddleClocks(memHit) && stopPayloadMatchesDate(memHit, day)) {
+                    trainStopsMem[key] = memHit;
+                    return memHit;
+                }
+                const offline = readRouteStopFromDevice(day, cand);
+                if (offline && stopsPayloadHasMiddleClocks(offline) && stopPayloadMatchesDate(offline, day)) {
+                    trainStopsMem[key] = offline;
+                    trainStopsMem[candKey] = offline;
+                    return offline;
+                }
             }
         }
 
@@ -1017,7 +1318,7 @@
             return rememberStopsPayload(key, '', payload);
         };
 
-        if (!remoteStorageEnabled()) {
+        if (!stopsBundleStorageEnabled()) {
             const err = new Error('S3 не настроен для ниток');
             err.code = 'NO_S3';
             if (bypassCache) throw err;
@@ -1025,9 +1326,14 @@
         }
 
         const storeFromBundle = async () => {
-            const fromBundle = await loadTrainStopsFromDayBundle(day, num, uid, fresh || bypassCache);
+            const fromBundle = await loadTrainStopsFromDayBundle(day, number, uid, fresh || bypassCache);
             if (!fromBundle) return null;
             const stored = tryStore(fromBundle);
+            const resolvedNum = normalizeTrainKey(fromBundle.trainNumber || '');
+            if (resolvedNum && resolvedNum !== num) {
+                const resolvedKey = trainStopsKey(day, resolvedNum);
+                if (resolvedKey) rememberStopsPayload(resolvedKey, '', fromBundle);
+            }
             if (stored) markRouteDataUpdated();
             return stored;
         };
@@ -1067,7 +1373,7 @@
         if (!global.indexedDB) return;
         await new Promise((resolve) => {
             try {
-                const req = global.indexedDB.deleteDatabase('da_shedulemax_idb');
+                const req = global.indexedDB.deleteDatabase(dayIdbName());
                 req.onsuccess = () => resolve();
                 req.onerror = () => resolve();
                 req.onblocked = () => resolve();
@@ -1121,7 +1427,7 @@
             console.warn('[shedule-max] CacheStorage schedule clear failed', err);
         }
         try {
-            await global.caches.delete(DAY_CACHE_NAME);
+            await global.caches.delete(dayCacheName());
         } catch {
             /* ignore */
         }
@@ -1155,6 +1461,7 @@
         fetchThread,
         lookupThreadSync,
         lookupStopsByTrain,
+        lookupAllStopsByTrain,
         loadTrainStops,
         dayStopsBundleAvailable,
         isDayStopsBundleUnavailable(day) {

@@ -75,7 +75,28 @@
         const stored = global.localStorage.getItem(BUILD_KEY);
         if (stored === localId) return;
 
-        // Только метка сборки. hardResetAppData — только при явном вызове из UI (не автоматически).
+        // При смене сборки точечно инвалидируем кэш ниток и карточек маршрута
+        try {
+            Object.keys(global.localStorage).forEach((k) => {
+                if (/trainThreadCache|stationScheduleCache|sheduleMax|routeStops|routeGrid/i.test(k)) {
+                    global.localStorage.removeItem(k);
+                }
+            });
+        } catch (err) {
+            console.warn('Route cache cleanup failed:', err);
+        }
+        if (global.indexedDB?.databases) {
+            try {
+                const dbs = await global.indexedDB.databases();
+                for (const db of dbs) {
+                    if (db?.name && (db.name === SCHEDULE_DB || /shedule|stops/i.test(db.name))) {
+                        global.indexedDB.deleteDatabase(db.name);
+                    }
+                }
+            } catch (err) {
+                console.warn('IndexedDB route cache cleanup failed:', err);
+            }
+        }
         global.localStorage.setItem(BUILD_KEY, localId);
     }
 

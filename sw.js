@@ -1,5 +1,5 @@
-// Service Worker v5.9.0 da_v5_9_0 (network-first shell + query-aware cache)
-const CACHE_NAME = 'da_v5_9_0';
+// Service Worker v5.9.20 da_v5_9_20 (network-first shell + query-aware cache)
+const CACHE_NAME = 'da_v5_9_20';
 const NAVIGATE_NETWORK_TIMEOUT_MS = 2800;
 const CRITICAL_MODULE_NETWORK_TIMEOUT_MS = 3000;
 const APP_SHELL_NETWORK_TIMEOUT_MS = 1200;
@@ -122,6 +122,17 @@ function isVersionedStaticRequest(url) {
     if (url.origin !== self.location.origin) return false;
     const v = url.searchParams.get('v');
     return typeof v === 'string' && v.length > 0;
+}
+
+function isDepotCatalogJsonRequest(pathname) {
+    const path = String(pathname || '');
+    if (path.includes('/data/depots/')) return true;
+    return path.endsWith('/depots.json')
+        || path.endsWith('depots.json')
+        || path.endsWith('/depot-config.json')
+        || path.endsWith('depot-config.json')
+        || path.endsWith('/meta_version.json')
+        || path.endsWith('meta_version.json');
 }
 
 function isSameOriginStaticAsset(pathname) {
@@ -411,6 +422,11 @@ self.addEventListener('fetch', (event) => {
 
     if (isAppShellRequest(url.pathname, request.mode)) {
         event.respondWith(networkFirstWithTimeout(request, NAVIGATE_NETWORK_TIMEOUT_MS, { allowNavigateFallback: true }));
+        return;
+    }
+
+    if (isDepotCatalogJsonRequest(url.pathname)) {
+        event.respondWith(networkFirstWithTimeout(request, CRITICAL_MODULE_NETWORK_TIMEOUT_MS));
         return;
     }
 

@@ -28,43 +28,97 @@
     }
 
     function normalizeRelPath(path) {
-        let rel = String(path || '').trim().replace(/^\.\//, '');
+        let rel = String(path || '').trim().replace(/^\.\//, '').replace(/^\/+/, '');
         if (rel === 'spr.json') return 'data/spr.json';
         if (rel === 'trains-local.json') return 'data/trains-local.json';
         if (!rel.startsWith('data/')) return `data/${rel}`;
         return rel;
     }
 
+    const DEPOT_SCOPED_CATALOGS = new Set([
+        'data/spr.json',
+        'data/trains-local.json',
+        'data/calendar-local-routes.json',
+        'data/shift-templates.json',
+        'data/meta_version.json',
+        'data/depot-config.json',
+    ]);
+
+    function isDepotScopedCatalog(path) {
+        return DEPOT_SCOPED_CATALOGS.has(normalizeRelPath(path));
+    }
+
+    const ACTIVE_DEPOT_LS_KEY = 'da_active_depot_id';
+
     function activeDepotId() {
         const stored = global.DaAuthSession?.getStoredUser?.()?.depot_id;
+        let lsDepot = '';
+        try {
+            lsDepot = global.localStorage?.getItem?.(ACTIVE_DEPOT_LS_KEY) || '';
+        } catch (_) { /* */ }
         const fromCfg = cfg().depotId;
-        const raw = String(stored || fromCfg || 'yaroslavl').trim().toLowerCase();
+        const raw = String(stored || lsDepot || fromCfg || 'yaroslavl').trim().toLowerCase();
         return raw || 'yaroslavl';
+    }
+
+    function setActiveDepotId(nextDepotId) {
+        const clean = String(nextDepotId || '').trim().toLowerCase() || 'yaroslavl';
+        try {
+            global.localStorage?.setItem?.(ACTIVE_DEPOT_LS_KEY, clean);
+        } catch (_) { /* */ }
+        if (global.APP_CONFIG && global.APP_CONFIG.sheduleMax) {
+            global.APP_CONFIG.sheduleMax.depotId = clean;
+        }
+        try {
+            const user = global.DaAuthSession?.getStoredUser?.();
+            if (user && typeof user === 'object' && user.depot_id !== clean) {
+                global.DaAuthSession.persistSession(null, { ...user, depot_id: clean });
+            }
+        } catch (_) { /* */ }
+        return clean;
     }
 
     function depotRelPath(relPath) {
         const norm = normalizeRelPath(relPath);
         const depot = activeDepotId();
-        if (depot === 'yaroslavl') return norm;
         if (norm.startsWith('data/depots/')) return norm;
+        if (norm === 'data/depot-config.json') return `data/depots/${depot}/depot-config.json`;
+        if (depot === 'yaroslavl') return norm;
         return `data/depots/${depot}/${norm.replace(/^data\//, '')}`;
     }
 
+    function resolveDepotCatalogRel(relPath) {
+        return isDepotScopedCatalog(relPath) ? depotRelPath(relPath) : normalizeRelPath(relPath);
+    }
+
     function s3UrlForRel(relPath) {
-        const key = normalizeRelPath(relPath);
+        const key = resolveDepotCatalogRel(relPath);
         return `${s3Base()}/${key}`;
     }
 
     function crewDataUrlForRel(relPath) {
         if (!useCrewDataMirror()) return '';
-        return global.DaCrewApi?.dataMirrorUrlForRel?.(relPath) || '';
+        const target = isDepotScopedCatalog(relPath) ? depotRelPath(relPath) : relPath;
+        return global.DaCrewApi?.dataMirrorUrlForRel?.(target) || '';
+    }
+
+    function isRootDepotConfigCandidate(url) {
+        const clean = String(url || '').trim().split(/[?#]/)[0];
+        return clean === './data/depot-config.json'
+            || clean === '/data/depot-config.json'
+            || clean === 'data/depot-config.json';
     }
 
     function urlsFor(localPath) {
-        const rel = String(localPath || '').trim();
+        const raw = String(localPath || '').trim();
+        const depotScoped = isDepotScopedCatalog(raw);
+        const rel = depotScoped ? depotRelPath(raw) : raw;
+        const localRel = depotScoped && activeDepotId() === 'yaroslavl' && normalizeRelPath(raw) === 'data/spr.json'
+            ? raw
+            : rel;
         const urls = [];
         if (isLocalDevHost()) {
-            const local = rel.startsWith('./') || rel.startsWith('/') ? rel : `./${rel}`;
+            const local = localRel.startsWith('./') || localRel.startsWith('/') ? localRel : `./${localRel}`;
             urls.push(local);
         }
         const crewUrl = crewDataUrlForRel(rel);
@@ -73,10 +127,10 @@
             urls.push(s3UrlForRel(rel));
         }
         if (!urls.length && isLocalDevHost()) {
-            const local = rel.startsWith('./') || rel.startsWith('/') ? rel : `./${rel}`;
+            const local = localRel.startsWith('./') || localRel.startsWith('/') ? localRel : `./${localRel}`;
             urls.push(local);
         }
-        return urls;
+        return urls.filter((u) => !isRootDepotConfigCandidate(u));
     }
 
     function resolveAssetUrl(relOrAbs) {
@@ -164,6 +218,7 @@
         canFetchProtectedCatalogs,
         isLocalDevHost,
         activeDepotId,
+        setActiveDepotId,
         depotRelPath,
         urlsFor,
         resolveAssetUrl,

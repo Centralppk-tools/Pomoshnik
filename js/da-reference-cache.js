@@ -14,15 +14,35 @@
     const writeTimers = Object.create(null);
     let bootstrapPromise = null;
 
+    function activeDepotId() {
+        const raw = global.AppDataSource?.activeDepotId?.()
+            || global.DaAuthSession?.getStoredUser?.()?.depot_id
+            || global.APP_CONFIG?.sheduleMax?.depotId
+            || 'yaroslavl';
+        return String(raw || 'yaroslavl').trim().toLowerCase() || 'yaroslavl';
+    }
+
+    function stopsBundleIndexKey() {
+        return `${STOPS_BUNDLE_INDEX_KEY}_${activeDepotId()}`;
+    }
+
+    function stopsBundleKeyPrefix() {
+        return `${STOPS_BUNDLE_KEY_PREFIX}${activeDepotId()}_`;
+    }
+
     function stopsBundleStorageKey(day) {
         const d = String(day || '').trim().slice(0, 10);
-        return d ? `${STOPS_BUNDLE_KEY_PREFIX}${d}` : '';
+        return d ? `${stopsBundleKeyPrefix()}${d}` : '';
     }
 
     function isOnDemandRefKey(key) {
         const k = String(key || '');
         if (DEFERRED_IDB_KEYS.has(k)) return true;
-        return k.startsWith(STOPS_BUNDLE_KEY_PREFIX) || k === STOPS_BUNDLE_INDEX_KEY;
+        if (
+            k.startsWith('cppk_spr_cache_v2_')
+            || k.startsWith('cppk_trains_local_cache_')
+        ) return true;
+        return k.startsWith(STOPS_BUNDLE_KEY_PREFIX) || k.startsWith(STOPS_BUNDLE_INDEX_KEY);
     }
 
     async function hydrateKeyFromIdb(key) {
@@ -157,7 +177,8 @@
     function touchStopsBundleLru(day) {
         const key = stopsBundleStorageKey(day);
         if (!key) return;
-        let idx = getSync(STOPS_BUNDLE_INDEX_KEY);
+        const idxKey = stopsBundleIndexKey();
+        let idx = getSync(idxKey);
         if (!idx || typeof idx !== 'object') idx = { days: [] };
         const days = (Array.isArray(idx.days) ? idx.days : []).filter((d) => d !== day);
         days.unshift(day);
@@ -166,7 +187,7 @@
             const evictKey = stopsBundleStorageKey(evict);
             if (evictKey) deleteSync(evictKey);
         }
-        putSync(STOPS_BUNDLE_INDEX_KEY, { days });
+        putSync(idxKey, { days });
     }
 
     async function getStopsBundleByDay(day) {
@@ -191,12 +212,20 @@
         return { ...serverPart, cachedAt };
     }
 
+    function isValidStopsBundle(bundle) {
+        if (!bundle || typeof bundle !== 'object' || Array.isArray(bundle)) return false;
+        if (bundle.format === 'stops_bundle_v1') return true;
+        const hasTrains = bundle.trains && typeof bundle.trains === 'object' && !Array.isArray(bundle.trains);
+        const hasById = bundle.byScheduleId && typeof bundle.byScheduleId === 'object' && !Array.isArray(bundle.byScheduleId);
+        return bundle.ok !== false && (hasTrains || hasById);
+    }
+
     function putStopsBundleByDay(day, payload) {
         const key = stopsBundleStorageKey(day);
         if (!key || payload == null) return;
         const cachedAtMs = Number.isFinite(payload.cachedAt) ? Number(payload.cachedAt) : undefined;
         const record = stopsBundleRecordFromPayload(payload, cachedAtMs);
-        if (!record || record.format !== 'stops_bundle_v1') return;
+        if (!isValidStopsBundle(record)) return;
         putSync(key, record);
         touchStopsBundleLru(day);
     }
@@ -220,10 +249,11 @@
                 req.onerror = () => reject(req.error);
                 tx.oncomplete = () => db.close();
             });
+            const prefix = stopsBundleKeyPrefix();
             return keys
                 .map((k) => String(k || ''))
-                .filter((k) => k.startsWith(STOPS_BUNDLE_KEY_PREFIX))
-                .map((k) => k.slice(STOPS_BUNDLE_KEY_PREFIX.length));
+                .filter((k) => k.startsWith(prefix))
+                .map((k) => k.slice(prefix.length));
         } catch (err) {
             console.warn('[ref-cache] stops bundle list keys', err);
             return [];
@@ -233,7 +263,7 @@
     async function invalidateStopsBundlesCachedAtFromToday() {
         const today = todayIsoLocal();
         const days = new Set();
-        const idx = getSync(STOPS_BUNDLE_INDEX_KEY);
+        const idx = getSync(stopsBundleIndexKey());
         if (idx && Array.isArray(idx.days)) {
             idx.days.forEach((day) => {
                 if (String(day || '').slice(0, 10) >= today) days.add(String(day).slice(0, 10));
@@ -253,7 +283,7 @@
                     rec = await idbGet(key);
                 } catch (_) { /* */ }
             }
-            if (!rec || rec.format !== 'stops_bundle_v1') continue;
+            if (!isValidStopsBundle(rec)) continue;
             const next = { ...rec, cachedAt: 0 };
             mem[key] = next;
             clearTimeout(writeTimers[key]);
@@ -319,10 +349,59 @@
         return `${version}|${updatedAt}`;
     }
 
+    async function clearDepot(depotId) {
+        const clean = String(depotId || '').trim().toLowerCase();
+        if (!clean) return;
+        const matchesDepot = (k) => {
+            const key = String(k || '').toLowerCase();
+            return key.includes(`_${clean}_`)
+                || key.endsWith(`_${clean}`)
+                || key.includes(`_${clean}:`)
+                || key.startsWith(`da_stops_bundle_v1_${clean}_`);
+        };
+        Object.keys(mem).forEach((k) => {
+            if (matchesDepot(k)) delete mem[k];
+        });
+        try {
+            if (global.localStorage) {
+                const toRemove = [];
+                for (let i = 0; i < global.localStorage.length; i++) {
+                    const k = global.localStorage.key(i);
+                    if (k && matchesDepot(k)) toRemove.push(k);
+                }
+                toRemove.forEach((k) => global.localStorage.removeItem(k));
+            }
+        } catch (_) { /* */ }
+        try {
+            const db = await openDb();
+            if (!db) return;
+            const keys = await new Promise((resolve, reject) => {
+                const tx = db.transaction(STORE_NAME, 'readonly');
+                const req = tx.objectStore(STORE_NAME).getAllKeys();
+                req.onsuccess = () => resolve(req.result || []);
+                req.onerror = () => reject(req.error);
+            });
+            const matching = keys.filter(matchesDepot);
+            if (matching.length) {
+                await new Promise((resolve, reject) => {
+                    const tx = db.transaction(STORE_NAME, 'readwrite');
+                    const store = tx.objectStore(STORE_NAME);
+                    matching.forEach((k) => store.delete(k));
+                    tx.oncomplete = () => resolve();
+                    tx.onerror = () => reject(tx.error);
+                });
+            }
+            db.close();
+        } catch (err) {
+            console.warn('[ref-cache] clearDepot', err);
+        }
+    }
+
     global.DaReferenceCache = {
         getSync,
         putSync,
         deleteSync,
+        clearDepot,
         bootstrap: ensureBootstrap,
         PREPARED_SCHEMA,
         isPreparedBundle,

@@ -4,13 +4,30 @@
 (function initFlightSpeedRoute(global) {
     'use strict';
 
-    const META = {
+    const FALLBACK_META = {
         'msk-myt': { tracks: [1, 2, 3, 4, 5], mainKm: [1.0, 21.6] },
         'myt-alex': { tracks: [1, 2], mainKm: [20.0, 114.5] },
         'myt-fryaz': { tracks: [1, 2], mainKm: [18.5, 74.0] },
         'bol-fryaz-pass': { tracks: [3], mainKm: null },
         'sof-kras': { tracks: [6], mainKm: null },
     };
+
+    function depotFlightMap() {
+        const fm = global.DA_DEPOT_CONFIG?.flightMap;
+        return fm && typeof fm === 'object' ? fm : null;
+    }
+
+    function getBranchesMeta() {
+        const bm = depotFlightMap()?.branchesMeta;
+        return bm && typeof bm === 'object' ? bm : FALLBACK_META;
+    }
+
+    function getDefaultBranch() {
+        const db = depotFlightMap()?.defaultBranch;
+        if (typeof db === 'string' && db.trim()) return db.trim();
+        const meta = getBranchesMeta();
+        return meta['msk-myt'] ? 'msk-myt' : (Object.keys(meta)[0] || 'msk-myt');
+    }
 
     const FRYAZINO_PASS_KEYS = [
         'ивантеев',
@@ -63,6 +80,10 @@
     const KRAS_KEYS = ['красноармейск', 'путилово', 'федоровск', 'рахманово', 'поселок дальн', 'посёлок дальн'];
 
     function registry() {
+        const fm = depotFlightMap();
+        if (fm?.speedLimitsByBranch && typeof fm.speedLimitsByBranch === 'object') {
+            return fm.speedLimitsByBranch;
+        }
         return global.FLIGHT_SPEED_LIMITS?.speedLimitsByBranch || {};
     }
 
@@ -84,10 +105,28 @@
 
     function isMoscowYar(title) {
         const t = normTitle(title);
+        const kws = depotFlightMap()?.terminalKeywords;
+        if (Array.isArray(kws) && kws.length) {
+            return kws.some((kw) => t.includes(normTitle(kw)));
+        }
         return t.includes('москва') && (t.includes('ярослав') || t.includes('вокзал'));
     }
 
     function detectBranches(displayStops) {
+        const meta = getBranchesMeta();
+        if (!meta['msk-myt']) {
+            const def = getDefaultBranch();
+            const keys = keysFromStops(displayStops);
+            const reg = registry();
+            const matched = Object.keys(meta).filter((bId) => {
+                const branchTitle = normTitle(reg[bId]?.title || '');
+                if (!branchTitle) return false;
+                const tokens = branchTitle.split(/[\s—–−-]+/).filter((tok) => tok.length >= 4);
+                return tokens.some((tok) => keys.some((k) => k.includes(tok)));
+            });
+            return matched.length ? matched : (def ? [def] : []);
+        }
+
         const keys = keysFromStops(displayStops);
         const branches = ['msk-myt'];
         if (anyKeyMatch(keys, FRYAZINO_PASS_KEYS)) {
@@ -115,19 +154,27 @@
             const keys = keysFromStops(displayStops);
             if (anyKeyMatch(keys, KRAS_KEYS)) return 6;
         }
-        return isOutbound(displayStops) ? 2 : 1;
+        const preferred = isOutbound(displayStops) ? 2 : 1;
+        const meta = getBranchesMeta();
+        const firstTracks = branches.length ? (meta[branches[0]]?.tracks || []) : [];
+        if (firstTracks.length && !firstTracks.includes(preferred)) {
+            return firstTracks[0];
+        }
+        return preferred;
     }
 
     function effectiveTrackForBranch(branchId, userTrack, outbound) {
-        const allowed = META[branchId]?.tracks || [];
+        const allowed = getBranchesMeta()[branchId]?.tracks || [];
         if (allowed.includes(userTrack)) return userTrack;
         if (branchId === 'bol-fryaz-pass') return 3;
         if (branchId === 'sof-kras') return 6;
-        return outbound ? 2 : 1;
+        const preferred = outbound ? 2 : 1;
+        if (allowed.length && !allowed.includes(preferred)) return allowed[0];
+        return preferred;
     }
 
     function branchOwnsMainKm(branchId, km) {
-        const range = META[branchId]?.mainKm;
+        const range = getBranchesMeta()[branchId]?.mainKm;
         if (!range) return false;
         return km >= range[0] && km <= range[1];
     }
@@ -203,8 +250,9 @@
 
     function pathsOnRoute(displayStops) {
         const branches = detectBranches(displayStops);
+        const meta = getBranchesMeta();
         const set = new Set();
-        branches.forEach((b) => (META[b]?.tracks || []).forEach((t) => set.add(t)));
+        branches.forEach((b) => (meta[b]?.tracks || []).forEach((t) => set.add(t)));
         return [1, 2, 3, 4, 5, 6].map((p) => set.has(p));
     }
 
@@ -283,12 +331,15 @@
             trackByBranch[b] = effectiveTrackForBranch(b, track, outbound);
         });
         const merged = mergeMilestonesForRoute(branches, trackByBranch, reg);
+        const fm = depotFlightMap();
+        const depotId = global.DA_DEPOT_CONFIG?.depotId || 'yar';
+        const shortTitle = global.DA_DEPOT_CONFIG?.shortTitle || 'МЯЭД';
         return {
-            id: `yar-flight-${branches.join('+')}-path${track}`,
+            id: `${depotId}-flight-${branches.join('+')}-path${track}`,
             pathNum: track,
             pathLabel: `Путь ${track}`,
-            edition: global.FLIGHT_SPEED_LIMITS?.edition || '19.11.2026',
-            sourceNote: 'МЯЭД',
+            edition: fm?.edition || global.FLIGHT_SPEED_LIMITS?.edition || '19.11.2026',
+            sourceNote: shortTitle,
             branches,
             trackByBranch,
             ...merged,
@@ -296,13 +347,17 @@
     }
 
     function mainBounds() {
+        const fmBounds = depotFlightMap()?.mainBounds;
+        if (Array.isArray(fmBounds) && fmBounds.length === 2) return fmBounds;
         const custom = global.FLIGHT_SPEED_TOPOLOGY?.mainBounds;
         if (Array.isArray(custom) && custom.length === 2) return custom;
         return [0.5, 114.5];
     }
 
     global.FlightSpeedRoute = {
-        META,
+        get META() { return getBranchesMeta(); },
+        getBranchesMeta,
+        getDefaultBranch,
         registry,
         mainBounds,
         detectBranches,
