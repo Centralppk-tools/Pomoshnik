@@ -1,6 +1,6 @@
-// Service Worker v6.1.6 da_v6_1_6_1 (network-first shell + query-aware cache)
-importScripts('./js/da-push-ledger.js?v=6.1.5');
-const CACHE_NAME = 'da_v6_1_6_1';
+// Service Worker v6.1.7 da_v6_1_7 (network-first shell + query-aware cache)
+importScripts('./js/da-push-ledger.js?v=6.1.7');
+const CACHE_NAME = 'da_v6_1_7';
 const CRITICAL_MODULE_NETWORK_TIMEOUT_MS = 3000;
 const APP_SHELL_NETWORK_TIMEOUT_MS = 1200;
 const SHEDULE_MAX_NETWORK_TIMEOUT_MS = 9000;

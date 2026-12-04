@@ -45,6 +45,8 @@
     const dayStopsBundleRetryAt = Object.create(null);
     const FETCH_TIMEOUT_MS = 4500;
     const BOARD_FETCH_TIMEOUT_MS = 12000;
+    let blockingBoardQueue = Promise.resolve();
+    const boardRequests = new Map();
     const BUNDLE_FETCH_TIMEOUT_MS = 60000;
     const STOPS_BUNDLE_SWR_MS = 3 * 60 * 60 * 1000;
     const TRAINS_STOPS_SYNC_KEY = 'trains-stops';
@@ -972,7 +974,12 @@
             fail.code = 'FETCH_FAILED';
             throw fail;
         }
-        if (!fresh) {
+        if (options.validate && !options.validate(payload)) {
+            const fail = new Error('В файле табло нет поездов');
+            fail.code = 'EMPTY_BOARD';
+            throw fail;
+        }
+        if (!fresh || options.cacheResult) {
             void writeCachedResponse(url, res, payload);
         }
         return payload;
@@ -981,7 +988,13 @@
     function trainsFromBoardPayload(payload, direction) {
         if (!payload) return [];
         const trains = payload.trains || payload[direction] || [];
-        return Array.isArray(trains) ? trains : [];
+        return Array.isArray(trains)
+            ? trains.filter((train) => /^\d+(?:\s*\/\s*\d+)*$/.test(String(train?.trainNumber || '').trim()))
+            : [];
+    }
+
+    function hasBoardTrains(payload) {
+        return DIRS.some((direction) => trainsFromBoardPayload(payload, direction).length);
     }
 
     async function readBoardPayload(url, options = {}) {
@@ -989,14 +1002,20 @@
         if (!url) return null;
         if (!forceRefresh) {
             const cached = await readCachedJson(url);
-            if (cached) return cached;
+            if (hasBoardTrains(cached)) return cached;
         }
-        const payload = await readJson(url, BOARD_FETCH_TIMEOUT_MS, {
-            fresh: forceRefresh,
-            signal: options.signal,
-        });
-        if (global.navigator?.onLine !== false
-            && DIRS.some((direction) => trainsFromBoardPayload(payload, direction).length)) {
+        let request = boardRequests.get(url);
+        if (!request) {
+            request = readJson(url, BOARD_FETCH_TIMEOUT_MS, {
+                fresh: forceRefresh,
+                signal: options.signal,
+                validate: hasBoardTrains,
+                cacheResult: options.cacheResult,
+            }).finally(() => boardRequests.delete(url));
+            boardRequests.set(url, request);
+        }
+        const payload = await request;
+        if (global.navigator?.onLine !== false) {
             global.confirmNetworkOnline?.();
         }
         return payload;
@@ -1032,31 +1051,36 @@
             : (isLocalDevHost() ? `./${relPath}` : '');
         if (!url) throw new Error(`Табло ${date} недоступно`);
         const forceRefresh = options.forceRefresh === true;
+        const toSchedule = (payload) => mergeBoardTrainLists(
+            DIRS.map((direction) => mapBoardTrains(payload, date, direction)),
+        );
         const cached = forceRefresh ? null : await readCachedJson(url);
-        let payload = cached;
-        if (!payload) {
-            const loadBoard = ({ signal } = {}) => readBoardPayload(url, { ...options, signal });
-            payload = global.DaLoad?.runBlockingSession
-                ? await global.DaLoad.runBlockingSession({
-                    id: `board-${date}`,
-                    title: 'Загрузка табло…',
-                    label: TRAINS_STOPS_SYNC_LABEL,
-                    offlineLabel: 'Открыть офлайн',
-                }, loadBoard)
-                : await loadBoard();
-        } else if (!forceRefresh) {
+        if (hasBoardTrains(cached)) {
             armTrainsStopsSyncIndicator();
-            void readBoardPayload(url, { forceRefresh: true })
+            void readBoardPayload(url, { forceRefresh: true, cacheResult: true })
+                .then((payload) => options.onBoardUpdated?.(toSchedule(payload)))
                 .catch((err) => {
                     console.warn('[shedule-max] background board refresh failed:', date, err);
                 })
                 .finally(releaseTrainsStopsSyncIndicator);
+            return toSchedule(cached);
         }
-        const schedule = mergeBoardTrainLists(
-            DIRS.map((direction) => mapBoardTrains(payload, date, direction)),
-        );
-        if (schedule.length) return schedule;
-        throw new Error(`Табло ${date} недоступно`);
+
+        const loadBoard = ({ signal } = {}) => readBoardPayload(url, {
+            forceRefresh: true,
+            signal,
+            cacheResult: !forceRefresh,
+        });
+        const load = blockingBoardQueue.then(() => global.DaLoad?.runBlockingSession
+            ? global.DaLoad.runBlockingSession({
+                id: `board-${date}`,
+                title: 'Загрузка табло…',
+                label: TRAINS_STOPS_SYNC_LABEL,
+                offlineLabel: 'Открыть офлайн',
+            }, loadBoard)
+            : loadBoard());
+        blockingBoardQueue = load.catch(() => {});
+        return toSchedule(await load);
     }
 
     function mergeBoardTrainLists(payloadTrains) {
