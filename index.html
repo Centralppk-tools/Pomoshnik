@@ -174,7 +174,8 @@
     <!-- /Yandex.Metrika counter -->
 </head>
 <body class="auth-locked">
-<script src="js/app-config.js?v=6.1.4-push-test1"></script>
+<script src="js/app-config.js?v=6.1.5"></script>
+<script src="js/da-push-ledger.js?v=6.1.5"></script>
 <script src="js/da-client-diag.js?v=6.1.4"></script>
 <script src="js/sync-user-id.js?v=6.1.4"></script>
 <script src="js/da-auth-session.js?v=6.1.4"></script>
@@ -1222,9 +1223,6 @@
         <section class="profile-menu-block" aria-labelledby="profileAppBlockTitle">
             <h3 class="profile-menu-block__title" id="profileAppBlockTitle">Приложение</h3>
             <nav class="profile-menu-list menu-list profile-app-menu" aria-label="Приложение">
-                <button type="button" class="menu-list__item" id="profilePushTestBtn" style="display:none">
-                    <span class="menu-list__label">Отправить тестовое уведомление через 30 секунд</span>
-                </button>
                 <button type="button" class="menu-list__item" id="profileCacheRefreshBtn">
                     <span class="menu-list__label">Обновить кэш</span>
                     <span class="menu-list__chevron" aria-hidden="true">›</span>
@@ -1273,6 +1271,15 @@
                     <span class="menu-list__value" id="profileTimerSettingsValue">4/4</span>
                     <span class="menu-list__chevron" aria-hidden="true">›</span>
                 </button>
+                <label class="menu-list__item">
+                    <span class="menu-list__label">Фоновые уведомления</span>
+                    <span class="profile-brake-transit__switch">
+                        <input type="checkbox" class="profile-brake-transit__switch-input" id="profileBackgroundPush" role="switch" aria-label="Фоновые уведомления">
+                        <span class="profile-brake-transit__switch-track" aria-hidden="true">
+                            <span class="profile-brake-transit__switch-thumb"></span>
+                        </span>
+                    </span>
+                </label>
                 <button type="button" class="menu-list__item menu-list__item--accent app-feedback-trigger" data-feedback-open aria-label="Сообщить о проблеме или доработке">
                     <span class="menu-list__label">Сообщить о проблеме</span>
                     <span class="menu-list__chevron" aria-hidden="true">›</span>
@@ -1644,7 +1651,6 @@
     const DASH_CHAR = String.fromCharCode(45);
     const API_KEY = ''; // ключ Rasp только на сервере (Yandex Cloud Function)
     const API_BASE = 'https://api.rasp.yandex-net.ru/v3.0';
-    const MY_CLOUDFLARE_PROXY = '';
     const APP_DATA_API = '';
     const YANDEX_CLIENT_TOKEN = '';
     const YANDEX_PROXY_PREFIX = '';
@@ -5713,15 +5719,6 @@
         return `${tab}|${date}|${trains}|${single}`;
     }
 
-    function buildScheduleAlertKey(localKey) {
-        return `${getSchedulePushSessionId()}::${String(localKey || '').trim()}`;
-    }
-
-    function isRelevantScheduleAlertKey(key) {
-        if (!key) return false;
-        return String(key).startsWith(`${getSchedulePushSessionId()}::`);
-    }
-
     function loadSchedulePushFiredKeys() {
         const session = getSchedulePushSessionId();
         const stored = userStorageGetJson(SCHEDULE_PUSH_FIRED_STORAGE_KEY, null);
@@ -5941,7 +5938,7 @@
         return trains;
     }
 
-    function buildScheduleNotificationTargets(displayStops, warningsByStation, selectedDate, trainDeparture, trainArrival) {
+    function buildScheduleNotificationTargets(displayStops, warningsByStation, selectedDate, trainDeparture, trainArrival, trainNumber) {
         if (!Array.isArray(displayStops) || !selectedDate) return [];
 
         const targets = [];
@@ -5974,7 +5971,7 @@
                 const text = typeof item === 'string' ? item : window.InfoChip.toPlainText(item);
                 if (!text) return;
                 targets.push({
-                    key: buildScheduleAlertKey(`sched_speed_1m_${index}_${warnIndex}`),
+                    key: `speed:${selectedDate}:${trainNumber}:${index}:${warnIndex}`,
                     tone: 'speed',
                     leadMinutes: 1,
                     triggerMinutes: approachMinutes,
@@ -5993,7 +5990,7 @@
                         window.InfoChip.fromBrake('ТП', deadEndMatch, deadEndMatch.track)
                     );
                     targets.push({
-                        key: buildScheduleAlertKey(`sched_deadend_10m_${index}`),
+                        key: `deadend:${selectedDate}:${trainNumber}:${index}`,
                         tone: 'deadend',
                         leadMinutes: 10,
                         triggerMinutes: approachMinutes,
@@ -6029,9 +6026,7 @@
         if (pushKey && stack?.querySelector(`[data-push-key="${pushKey}"]`)) return;
 
         if (document.hidden) {
-            if (userStorageGet(WEB_PUSH_ENABLED_KEY) !== '1') {
-                showSystemScheduleNotification(payload);
-            }
+            void showSystemScheduleNotification(payload);
             return;
         }
 
@@ -6140,11 +6135,7 @@
             /* ignore */
         }
 
-        const wasHidden = document.hidden;
-        showSchedulePushNotification(payload);
-        if (!wasHidden) {
-            void showSystemScheduleNotification(payload);
-        }
+        void deliverScheduleAlert(payload, true);
     }
 
     function syncScheduleBrakeTransitBadges(planArg) {
@@ -6183,6 +6174,7 @@
         syncScheduleBrakeTransitBadges(event?.detail?.plan);
         window.DaFlightMap?.refreshIfVisible?.();
         window.DaTimerSettings?.apply?.();
+        void syncScheduleAlertsToWorker();
         if (scheduleLiveClockSynced && scheduleLiveClockTime) {
             updateScheduleLiveClockDisplay();
         }
@@ -6203,83 +6195,38 @@
 
         schedulePushFiredKeys.add(key);
         persistSchedulePushFiredKeys();
-        showSchedulePushNotification({ ...payload, key });
+        void deliverScheduleAlert({ ...payload, key });
+    }
+
+    function routeTrainAlerts(train, trainLabel) {
+        const key = (type) => `${type}:${train.departureDate}:${train.number}:${train.departure}`;
+        const alerts = [
+            { key: key('brake'), date: train.departureDate, time: train.departure, lead: 10,
+                tone: 'brake', kicker: 'Проба тормозов', title: 'Сокращенная проба тормозов', body: trainLabel },
+            { key: key('ready'), date: train.departureDate, time: train.departure, lead: 3,
+                tone: 'ready', kicker: 'Минутная готовность', title: 'Минутная готовность', body: trainLabel }
+        ];
+        if (train.turnaroundMinutes > 30) {
+            alerts.push({ key: key('to1'), date: train.arrivalDate, time: train.arrival, lead: 0,
+                tone: 'to1', kicker: 'ТО-1', title: 'Провести ТО-1, если позволяют условия',
+                body: `Оборот: ${formatDurationFromMinutes(train.turnaroundMinutes)}` });
+        }
+        return alerts;
     }
 
     function checkSchedulePushNotifications() {
         const nowDate = getScheduleLiveDate();
         if (!nowDate) return;
 
-        if (Array.isArray(routeNotificationTrains) && routeNotificationTrains.length) {
-            routeNotificationTrains.forEach(train => {
-                const depMinutes = parseTimeToMinutes(train.departure);
-                const arrMinutes = parseTimeToMinutes(train.arrival);
-                const trainLabel = train.number ? `Поезд ${train.number}` : (train.title || '');
-
-                if (depMinutes !== null) {
-                    tryFireSchedulePushNotification(
-                        buildScheduleAlertKey(`route_brake10_${train.index}`),
-                        train.departureDate,
-                        depMinutes,
-                        10,
-                        {
-                            tone: 'brake',
-                            kicker: 'Проба тормозов',
-                            title: 'Сокращенная проба тормозов',
-                            body: trainLabel
-                        },
-                        nowDate
-                    );
-
-                    tryFireSchedulePushNotification(
-                        buildScheduleAlertKey(`route_ready3_${train.index}`),
-                        train.departureDate,
-                        depMinutes,
-                        3,
-                        {
-                            tone: 'ready',
-                            kicker: 'Минутная готовность',
-                            title: 'Минутная готовность',
-                            body: trainLabel
-                        },
-                        nowDate
-                    );
-                }
-
-                if (arrMinutes !== null && train.turnaroundMinutes !== null && train.turnaroundMinutes > 30) {
-                    tryFireSchedulePushNotification(
-                        buildScheduleAlertKey(`route_to1_${train.index}`),
-                        train.arrivalDate,
-                        arrMinutes,
-                        0,
-                        {
-                            tone: 'to1',
-                            kicker: 'ТО-1',
-                            title: 'Провести ТО-1, если позволяют условия',
-                            body: `Оборот: ${formatMinutesToHoursAndMinutes(train.turnaroundMinutes)}`
-                        },
-                        nowDate
-                    );
-                }
-            });
+        for (const train of routeNotificationTrains || []) {
+            const trainLabel = train.number ? `Поезд ${train.number}` : (train.title || '');
+            for (const alert of routeTrainAlerts(train, trainLabel)) {
+                tryFireSchedulePushNotification(alert.key, alert.date, parseTimeToMinutes(alert.time), alert.lead, alert, nowDate);
+            }
         }
 
-        if (Array.isArray(scheduleNotificationTargets) && scheduleNotificationTargets.length) {
-            scheduleNotificationTargets.forEach(target => {
-                tryFireSchedulePushNotification(
-                    target.key,
-                    target.triggerDate,
-                    target.triggerMinutes,
-                    target.leadMinutes,
-                    {
-                        tone: target.tone,
-                        kicker: target.kicker,
-                        title: target.title,
-                        body: target.body
-                    },
-                    nowDate
-                );
-            });
+        for (const target of scheduleNotificationTargets || []) {
+            tryFireSchedulePushNotification(target.key, target.triggerDate, target.triggerMinutes, target.leadMinutes, target, nowDate);
         }
 
         checkBrakeTransitDeparturePrompt(nowDate);
@@ -6350,6 +6297,7 @@
             e.stopPropagation();
             window.DaBrakeTransit?.dismissPromptForToday?.(nowDate || new Date());
             dismissSchedulePushNotification(node);
+            void syncScheduleAlertsToWorker();
         });
 
         node.addEventListener('click', () => {
@@ -6367,6 +6315,19 @@
 
         stack.prepend(node);
         requestAnimationFrame(() => node.classList.add('is-visible'));
+    }
+
+    function buildBrakePromptKey(date, departureMs) {
+        return `bt_prompt:${date || ''}:${departureMs}`;
+    }
+
+    function getBrakePromptDepartures(displayStops, date) {
+        if (!Array.isArray(displayStops) || displayStops.length < 2) return [];
+        const { lastIndex } = getTimelineLiveHaltBounds(displayStops);
+        return displayStops.slice(0, lastIndex).flatMap((_, index) => {
+            const window = buildStopLiveWindow(displayStops, index, date);
+            return window?.depDt ? [window.end ?? window.depDt] : [];
+        });
     }
 
     function checkBrakeTransitDeparturePrompt(nowDate) {
@@ -6388,27 +6349,15 @@
         const tryDepartureWindow = (depMs) => {
             if (depMs == null || !Number.isFinite(depMs)) return false;
             if (nowMs < depMs || nowMs > depMs + graceMs) return false;
-            const key = `bt_prompt:${selectedDate || ''}:${depMs}`;
+            const key = buildBrakePromptKey(selectedDate, depMs);
             if (daBrakeTransitPromptFiredKeys.has(key)) return false;
             daBrakeTransitPromptFiredKeys.add(key);
-            showBrakeTransitPromptCard(key, nowDate);
+            void deliverWinterPrompt(key, nowDate);
             return true;
         };
 
-        const checkDisplayStops = (displayStops) => {
-            if (!Array.isArray(displayStops) || displayStops.length < 2) return false;
-            const bounds = typeof getTimelineLiveHaltBounds === 'function'
-                ? getTimelineLiveHaltBounds(displayStops)
-                : { lastIndex: displayStops.length - 1 };
-            for (let i = 0; i < displayStops.length; i++) {
-                if (i >= bounds.lastIndex) continue;
-                const win = buildStopLiveWindow(displayStops, i, selectedDate);
-                if (!win?.depDt) continue;
-                const depMs = win.end?.getTime?.() ?? win.depDt.getTime();
-                if (tryDepartureWindow(depMs)) return true;
-            }
-            return false;
-        };
+        const checkDisplayStops = (displayStops) =>
+            getBrakePromptDepartures(displayStops, selectedDate).some(dt => tryDepartureWindow(dt.getTime()));
 
         if (Array.isArray(routeNotificationTrains) && routeNotificationTrains.length) {
             for (let t = 0; t < routeNotificationTrains.length; t++) {
@@ -6431,11 +6380,8 @@
 
     function scheduleAlertFireUnix(isoDate, minutesFromMidnight) {
         if (!isoDate || minutesFromMidnight === null || minutesFromMidnight === undefined) return null;
-        const [y, m, d] = isoDate.split('-').map(Number);
-        if (!y || !m || !d) return null;
-        const hours = Math.floor(minutesFromMidnight / 60);
-        const mins = minutesFromMidnight % 60;
-        return Math.floor(Date.UTC(y, m - 1, d, hours - 3, mins, 0) / 1000);
+        const midnight = buildClockDateTime(isoDate, '00:00');
+        return midnight ? Math.floor(midnight.getTime() / 1000) + minutesFromMidnight * 60 : null;
     }
 
     function isWebPushSupported() {
@@ -6457,294 +6403,238 @@
         return outputArray;
     }
 
-    function collectScheduleAlertJobsForWorker() {
+    function collectScheduleAlertJobsForWorker({ date, trains }) {
         const jobs = [];
-        const selectedDate = getSelectedDate();
-        if (!selectedDate) return jobs;
-
-        const addJob = (key, triggerDate, triggerMinutes, leadMinutes, payload) => {
-            if (!key || !triggerDate || triggerMinutes === null || leadMinutes === null) return;
-            if (schedulePushFiredKeys.has(key)) return;
-            const fireAtUnix = scheduleAlertFireUnix(triggerDate, triggerMinutes - leadMinutes);
-            if (!fireAtUnix) return;
-            jobs.push({
-                key,
-                fireAtUnix,
-                title: payload.title || '',
-                kicker: payload.kicker || '',
-                body: payload.body || '',
-                tone: payload.tone || 'default'
-            });
+        const add = (key, fireAtUnix, title, kicker, body, tone, grace = 180) => {
+            if (!fireAtUnix || schedulePushFiredKeys.has(key)) return;
+            jobs.push({ key, fireAtUnix, title, kicker, body, tone, grace });
         };
+        const clock = (day, time, lead = 0) => {
+            const minutes = parseTimeToMinutes(time);
+            return minutes === null ? null : scheduleAlertFireUnix(day, minutes - lead);
+        };
+        const epoch = (dt) => dt && Math.floor(dt.getTime() / 1000);
+        const brakes = window.DaBrakeTransit;
+        const brakeEnabled = brakes?.getSettings()?.enabled;
+        for (const train of trains) {
+            const trainLabel = train.number ? `Поезд ${train.number}` : (train.title || '');
+            for (const alert of routeTrainAlerts(train, trainLabel)) {
+                add(alert.key, clock(alert.date, alert.time, alert.lead), alert.title, alert.kicker, alert.body, alert.tone);
+            }
 
-        if (Array.isArray(routeNotificationTrains) && routeNotificationTrains.length) {
-            routeNotificationTrains.forEach((train) => {
-                const depMinutes = parseTimeToMinutes(train.departure);
-                const arrMinutes = parseTimeToMinutes(train.arrival);
-                const trainLabel = train.number ? `Поезд ${train.number}` : (train.title || '');
-
-                if (depMinutes !== null) {
-                    addJob(
-                        buildScheduleAlertKey(`route_brake10_${train.index}`),
-                        train.departureDate,
-                        depMinutes,
-                        10,
-                        {
-                            tone: 'brake',
-                            kicker: 'Проба тормозов',
-                            title: 'Сокращенная проба тормозов',
-                            body: trainLabel
-                        }
-                    );
-                    addJob(
-                        buildScheduleAlertKey(`route_ready3_${train.index}`),
-                        train.departureDate,
-                        depMinutes,
-                        3,
-                        {
-                            tone: 'ready',
-                            kicker: 'Минутная готовность',
-                            title: 'Минутная готовность',
-                            body: trainLabel
-                        }
-                    );
+            const stops = buildScheduleDisplayStops(train.stops || []);
+            if (stops.length) {
+                const warnings = buildWarningsByStationIndex(stops.map(item =>
+                    item.threadStop || { station: { title: item.referenceTitle }, arrival: null, departure: null }
+                ), resolveTrainDir(train.stops));
+                const targets = buildScheduleNotificationTargets(stops, warnings, train.departureDate,
+                    train.departure, train.arrival, train.number);
+                for (const target of targets) {
+                    add(target.key, scheduleAlertFireUnix(target.triggerDate, target.triggerMinutes - target.leadMinutes),
+                        target.title, target.kicker, target.body, target.tone);
                 }
+            }
 
-                if (arrMinutes !== null && train.turnaroundMinutes !== null && train.turnaroundMinutes > 30) {
-                    addJob(
-                        buildScheduleAlertKey(`route_to1_${train.index}`),
-                        train.arrivalDate,
-                        arrMinutes,
-                        0,
-                        {
-                            tone: 'to1',
-                            kicker: 'ТО-1',
-                            title: 'Провести ТО-1, если позволяют условия',
-                            body: `Оборот: ${formatMinutesToHoursAndMinutes(train.turnaroundMinutes)}`
-                        }
-                    );
+            if (!brakeEnabled) {
+                const departures = stops.length >= 2
+                    ? getBrakePromptDepartures(stops, date)
+                    : [buildClockDateTime(train.departureDate, train.departure)].filter(Boolean);
+                for (const dt of departures) {
+                    if (brakes?.isPromptDismissedToday(dt)) continue;
+                    add(buildBrakePromptKey(date, dt.getTime()), epoch(dt),
+                        'Включить зимнюю ПТ?', 'Зимняя ПТ', '', 'winter');
                 }
-            });
-        }
+                continue;
+            }
 
-        if (Array.isArray(scheduleNotificationTargets) && scheduleNotificationTargets.length) {
-            scheduleNotificationTargets.forEach((target) => {
-                addJob(
-                    target.key,
-                    target.triggerDate,
-                    target.triggerMinutes,
-                    target.leadMinutes,
-                    {
-                        tone: target.tone,
-                        kicker: target.kicker,
-                        title: target.title,
-                        body: target.body
-                    }
-                );
+            const plan = brakes.computePlan({
+                displayStops: stops, trainNumber: train.number, selectedDate: date,
+                departure: train.departure, arrival: train.arrival,
+                getChainage: (title, code) => stationChainage(title, code)
             });
+            const start = buildClockDateTime(train.departureDate, train.departure);
+            const end = buildClockDateTime(train.arrivalDate, train.arrival);
+            const reset = brakes.getManualResetState(date);
+            const resetAt = reset && reset.startedAtMs >= start?.getTime() && reset.startedAtMs < end?.getTime()
+                ? reset.startedAtMs + reset.intervalMs : null;
+            const points = [];
+            if (resetAt) {
+                const resetDate = new Date(resetAt);
+                points.push({
+                    displayStopIndex: 0, segmentFromIndex: 0, stationTitle: 'ПТ (сброс)',
+                    targetMs: resetAt,
+                    targetTimeClock: `${String(resetDate.getHours()).padStart(2, '0')}:${String(resetDate.getMinutes()).padStart(2, '0')}`
+                });
+            }
+            for (const point of plan?.points || []) {
+                const startWindow = buildStopLiveWindow(stops, point.segmentFromIndex, train.departureDate);
+                const endWindow = buildStopLiveWindow(stops, point.segmentToIndex, train.departureDate);
+                const pointStart = point.isTimeOnly ? start : (startWindow?.end ?? startWindow?.start);
+                const pointEnd = point.isTimeOnly ? end : (endWindow?.arrDt ?? endWindow?.start);
+                const targetMs = pointStart?.getTime() + point.offsetFromDepartureSec * 1000;
+                if (!pointEnd || !Number.isFinite(targetMs) || targetMs >= pointEnd.getTime() ||
+                    (resetAt && targetMs <= resetAt + 120000)) continue;
+                points.push({ ...point, targetMs });
+            }
+            for (const point of points) {
+                const key = buildBrakeTransitAlertKey({ ...point, trainNumber: train.number, selectedDate: date });
+                if (hasBrakeTransitFiredKey(key)) continue;
+                add(key, Math.floor(point.targetMs / 1000), point.stationTitle || 'Станция',
+                    'ПТ в пути', train.number ? `Поезд № ${train.number}` : '', 'brake-transit', 120);
+            }
         }
-
-        const now = Math.floor(Date.now() / 1000);
-        const gracePast = SCHEDULE_NOTIFICATION_GRACE_MINUTES * 60;
-        return jobs.filter((job) => job.fireAtUnix + gracePast >= now);
+        return jobs;
     }
 
-    async function registerWebPushSubscriptionWithWorker(subscription) {
-        const deviceUuid = getOrCreateAnonymousDeviceUuid();
-        if (!deviceUuid || !MY_CLOUDFLARE_PROXY || !subscription) return false;
+    let backgroundRoute = null;
+    let pushSync = Promise.resolve();
+    let pushSyncVersion = 0;
+    let lastPushSnapshot = '';
+    const PUSH_CANCEL_KEY = 'da_web_push_cancel_pending';
+    const PUSH_DEVICE_KEY = 'da_background_push_device';
 
-        const proxyBase = MY_CLOUDFLARE_PROXY.replace(/\/?$/, '/');
-        const params = new URLSearchParams({
-            register_push: '1',
-            device_uuid: deviceUuid
-        });
-
-        try {
-            const res = await fetch(`${proxyBase}?${params.toString()}`, yandexProxyFetchInit({
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ subscription: subscription.toJSON() }),
-                keepalive: true
-            }));
-            return res.ok;
-        } catch (error) {
-            console.warn('[web-push] register failed:', error);
-            return false;
+    function getBackgroundPushDeviceId() {
+        let id = localStorage.getItem(PUSH_DEVICE_KEY);
+        if (!id) {
+            id = crypto.randomUUID();
+            localStorage.setItem(PUSH_DEVICE_KEY, id);
         }
+        return id;
     }
 
-    function hasCurrentWebPushKey(subscription, expectedKey) {
-        const key = new Uint8Array(subscription?.options?.applicationServerKey || []);
-        return key.length === expectedKey.length && key.every((byte, i) => byte === expectedKey[i]);
+    function backgroundPushEnabled() {
+        return userStorageGet(WEB_PUSH_ENABLED_KEY) === '1' && window.Notification?.permission === 'granted';
+    }
+
+    function refreshBackgroundPushSwitch() {
+        const input = document.getElementById('profileBackgroundPush');
+        if (input) input.checked = backgroundPushEnabled();
     }
 
     async function getOrCreateWebPushSubscription(registration) {
         const applicationServerKey = urlBase64ToUint8Array(APP_CFG.webPushVapidPublicKey);
         const existing = await registration.pushManager.getSubscription();
-        if (hasCurrentWebPushKey(existing, applicationServerKey)) return existing;
+        const key = new Uint8Array(existing?.options?.applicationServerKey || []);
+        if (existing && key.length === applicationServerKey.length &&
+            key.every((byte, i) => byte === applicationServerKey[i])) return existing;
         if (existing) await existing.unsubscribe();
         return registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey });
     }
 
-    async function refreshPushTestButton() {
-        const button = document.getElementById('profilePushTestBtn');
-        if (!button) return;
-        button.style.display = 'none';
-        button.onclick = null;
+    function syncScheduleAlertsToWorker({ register = false, cancel = false } = {}) {
         const session = window.DaAuthSession?.getJwt?.();
-        if (!isWebPushSupported() || !session || isScheduleMaintenanceOn()) return;
-        const path = '/api/v1/push-test';
-        try {
-            const { publicKey } = await window.DaCrewApi.apiFetch(path);
-            if (!publicKey || session !== window.DaAuthSession?.getJwt?.()) return;
-            button.onclick = async () => {
-                if (session !== window.DaAuthSession?.getJwt?.()) return;
-                button.disabled = true;
-                try {
-                    if (publicKey !== APP_CFG.webPushVapidPublicKey) throw new Error('VAPID: ключи клиента и сервера различаются');
-                    if (await Notification.requestPermission() !== 'granted') throw new Error('Разрешите уведомления в настройках iPhone');
-                    const registration = await navigator.serviceWorker.ready;
-                    const subscription = await getOrCreateWebPushSubscription(registration);
-                    await window.DaCrewApi.apiFetch(path, {
-                        method: 'POST',
-                        body: { publicKey, subscription: subscription.toJSON() }
-                    });
-                    window.alert('Тест запущен. Закройте приложение и заблокируйте iPhone.');
-                } catch (error) {
-                    window.alert(error.status === 409 ? 'Тест уже запущен.' : error.message);
-                } finally {
-                    button.disabled = false;
+        if (!session || (!register && !cancel && !backgroundPushEnabled() &&
+            userStorageGet(WEB_PUSH_ENABLED_KEY) !== '1' && userStorageGet(PUSH_CANCEL_KEY) !== '1')) return Promise.resolve(false);
+        const version = ++pushSyncVersion;
+        const request = pushSync.then(async () => {
+            if (session !== window.DaAuthSession?.getJwt?.() || (!register && !cancel && version !== pushSyncVersion)) return false;
+            const deviceId = getBackgroundPushDeviceId();
+            const enabled = !cancel && (register || backgroundPushEnabled());
+            if (!enabled) {
+                if (!cancel && userStorageGet(PUSH_CANCEL_KEY) !== '1' && userStorageGet(WEB_PUSH_ENABLED_KEY) !== '1') return false;
+                await window.DaCrewApi.apiFetch('/api/v1/web-push/queue', {
+                    method: 'POST', timeoutMs: 4000, body: { deviceId, enabled: false }
+                });
+                if (session === window.DaAuthSession?.getJwt?.()) {
+                    userStorageRemove(PUSH_CANCEL_KEY);
+                    userStorageRemove(WEB_PUSH_ENABLED_KEY);
+                    lastPushSnapshot = '';
                 }
-            };
-            button.style.display = '';
-        } catch {
-            // The test is optional and may be disabled on this server.
-        }
-    }
-
-    async function ensureWebPushSubscription(force = false) {
-        if (!isWebPushSupported() || !getAuthSessionTab()) return false;
-        if (!force && userStorageGet(WEB_PUSH_ENABLED_KEY) === '1') {
-            const reg = await navigator.serviceWorker.ready.catch(() => null);
-            const existing = reg ? await reg.pushManager.getSubscription().catch(() => null) : null;
-            if (hasCurrentWebPushKey(existing, urlBase64ToUint8Array(APP_CFG.webPushVapidPublicKey))) {
                 return true;
             }
-        }
-
-        const permissionGranted = await ensureScheduleNotificationPermission(force);
-        if (!permissionGranted) return false;
-
-        try {
-            const registration = await navigator.serviceWorker.ready;
-            const subscription = await getOrCreateWebPushSubscription(registration);
-
-            const registered = await registerWebPushSubscriptionWithWorker(subscription);
-            if (!registered) return false;
-
-            userStorageSet(WEB_PUSH_ENABLED_KEY, '1');
-            await syncScheduleAlertsToWorker();
+            if (!isWebPushSupported() || isScheduleMaintenanceOn()) return false;
+            const registration = await navigator.serviceWorker.getRegistration();
+            const activeRegistration = registration?.active ? registration : await navigator.serviceWorker.ready;
+            const subscription = (await getOrCreateWebPushSubscription(activeRegistration)).toJSON();
+            const jobs = backgroundRoute ? collectScheduleAlertJobsForWorker(backgroundRoute) : undefined;
+            const body = { deviceId, enabled: true, subscription, jobs };
+            const snapshot = JSON.stringify(body);
+            if (!register && snapshot === lastPushSnapshot) return true;
+            if (session !== window.DaAuthSession?.getJwt?.()) return false;
+            await window.DaCrewApi.apiFetch('/api/v1/web-push/queue', { method: 'POST', body });
+            lastPushSnapshot = snapshot;
             return true;
-        } catch (error) {
-            console.warn('[web-push] subscribe failed:', error);
-            return false;
-        }
+        });
+        pushSync = request.catch(() => false);
+        return pushSync;
     }
 
-    async function syncScheduleAlertsToWorker() {
-        if (!MY_CLOUDFLARE_PROXY) return false;
-        if (userStorageGet(WEB_PUSH_ENABLED_KEY) !== '1') return false;
-        if (!getAuthSessionTab()) return false;
-
-        const registration = await navigator.serviceWorker?.ready?.catch(() => null);
-        const subscription = registration
-            ? await registration.pushManager.getSubscription().catch(() => null)
-            : null;
-        if (!subscription) return false;
-
-        const jobs = collectScheduleAlertJobsForWorker();
-
-        const proxyBase = MY_CLOUDFLARE_PROXY.replace(/\/?$/, '/');
-        const params = new URLSearchParams({
-            sync_alerts: '1',
-            device_uuid: getOrCreateAnonymousDeviceUuid(),
-            session_id: getSchedulePushSessionId(),
-            tab_number: getAuthSessionTab() || null,
-            sync_user_id: typeof getOrCreateSyncUserId === 'function' ? getOrCreateSyncUserId() : '',
-        });
-
-        try {
-            const res = await fetch(`${proxyBase}?${params.toString()}`, yandexProxyFetchInit({
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ jobs }),
-                keepalive: true
-            }));
-            if (!res.ok) {
-                console.warn('[web-push] sync_alerts failed:', res.status);
-                return false;
-            }
-            return true;
-        } catch (error) {
-            console.warn('[web-push] sync_alerts error:', error);
-            return false;
-        }
+    function ensureWebPushSubscription() {
+        return syncScheduleAlertsToWorker();
     }
 
     async function unregisterWebPushSubscription() {
         userStorageRemove(WEB_PUSH_ENABLED_KEY);
-        if (!MY_CLOUDFLARE_PROXY) return;
-
-        const deviceUuid = getOrCreateAnonymousDeviceUuid();
-        const registration = await navigator.serviceWorker?.ready?.catch(() => null);
-        const subscription = registration
-            ? await registration.pushManager.getSubscription().catch(() => null)
-            : null;
-
-        const proxyBase = MY_CLOUDFLARE_PROXY.replace(/\/?$/, '/');
-        const params = new URLSearchParams({
-            unregister_push: '1',
-            device_uuid: deviceUuid
-        });
+        userStorageSet(PUSH_CANCEL_KEY, '1');
+        refreshBackgroundPushSwitch();
+        const cancel = syncScheduleAlertsToWorker({ cancel: true });
         try {
-            await fetch(`${proxyBase}?${params.toString()}`, yandexProxyFetchInit({
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({}),
-                keepalive: true
-            }));
-        } catch (error) {
-            console.warn('[web-push] unregister failed:', error);
-        }
-
-        if (subscription) {
-            await subscription.unsubscribe().catch(() => {});
-        }
+            const registration = await navigator.serviceWorker?.getRegistration();
+            const subscription = await registration?.pushManager.getSubscription();
+            await subscription?.unsubscribe();
+        } catch { /* Retry server-side cancellation when online. */ }
+        return cancel;
     }
 
-    function handleRemoteScheduleNotification(payload = {}) {
-        const key = payload.key || payload.tag || '';
-        if (key && !isRelevantScheduleAlertKey(key)) return;
-        if (key && schedulePushFiredKeys.has(key)) return;
-        if (key) {
-            schedulePushFiredKeys.add(key);
-            persistSchedulePushFiredKeys();
-        }
-        showSchedulePushNotification({
-            key,
-            tag: key,
-            tone: payload.tone,
-            kicker: payload.kicker,
-            title: payload.title,
-            body: payload.body
-        });
+    function setBackgroundRoute(trains) {
+        backgroundRoute = { date: getSelectedDate(), inputs: getTrainNumbersFromDom().join(','), trains: trains || [] };
+        void syncScheduleAlertsToWorker();
+    }
+
+    function currentPushUserId() {
+        return window.DaAuthSession?.getStoredUser?.()?.id;
+    }
+
+    async function deliverScheduleAlert(payload, system = false) {
+        if (!await window.DaPushLedger.claim(currentPushUserId(), payload.key)) return;
+        showSchedulePushNotification(payload);
+        if (system && !document.hidden) void showSystemScheduleNotification(payload);
+    }
+
+    async function deliverWinterPrompt(key, nowDate) {
+        if (!await window.DaPushLedger.claim(currentPushUserId(), key)) return;
+        showBrakeTransitPromptCard(key, nowDate);
     }
 
     function initWebPushClient() {
         if (!('serviceWorker' in navigator)) return;
+        document.getElementById('profileBackgroundPush')?.addEventListener('change', async (event) => {
+            const input = event.currentTarget;
+            const session = window.DaAuthSession?.getJwt?.();
+            const enabling = input.checked;
+            input.checked = false;
+            input.disabled = true;
+            try {
+                if (!enabling) {
+                    await unregisterWebPushSubscription();
+                    return;
+                }
+                if (!isWebPushSupported() || !window.DaAuthSession?.getJwt?.()) return;
+                if (await Notification.requestPermission() !== 'granted') return;
+                if (!await syncScheduleAlertsToWorker({ register: true }) ||
+                    session !== window.DaAuthSession?.getJwt?.()) return;
+                userStorageSet(WEB_PUSH_ENABLED_KEY, '1');
+                userStorageRemove(PUSH_CANCEL_KEY);
+            } finally {
+                input.disabled = false;
+                refreshBackgroundPushSwitch();
+            }
+        });
+        window.addEventListener('online', () => {
+            lastPushSnapshot = '';
+            void syncScheduleAlertsToWorker();
+        });
         navigator.serviceWorker.addEventListener('message', (event) => {
-            if (event.data?.type === 'REMOTE_SCHEDULE_NOTIFICATION') {
-                handleRemoteScheduleNotification(event.data.payload || {});
+            const payload = event.data?.payload;
+            if (event.data?.type !== 'REMOTE_SCHEDULE_NOTIFICATION' ||
+                !backgroundPushEnabled() || !payload || String(payload.userId) !== String(currentPushUserId())) return;
+            if (payload.tone === 'winter') {
+                if (!window.DaBrakeTransit?.getSettings?.()?.enabled &&
+                    !window.DaBrakeTransit?.isPromptDismissedToday?.(new Date())) {
+                    void deliverWinterPrompt(payload.key, new Date());
+                }
+            } else {
+                void deliverScheduleAlert(payload, payload.tone === 'brake-transit');
             }
         });
     }
@@ -9689,6 +9579,7 @@
             .filter(Boolean)
             .slice(0, SHIFT_WARNINGS_MAX);
         userStorageSet('shiftWarnings', normalized);
+        void syncScheduleAlertsToWorker();
         return normalized;
     }
 
@@ -10178,7 +10069,7 @@
         setRouteSummaryVisible(false);
         resetScheduleResults();
         stopScheduleLiveClock();
-        void syncScheduleAlertsToWorker();
+        setBackgroundRoute([]);
 
         if (window.SheduleMaxSource?.clearShiftThreadCaches) {
             void window.SheduleMaxSource.clearShiftThreadCaches();
@@ -10269,7 +10160,7 @@
         setRouteSummaryVisible(false);
         stopScheduleLiveClock();
         resetScheduleResults();
-        void syncScheduleAlertsToWorker();
+        setBackgroundRoute([]);
         updateScheduleDateHint();
         updateScheduleEmptyState();
     }
@@ -11751,7 +11642,7 @@
             }
         } else if (screen === 'profile') {
             updateProfileScreen();
-            void refreshPushTestButton();
+            refreshBackgroundPushSwitch();
         } else if (screen === 'payroll') {
             void runProfileTabDataReconcile();
             window.DaPayrollScreen?.render?.();
@@ -11760,7 +11651,6 @@
         if (screen !== 'schedule') {
             routeNotificationTrains = null;
             scheduleNotificationTargets = null;
-            void syncScheduleAlertsToWorker();
         }
 
         if (isScheduleMaintenanceOn()) {
@@ -11833,6 +11723,7 @@
             window.DaFlightMap?.onTabActivated?.();
         } else {
             updateScheduleLiveClockDisplay();
+            if (routeNotificationTrains) setBackgroundRoute(routeNotificationTrains);
         }
         syncScheduleGlassStack(tabId);
     }
@@ -11869,6 +11760,8 @@
                 requestAnimationFrame(applyScheduleTextFit);
             } else if (tabId === 'tab-flight-map') {
                 window.DaFlightMap?.onTabActivated?.();
+            } else if (routeNotificationTrains) {
+                setBackgroundRoute(routeNotificationTrains);
             }
             syncScheduleGlassStack(tabId);
             return true;
@@ -12908,10 +12801,8 @@
 
         if (finalize) {
             routeNotificationTrains = buildRouteNotificationTrains(sortedTrainsData, getSelectedDate());
+            if (getActiveScheduleTab() === 'tab-route') setBackgroundRoute(routeNotificationTrains);
             checkSchedulePushNotifications();
-            if (!fromCacheOnly) {
-                void syncScheduleAlertsToWorker();
-            }
         }
 
         grid.innerHTML = boardWarningHtml + cards.join('');
@@ -12964,10 +12855,8 @@
                 trainEntries.map(entry => entry.train),
                 getSelectedDate()
             );
+            if (getActiveScheduleTab() === 'tab-route') setBackgroundRoute(routeNotificationTrains);
             checkSchedulePushNotifications();
-            if (!fromCacheOnly) {
-                void syncScheduleAlertsToWorker();
-            }
         }
         updateRouteCardsHighlight();
         return true;
@@ -12991,6 +12880,8 @@
         const trainPlan = resolveShiftTrainPlanForInputs(inputs);
         const searchOptions = { forceRefresh, fromCacheOnly, threadsOnly, forceBoardRefresh, trainPlan };
         const baseDate = getSelectedDate();
+        if (backgroundRoute && (backgroundRoute.date !== baseDate ||
+            backgroundRoute.inputs !== inputs.join(','))) setBackgroundRoute([]);
 
         if (inputs.length === 0) {
             alert('Введите хотя бы один номер поезда.');
@@ -13465,7 +13356,8 @@
             warningsByStation,
             selectedDate,
             trainDeparture,
-            trainArrival
+            trainArrival,
+            trainNumber
         );
         if (schedulePushFiredKeys.size === 0) {
             loadSchedulePushFiredKeys();
@@ -15153,7 +15045,7 @@
             window.location.reload();
         });
 
-        navigator.serviceWorker.register('./sw.js?v=6.1.4')
+        navigator.serviceWorker.register('./sw.js?v=6.1.5')
             .then((registration) => {
                 console.info('[ЦППК] Service Worker зарегистрирован:', registration.scope);
                 watchServiceWorkerUpdate(registration);
@@ -18322,11 +18214,15 @@
         refreshAuthSubmitStates();
     }
 
-    function handleLogout() {
+    async function handleLogout() {
         window.DaCrewApi?.cancelMonthRequests?.();
         flushPendingShiftPersist();
         resetCrewSyncIndicator();
-        void unregisterWebPushSubscription();
+        if (userStorageGet(WEB_PUSH_ENABLED_KEY) === '1') {
+            await Promise.race([unregisterWebPushSubscription(), new Promise(resolve => setTimeout(resolve, 4000))]);
+        }
+        backgroundRoute = null;
+        lastPushSnapshot = '';
         const hadCloudAccount = Boolean(
             window.DaAuthSession?.getStoredUser?.()?.email
             || window.DaAuthSession?.hasEmailOnAccount?.()

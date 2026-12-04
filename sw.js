@@ -1,5 +1,6 @@
-// Service Worker v6.1.4 da_v6_1_4 (network-first shell + query-aware cache)
-const CACHE_NAME = 'da_v6_1_4';
+// Service Worker v6.1.5 da_v6_1_5 (network-first shell + query-aware cache)
+importScripts('./js/da-push-ledger.js?v=6.1.5');
+const CACHE_NAME = 'da_v6_1_5';
 const CRITICAL_MODULE_NETWORK_TIMEOUT_MS = 3000;
 const APP_SHELL_NETWORK_TIMEOUT_MS = 1200;
 const SHEDULE_MAX_NETWORK_TIMEOUT_MS = 9000;
@@ -225,7 +226,9 @@ async function handleIncomingWebPush(event) {
         return;
     }
 
-    await showScheduleSystemNotification(payload);
+    if (await self.DaPushLedger.claim(payload.userId, payload.key)) {
+        await showScheduleSystemNotification(payload);
+    }
 }
 
 self.addEventListener('push', (event) => {
