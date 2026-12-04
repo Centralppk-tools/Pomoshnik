@@ -292,6 +292,11 @@
         return indexes.some((index) => index && typeof index === 'object' && !Array.isArray(index));
     }
 
+    function fallbackTrainNumber(number) {
+        // В наряде МКЭД рейс Калуга-1 — Москва указан как 6112, в ЦППК — как 6111.
+        return activeDepotId() === 'mked' && normalizeTrainKey(number) === '6112' ? '6111' : '';
+    }
+
     function trainNumberCandidates(number) {
         const raw = String(number || '').trim();
         const normalized = normalizeTrainKey(raw);
@@ -307,6 +312,8 @@
             const digits = raw.replace(/\D/g, '');
             if (digits) list.push(digits);
         }
+        const fallback = fallbackTrainNumber(number);
+        if (fallback) list.push(fallback);
         return list;
     }
 
@@ -381,7 +388,9 @@
             seen.add(dedupeKey);
             result.push({ ...entry });
         };
+        const fallback = fallbackTrainNumber(number);
         candidates.forEach((c) => {
+            if (c === fallback && result.length) return;
             (bundle._byNumListCache.get(String(c)) || []).forEach(tryPush);
         });
         partKeys.forEach((p) => {
@@ -403,7 +412,7 @@
         }
         const candidates = trainNumberCandidates(number);
         for (const num of candidates) {
-            if (num && byNum[num]) {
+            if (num && num !== fallbackTrainNumber(number) && byNum[num]) {
                 const rawEntry = byNum[num];
                 const hit = Array.isArray(rawEntry) ? rawEntry[0] : rawEntry;
                 if (hit && !isOppositeSlashTrainNumber(number, hit?.trainNumber || hit?.number || num)) {
@@ -425,7 +434,9 @@
                 }
             }
         }
-        return null;
+        const fallbackEntry = byNum[fallbackTrainNumber(number)];
+        const fallbackHit = Array.isArray(fallbackEntry) ? fallbackEntry[0] : fallbackEntry;
+        return fallbackHit ? { ...fallbackHit } : null;
     }
 
     function todayIsoLocal() {
@@ -1460,6 +1471,7 @@
         lookupThreadSync,
         lookupStopsByTrain,
         lookupAllStopsByTrain,
+        fallbackTrainNumber,
         loadTrainStops,
         dayStopsBundleAvailable,
         isDayStopsBundleUnavailable,
