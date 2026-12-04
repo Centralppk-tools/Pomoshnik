@@ -1615,7 +1615,7 @@
     let wallDetailHistoryActive = false;
     let wallDetailPopstateBound = false;
 
-    const WALL_DESC_PLACEHOLDER = 'Опишите неисправность или примечание для смены';
+    const WALL_DESC_PLACEHOLDER = 'Что произошло? Что нужно знать следующей бригаде?';
 
     function wallFormDescBlock(labelText) {
         const label = labelText || 'Что случилось';
@@ -2075,7 +2075,7 @@
     function renderWallCommentsButton(item) {
         const n = Math.max(0, Number(item.commentsCount) || 0);
         return `<button type="button" class="action-btn wall-comments-btn wall-action-btn" data-wall-comments-open="${item.id}" aria-label="Комментарии, ${n}">
-                ${WALL_COMMENTS_ICON}<span class="wall-discussion-label">Обсудить</span>
+                ${WALL_COMMENTS_ICON}
                 <span class="wall-comments-btn__count">${n}</span>
             </button>`;
     }
@@ -2146,13 +2146,27 @@
         }).join('')}</div>`;
     }
 
+    const WALL_CATEGORY_ICONS = {
+        machines: ['fault', '<rect x="5" y="3" width="14" height="15" rx="3"/><path d="M5 11h14M8 21l2-3m6 0 2 3M9 15h.01M15 15h.01"/>'],
+        line: ['place', '<path d="M8 3v18M16 3v18M5 6h14M5 12h14M5 18h14"/>'],
+        office: ['office', '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6m-6 4h6m-6 4h4"/>'],
+        contacts: ['contact', '<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M6 16c0-3 6-3 6 0m3-6h3m-3 4h3"/>']
+    };
+
     function renderWallCardHeader(item) {
-        const time = wallCardTimeLabel(item);
+        const [tone, icon] = WALL_CATEGORY_ICONS[item.category] || WALL_CATEGORY_ICONS.office;
+        const date = Number.isFinite(item.createdAt) ? new Date(item.createdAt).toISOString() : '';
+        const time = date ? formatWallPostTime(date) : wallCardTimeLabel(item);
         return `
-                    <header class="wall-card-header">
-                        <span class="wall-card-title">${escapeHtml(wallCardTitle(item))}</span>
-                        ${time ? `<time class="wall-card-time" datetime="">${escapeHtml(time)}</time>` : '<span class="wall-card-time" aria-hidden="true"></span>'}
-                    </header>`;
+            <header class="wall-card-header">
+                <span class="wall-category-icon wall-meta-chip wall-tone-${tone}" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${icon}</svg>
+                </span>
+                <span class="wall-card-heading">
+                    <span class="wall-card-title">${escapeHtml(wallCardTitle(item))}</span>
+                    ${time ? `<time class="wall-card-time"${date ? ` datetime="${date}"` : ''}>${escapeHtml(time)}</time>` : ''}
+                </span>
+            </header>`;
     }
 
     function renderWallEventCard(item, iconActions, opts = {}) {
@@ -2180,17 +2194,8 @@
 
     function syncWallHintsCollapsedUi() {
         const collapse = $('wallHintsCollapse');
-        const footer = $('wallHintsGrab');
         const expanded = wallTagsExpanded;
         collapse?.classList.toggle('is-collapsed', !expanded);
-        if (footer) {
-            footer.setAttribute('aria-expanded', expanded ? 'true' : 'false');
-            footer.classList.toggle('is-collapsed', !expanded);
-            footer.setAttribute(
-                'aria-label',
-                expanded ? 'Свернуть подсказки' : 'Развернуть подсказки'
-            );
-        }
         const toggle = $('wallTagsToggle');
         if (toggle) toggle.setAttribute('aria-expanded', expanded ? 'true' : 'false');
     }
@@ -2222,7 +2227,9 @@
         if (wallFilters) wallFilters.hidden = !isWall;
         const wallHints = $('wallTagExtra');
         if (wallHints) wallHints.hidden = !isWall;
-        $('wallHintsGrab')?.toggleAttribute('hidden', !isWall);
+        const wrap = wallPane?.closest('.instructions-app-wrap');
+        if (wrap) wrap.dataset.instrMode = instrMainMode;
+        renderWallTagRow();
         $('wallMetaBar')?.toggleAttribute('hidden', !isWall);
         updateSearchChrome();
         wallBtn?.classList.toggle('active', isWall);
@@ -2342,11 +2349,8 @@
         const toggle = $('wallTagsToggle');
         const extra = $('wallTagExtra');
         if (!toggle || !extra) return;
-        const hasTags = (tags || []).length > 0;
-        extra.hidden = !hasTags;
-        if (!hasTags) return;
-        const active = activeWallTag ? ` · ${activeWallTag}` : '';
-        toggle.textContent = wallTagsExpanded ? `Скрыть теги${active}` : `Доп. фильтры${active}`;
+        extra.hidden = instrMainMode !== 'wall' || !tags.length;
+        toggle.hidden = extra.hidden;
         toggle.setAttribute('aria-expanded', wallTagsExpanded ? 'true' : 'false');
         toggle.classList.toggle('has-active-tag', Boolean(activeWallTag));
     }
@@ -2474,19 +2478,13 @@
         });
     }
 
-    function syncMachinePartHighlight(subMeta) {
-        const value = String(subMeta || '');
-        let matched = '';
-        (WALL_FORM_CONFIG.machines.parts || []).forEach((part) => {
-            if (value.toLowerCase().startsWith(`${part.toLowerCase()} `)
-                || value.toLowerCase().startsWith(`${part.toLowerCase()}-`)
-                || value.toLowerCase() === part.toLowerCase()) {
-                matched = part;
-            }
-        });
-        if (matched) selectedMachinePart = matched;
+    function syncMachinePartHighlight() {
+        const input = $('f_sub');
+        if (input) input.hidden = selectedMachinePart !== 'manual';
         document.querySelectorAll('[data-wall-part]').forEach((el) => {
-            el.classList.toggle('is-active', el.dataset.wallPart === selectedMachinePart);
+            const active = el.dataset.wallPart === selectedMachinePart;
+            el.classList.toggle('is-active', active);
+            el.setAttribute('aria-pressed', String(active));
         });
     }
 
@@ -2507,7 +2505,9 @@
             if (numEl) numEl.value = parsed.number || '';
             if (subEl) {
                 subEl.value = item.subMeta || '';
-                syncMachinePartHighlight(subEl.value);
+                const parts = WALL_FORM_CONFIG.machines.parts;
+                selectedMachinePart = parts.includes(subEl.value) ? subEl.value : (subEl.value ? 'manual' : parts[0]);
+                syncMachinePartHighlight();
             }
             syncMachineSeriesHighlight(item.objectTitle || selectedMachineSeries);
         } else if (item.category === 'line') {
@@ -2621,22 +2621,11 @@
 
     function applyMachinePart(part) {
         const input = $('f_sub');
-        if (!input || !part) return;
-        const list = WALL_FORM_CONFIG.machines.parts || [];
-        let rest = String(input.value || '').trim();
-        list.forEach((p) => {
-            const esc = p.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-            rest = rest.replace(new RegExp(`^\\+?${esc}-?`, 'i'), '');
-        });
-        rest = rest.replace(/^\s+/, '');
-        input.value = rest ? `${part} ${rest}` : part;
+        if (!input || !part || (part === 'manual' && selectedMachinePart === part)) return;
+        input.value = part === 'manual' ? '' : part;
         selectedMachinePart = part;
-        input.focus();
-        const pos = input.value.length;
-        try { input.setSelectionRange(pos, pos); } catch (_) { /* ignore */ }
-        document.querySelectorAll('[data-wall-part]').forEach((el) => {
-            el.classList.toggle('is-active', el.dataset.wallPart === part);
-        });
+        syncMachinePartHighlight();
+        if (part === 'manual') input.focus();
     }
 
     function renderWallForm() {
@@ -2647,24 +2636,22 @@
         )).join('');
 
         if (currentFormType === 'machines') {
-            const partsHtml = WALL_FORM_CONFIG.machines.parts.map((p) => (
-                `<button type="button" class="wall-series wall-part wall-tone-place${p === selectedMachinePart ? ' is-active' : ''}" data-wall-part="${escapeHtml(p)}">${escapeHtml(p)}</button>`
+            const partsHtml = [...WALL_FORM_CONFIG.machines.parts, 'manual'].map((p) => (
+                `<button type="button" class="wall-series wall-part wall-tone-place${p === selectedMachinePart ? ' is-active' : ''}" data-wall-part="${escapeHtml(p)}" aria-pressed="${p === selectedMachinePart}">${p === 'manual' ? 'Ввести номер' : escapeHtml(p)}</button>`
             )).join('');
             const seriesHtml = WALL_FORM_CONFIG.machines.series.map((s) => (
                 `<button type="button" class="wall-series wall-tone-office${s === selectedMachineSeries ? ' is-active' : ''}" data-wall-series="${escapeHtml(s)}">${escapeHtml(s)}</button>`
             )).join('');
             box.innerHTML = `
                 <div class="wall-field">
-                    <label>Машина</label>
-                    <div class="wall-machine-row">
-                        <div class="wall-chip-row wall-form-chip-scroll">${seriesHtml}</div>
-                        <input id="f_machine_num" type="text" inputmode="numeric" autocomplete="off" placeholder="Номер (045)">
-                    </div>
+                    <label for="f_machine_num">Состав</label>
+                    <div class="wall-chip-row wall-form-chip-scroll">${seriesHtml}</div>
+                    <input id="f_machine_num" type="text" inputmode="numeric" autocomplete="off" placeholder="Номер состава, например 045">
                 </div>
                 <div class="wall-field">
                     <label>Вагон</label>
                     <div class="wall-chip-row wall-form-chip-scroll wall-part-row">${partsHtml}</div>
-                    <input id="f_sub" type="text" autocomplete="off" placeholder="Или укажите номер вагона">
+                    <input id="f_sub" type="text" autocomplete="off" aria-label="Номер вагона" placeholder="Номер вагона" hidden>
                 </div>
                 <div class="wall-field">
                     <label>Неисправность</label>
@@ -3249,12 +3236,10 @@
             btn.addEventListener('click', () => setWallCategory(btn.dataset.cat));
         });
         $('wallTagsToggle')?.addEventListener('click', () => toggleWallHintsExpanded());
-        $('wallHintsGrab')?.addEventListener('click', () => toggleWallHintsExpanded());
         $('wallTagRow')?.addEventListener('click', (e) => {
             const tagBtn = e.target.closest('[data-wall-filter-tag]');
             if (tagBtn) setWallTag(tagBtn.dataset.wallFilterTag);
         });
-        $('wallAddLink')?.addEventListener('click', () => openWallModal());
         $('wallCreateModal')?.addEventListener('click', (e) => {
             if (e.target.closest('[data-wall-close]')) closeWallModal();
             const tab = e.target.closest('.wall-form-tab');

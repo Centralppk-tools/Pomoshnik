@@ -131,7 +131,7 @@
     <link rel="stylesheet" href="styles/auth.css?v=6.1.4">
     <link rel="stylesheet" href="styles/legal-consent.css?v=6.1.4">
     <link rel="stylesheet" href="styles/community.css?v=6.1.4">
-    <link rel="stylesheet" href="styles/instructions.css?v=6.1.4-wall.2">
+    <link rel="stylesheet" href="styles/instructions.css?v=6.1.6">
     <link rel="stylesheet" href="styles/da-loading.css?v=6.1.4">
     <link rel="stylesheet" href="styles/subscription.css?v=6.1.4">
     <link rel="stylesheet" href="styles/flight-map.css?v=6.1.4">
@@ -1404,7 +1404,7 @@
 </div>
 
 <div id="screen-instructions" class="screen hidden">
-    <div class="phone-screen instructions-app-wrap">
+    <div class="phone-screen instructions-app-wrap" data-instr-mode="wall">
         <div class="instr-sticky-header-wrap">
             <p class="instr-test-banner" hidden>Тестовая версия модуля «Инструкции». Записи, документы и контакты не несут служебной информации.</p>
 
@@ -1418,10 +1418,19 @@
             <div class="instr-filter-stack">
                 <div class="instr-top-card" id="instrTopCard">
                     <div id="instrSearchBlock" class="instr-search instr-filter-panel">
-                        <label class="instr-search__field" role="search">
-                            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
-                            <input type="search" id="instrSearchInput" class="instr-search__input" placeholder="Поиск по записям" autocomplete="off" aria-label="Поиск по записям">
-                        </label>
+                        <div class="wall-feed-heading" id="wallMetaBar">
+                            <h2>Стена бригад</h2>
+                            <button type="button" class="wall-rules-link-btn" id="openWallRulesBtn" aria-label="О стене и молотках"><span class="rules-q-badge" aria-hidden="true">?</span></button>
+                        </div>
+                        <div class="wall-search-row">
+                            <label class="instr-search__field" role="search">
+                                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+                                <input type="search" id="instrSearchInput" class="instr-search__input" placeholder="Поиск по записям" autocomplete="off" aria-label="Поиск по записям">
+                            </label>
+                            <button type="button" id="wallTagsToggle" class="wall-tags-toggle" aria-label="Дополнительные фильтры" aria-expanded="false" aria-controls="wallHintsCollapse">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16M8 5v4m8 1v4m-6 1v4"/></svg>
+                            </button>
+                        </div>
                         <p id="instrSearchHint" class="instr-search__hint" hidden></p>
                         <div id="wallFilterBlock" class="wall-filter-block">
                             <div class="wall-cat-row wall-chip-scroll" role="tablist" aria-label="Рубрики стены">
@@ -1435,23 +1444,13 @@
                         <div class="instr-hints-collapse" id="wallHintsCollapse">
                             <div class="instr-hints-collapse__inner">
                                 <div class="wall-filter-extra instr-filter-hints" id="wallTagExtra">
-                                    <button type="button" id="wallTagsToggle" class="wall-tags-toggle" aria-expanded="false" aria-controls="wallTagRow" hidden>Доп. фильтры</button>
                                     <div class="instr-hints-scroll wall-chip-scroll">
                                         <div id="wallTagRow" class="wall-tag-row wall-chip-scroll__track" role="list" aria-label="Быстрые фильтры"></div>
                                     </div>
                                 </div>
                             </div>
                         </div>
-                        <div class="wall-meta-bar" id="wallMetaBar">
-                            <span id="wallCountLabel" class="wall-counter">Записей: 0</span>
-                            <button type="button" class="wall-rules-link-btn" id="openWallRulesBtn">
-                                <span>О стене и молотках</span>
-                                <span class="rules-q-badge" aria-hidden="true">?</span>
-                            </button>
-                        </div>
-                        <button type="button" class="instr-filter-footer" id="wallHintsGrab" aria-label="Свернуть или развернуть быстрые фильтры" aria-expanded="false">
-                            <span class="instr-filter-grab" aria-hidden="true"></span>
-                        </button>
+                        <span id="wallCountLabel" hidden></span>
                     </div>
                 </div>
             </div>
@@ -1459,10 +1458,6 @@
 
         <div class="screen-card screen-card--instructions">
             <div id="instrPaneWall" class="instr-pane instr-pane--wall active">
-                <div class="wall-feed-heading">
-                    <h2>Стена бригад</h2>
-                    <button type="button" id="wallAddLink" class="wall-add-link">+ Новая запись</button>
-                </div>
                 <p id="wallFeedStatus" class="wall-feedback" role="status" hidden></p>
                 <div id="wallFeedContainer" class="wall-feed"></div>
             </div>
@@ -1639,7 +1634,7 @@
 <script src="js/da-flight-map.js?v=6.1.4"></script>
 <script src="js/da-brake-transit.js?v=6.1.4"></script>
 <script src="js/da-timer-settings.js?v=6.1.4"></script>
-<script src="js/instructions.js?v=6.1.4-wall.2"></script>
+<script src="js/instructions.js?v=6.1.6"></script>
 <script src="js/profile-compliance.js?v=6.1.4"></script>
 <script src="js/da-payroll-rules.js?v=6.1.4"></script>
 <script src="js/da-payroll-profile.js?v=6.1.4"></script>
@@ -15050,7 +15045,7 @@
             window.location.reload();
         });
 
-        navigator.serviceWorker.register('./sw.js?v=6.1.6')
+        navigator.serviceWorker.register('./sw.js?v=6.1.6.1')
             .then((registration) => {
                 console.info('[ЦППК] Service Worker зарегистрирован:', registration.scope);
                 watchServiceWorkerUpdate(registration);
