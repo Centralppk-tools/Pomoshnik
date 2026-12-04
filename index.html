@@ -174,7 +174,7 @@
     <!-- /Yandex.Metrika counter -->
 </head>
 <body class="auth-locked">
-<script src="js/app-config.js?v=6.1.4"></script>
+<script src="js/app-config.js?v=6.1.4-push-test1"></script>
 <script src="js/da-client-diag.js?v=6.1.4"></script>
 <script src="js/sync-user-id.js?v=6.1.4"></script>
 <script src="js/da-auth-session.js?v=6.1.4"></script>
@@ -1222,6 +1222,9 @@
         <section class="profile-menu-block" aria-labelledby="profileAppBlockTitle">
             <h3 class="profile-menu-block__title" id="profileAppBlockTitle">Приложение</h3>
             <nav class="profile-menu-list menu-list profile-app-menu" aria-label="Приложение">
+                <button type="button" class="menu-list__item" id="profilePushTestBtn" style="display:none">
+                    <span class="menu-list__label">Отправить тестовое уведомление через 30 секунд</span>
+                </button>
                 <button type="button" class="menu-list__item" id="profileCacheRefreshBtn">
                     <span class="menu-list__label">Обновить кэш</span>
                     <span class="menu-list__chevron" aria-hidden="true">›</span>
@@ -6570,12 +6573,61 @@
         }
     }
 
+    function hasCurrentWebPushKey(subscription, expectedKey) {
+        const key = new Uint8Array(subscription?.options?.applicationServerKey || []);
+        return key.length === expectedKey.length && key.every((byte, i) => byte === expectedKey[i]);
+    }
+
+    async function getOrCreateWebPushSubscription(registration) {
+        const applicationServerKey = urlBase64ToUint8Array(APP_CFG.webPushVapidPublicKey);
+        const existing = await registration.pushManager.getSubscription();
+        if (hasCurrentWebPushKey(existing, applicationServerKey)) return existing;
+        if (existing) await existing.unsubscribe();
+        return registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey });
+    }
+
+    async function refreshPushTestButton() {
+        const button = document.getElementById('profilePushTestBtn');
+        if (!button) return;
+        button.style.display = 'none';
+        button.onclick = null;
+        const session = window.DaAuthSession?.getJwt?.();
+        if (!isWebPushSupported() || !session || isScheduleMaintenanceOn()) return;
+        const path = '/api/v1/push-test';
+        try {
+            const { publicKey } = await window.DaCrewApi.apiFetch(path);
+            if (!publicKey || session !== window.DaAuthSession?.getJwt?.()) return;
+            button.onclick = async () => {
+                if (session !== window.DaAuthSession?.getJwt?.()) return;
+                button.disabled = true;
+                try {
+                    if (publicKey !== APP_CFG.webPushVapidPublicKey) throw new Error('VAPID: ключи клиента и сервера различаются');
+                    if (await Notification.requestPermission() !== 'granted') throw new Error('Разрешите уведомления в настройках iPhone');
+                    const registration = await navigator.serviceWorker.ready;
+                    const subscription = await getOrCreateWebPushSubscription(registration);
+                    await window.DaCrewApi.apiFetch(path, {
+                        method: 'POST',
+                        body: { publicKey, subscription: subscription.toJSON() }
+                    });
+                    window.alert('Тест запущен. Закройте приложение и заблокируйте iPhone.');
+                } catch (error) {
+                    window.alert(error.status === 409 ? 'Тест уже запущен.' : error.message);
+                } finally {
+                    button.disabled = false;
+                }
+            };
+            button.style.display = '';
+        } catch {
+            // The test is optional and may be disabled on this server.
+        }
+    }
+
     async function ensureWebPushSubscription(force = false) {
         if (!isWebPushSupported() || !getAuthSessionTab()) return false;
         if (!force && userStorageGet(WEB_PUSH_ENABLED_KEY) === '1') {
             const reg = await navigator.serviceWorker.ready.catch(() => null);
             const existing = reg ? await reg.pushManager.getSubscription().catch(() => null) : null;
-            if (existing) {
+            if (hasCurrentWebPushKey(existing, urlBase64ToUint8Array(APP_CFG.webPushVapidPublicKey))) {
                 return true;
             }
         }
@@ -6585,13 +6637,7 @@
 
         try {
             const registration = await navigator.serviceWorker.ready;
-            let subscription = await registration.pushManager.getSubscription();
-            if (!subscription) {
-                subscription = await registration.pushManager.subscribe({
-                    userVisibleOnly: true,
-                    applicationServerKey: urlBase64ToUint8Array(APP_CFG.webPushVapidPublicKey)
-                });
-            }
+            const subscription = await getOrCreateWebPushSubscription(registration);
 
             const registered = await registerWebPushSubscriptionWithWorker(subscription);
             if (!registered) return false;
@@ -11705,6 +11751,7 @@
             }
         } else if (screen === 'profile') {
             updateProfileScreen();
+            void refreshPushTestButton();
         } else if (screen === 'payroll') {
             void runProfileTabDataReconcile();
             window.DaPayrollScreen?.render?.();
@@ -18672,7 +18719,7 @@
             String(normalized.endTime || '').trim(),
             trains,
             hours
-        ].join('\u0001');
+        ].join('^A');
     }
 
     function formatRouteOptionTrainsPreview(text, maxLen = 22) {

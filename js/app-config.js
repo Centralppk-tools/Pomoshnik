@@ -4,7 +4,7 @@ window.APP_CONFIG = {
     APP_BUILD_ID: '6.1.4',
     yandexProxy: '',
     yandexClientToken: '',
-    webPushVapidPublicKey: 'BPKYfiRk4SLmag3Q4xclEcQB8TkYY-3r-jfzo00lXFjW6JSIDi8-F7MDH72MEIhsLeFSSY62fYlrR-h5-hMVA1A',
+    webPushVapidPublicKey: 'BAPWYGUxo-sOl6osknXeMQy3J7YEutFIey-S9fNc1fFgMa7CSe-waVrXeFLVDv4uvbErUDYaRVjDxZ9GDeRvH8o',
     cloudtipsLayoutId: '0c990fdb',
     cloudtipsPaymentUrl: 'https://pay.cloudtips.ru/p/0c990fdb',
     cloudtipsFeeApiUrl: 'https://api.cloudtips.ru/api/payment/fee',
