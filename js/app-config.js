@@ -1,7 +1,7 @@
-window.APP_BUILD_ID = '6.1.7';
+window.APP_BUILD_ID = '6.1.8';
 
 window.APP_CONFIG = {
-    APP_BUILD_ID: '6.1.7',
+    APP_BUILD_ID: '6.1.8',
     yandexProxy: '',
     yandexClientToken: '',
     webPushVapidPublicKey: 'BAPWYGUxo-sOl6osknXeMQy3J7YEutFIey-S9fNc1fFgMa7CSe-waVrXeFLVDv4uvbErUDYaRVjDxZ9GDeRvH8o',

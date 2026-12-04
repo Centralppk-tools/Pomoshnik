@@ -604,7 +604,10 @@
                             fresh: Boolean(fresh),
                             signal: opts.signal,
                         });
-                        if (!isStopsBundleV1(payload)) continue;
+                        if (!isStopsBundleV1(payload)) {
+                            global.DaClientDiag?.reportCritical?.("schedule", "invalid_response", url);
+                            continue;
+                        }
                         const oldBundle = opts.oldBundle || dayBundleMem[key]
                             || await global.DaReferenceCache?.getStopsBundleByDay?.(key);
                         const contentChanged = String(oldBundle?.updatedAt || oldBundle?.updated_at || '')
@@ -939,7 +942,10 @@
                 timeoutMs,
             });
         } catch (err) {
+            if (externalSignal?.aborted && !timedOut) throw err;
             if (err?.name === 'AbortError' && !timedOut) throw err;
+            const kind = timedOut || err?.code === 'TIMEOUT' ? 'timeout' : 'network';
+            global.DaClientDiag?.reportCritical?.('schedule', kind, url);
             const fail = new Error(
                 err?.name === 'AbortError'
                     ? 'Превышено время ожидания расписания'
@@ -952,6 +958,7 @@
             global.clearTimeout(timer);
             externalSignal?.removeEventListener?.('abort', forwardAbort);
         }
+        if (!res.ok) global.DaClientDiag?.reportCritical?.("schedule", "http", url, res.status);
         if (res.status === 404) {
             const miss = new Error('Файл расписания ещё не создан');
             miss.code = 'NOT_FOUND';
@@ -970,11 +977,13 @@
             payload = null;
         }
         if (!payload) {
+            global.DaClientDiag?.reportCritical?.("schedule", "invalid_response", url, res.status);
             const fail = new Error('Некорректный JSON расписания');
             fail.code = 'FETCH_FAILED';
             throw fail;
         }
         if (options.validate && !options.validate(payload)) {
+            global.DaClientDiag?.reportCritical?.("schedule", "invalid_response", url, res.status);
             const fail = new Error('В файле табло нет поездов');
             fail.code = 'EMPTY_BOARD';
             throw fail;
@@ -1049,7 +1058,10 @@
         const url = remoteStorageEnabled()
             ? s3Url(relPath)
             : (isLocalDevHost() ? `./${relPath}` : '');
-        if (!url) throw new Error(`Табло ${date} недоступно`);
+        if (!url) {
+            global.DaClientDiag?.reportCritical?.("schedule", "unavailable");
+            throw new Error(`Табло ${date} недоступно`);
+        }
         const forceRefresh = options.forceRefresh === true;
         const toSchedule = (payload) => mergeBoardTrainLists(
             DIRS.map((direction) => mapBoardTrains(payload, date, direction)),

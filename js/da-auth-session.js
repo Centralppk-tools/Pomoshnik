@@ -172,15 +172,22 @@
         if (opts.body != null) {
             init.body = typeof opts.body === 'string' ? opts.body : JSON.stringify(opts.body);
         }
+        let status;
         const { res, data } = await fetchWithTimeout(url, init, opts.timeoutMs, async (res) => {
+            status = res.status;
             try {
                 return { res, data: await res.json() };
             } catch (err) {
                 if (res.ok || err?.name === 'AbortError') throw err;
                 return { res, data: null };
             }
+        }).catch((err) => {
+            const kind = err?.code === 'TIMEOUT' ? 'timeout' : status ? 'invalid_response' : 'network';
+            global.DaClientDiag?.reportCritical?.('auth', kind, url, status);
+            throw err;
         });
         if (!res.ok) {
+            global.DaClientDiag?.reportCritical?.('auth', 'http', url, res.status);
             const err = new Error((data && data.error) || `http_${res.status}`);
             err.status = res.status;
             err.requestUrl = url;

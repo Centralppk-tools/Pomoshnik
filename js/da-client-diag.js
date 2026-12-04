@@ -73,6 +73,176 @@
     }
     hookConsoleError();
 
+    // Automatic telemetry uses only structured fields. The feedback buffer is never sent here.
+    const QUEUE_KEY = "da_critical_diag_v1";
+    const RETENTION_MS = 7 * 86400000;
+    const DEDUP_MS = 60000;
+    const MAX_QUEUE = 40;
+    const BATCH_SIZE = 8;
+    const recent = new Map();
+    const kinds = new Set(["timeout", "network", "http", "invalid_response", "unavailable"]);
+    let queue = [];
+    let useStorage = true;
+    let timer = null;
+    let sending = false;
+    let retryDelay = 5000;
+
+    function requestPath(area, url) {
+        try {
+            const path = new URL(url, global.location.origin).pathname;
+            if (area === "auth") {
+                return /^\/api\/auth\/(?:login|register|verify-registration|resend-registration-code|forgot-password|reset-password-confirm|check-reset-token|bind-email|me)$/.test(path)
+                    || path === "/api/v1/me/accept-terms" ? path : null;
+            }
+            if (area === "schedule") {
+                if (/\/cache_schedule\//.test(path)) return "/data/cache_schedule/:date.json";
+                if (/\/cppk_export\/stops\/|\/stops-bundle(?:\/|$)/.test(path)) return "/data/cppk_export/stops/:date.json";
+                if (/\/cache_stops\//.test(path)) return "/data/cache_stops/:id.json";
+            }
+            if (area === "network" && /^\/api\/v1\/(?:sync|me|profile|shifts\/(?:save|delete))$/.test(path)) return path;
+        } catch { /* No safe route to include. */ }
+        return null;
+    }
+
+    function browserVersion() {
+        const ua = global.navigator?.userAgent || "";
+        const vendors = [
+            ["Edge", /Edg(?:A|iOS)?\/(\d{1,3})(?:\.|$)/],
+            ["Firefox", /(?:Firefox|FxiOS)\/(\d{1,3})(?:\.|$)/],
+            ["Chrome", /(?:Chrome|CriOS)\/(\d{1,3})(?:\.|$)/],
+            ["Safari", /Version\/(\d{1,3})(?:\.|$).*Safari\//],
+        ];
+        for (const [family, pattern] of vendors) {
+            const match = ua.match(pattern);
+            if (match) return family + "/" + match[1];
+        }
+        return "Other";
+    }
+
+    function loadQueue() {
+        if (useStorage) {
+            try {
+                const stored = JSON.parse(global.localStorage.getItem(QUEUE_KEY) || "[]");
+                if (Array.isArray(stored)) queue = stored;
+            } catch { /* Keep the in-memory queue when storage is disabled. */ }
+        }
+        const cutoff = Date.now() - RETENTION_MS;
+        queue = queue.slice(-MAX_QUEUE).filter((event) => Date.parse(event?.at) > cutoff);
+        return queue;
+    }
+
+    function saveQueue(events) {
+        queue = events.slice(-MAX_QUEUE);
+        if (!useStorage) return;
+        try {
+            if (queue.length) global.localStorage.setItem(QUEUE_KEY, JSON.stringify(queue));
+            else global.localStorage.removeItem(QUEUE_KEY);
+        } catch {
+            useStorage = false;
+        }
+    }
+
+    function scheduleSend(delay) {
+        if (sending || timer !== null || global.navigator?.onLine === false) return;
+        timer = global.setTimeout(() => {
+            timer = null;
+            void sendQueued();
+        }, delay);
+    }
+
+    function serializeEvent(event) {
+        const { area, kind } = event;
+        if (!kinds.has(kind) || !["auth", "schedule", "network"].includes(area)) return null;
+        if (typeof event.id !== "string" || !/^[0-9a-f-]{36}$/i.test(event.id)) return null;
+        const path = requestPath(area, event.path);
+        if (!path && (area !== "schedule" || kind !== "unavailable")) return null;
+        return {
+            id: event.id, area, kind, path,
+            at: new Date(Date.parse(event.at)).toISOString(),
+            status: Number.isInteger(event.status) && event.status >= 100 && event.status <= 599 ? event.status : null,
+            depot: ["mked", "yaroslavl"].includes(event.depot) ? event.depot : null,
+            version: typeof event.version === "string" && /^\d{1,5}(?:\.\d{1,5}){2,3}$/.test(event.version) ? event.version : null,
+            browser: typeof event.browser === "string" && /^(?:Chrome|Firefox|Edge|Safari|Other)(?:\/\d{1,3})?$/.test(event.browser)
+                ? event.browser : "Other",
+        };
+    }
+
+    async function sendQueued() {
+        if (sending || global.navigator?.onLine === false) return;
+        const pending = loadQueue().map(serializeEvent).filter(Boolean);
+        saveQueue(pending);
+        const batch = pending.slice(0, BATCH_SIZE);
+        const base = global.APP_CONFIG?.crewApi?.baseUrl;
+        if (!batch.length || !base) return;
+        sending = true;
+        const controller = new AbortController();
+        const abort = global.setTimeout(() => controller.abort(), 5000);
+        let delay = 10000;
+        try {
+            const response = await global.fetch(new URL("/api/v1/client-diagnostics", base), {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                credentials: "omit",
+                body: JSON.stringify({ events: batch }),
+                signal: controller.signal,
+            });
+            if (response.status !== 204 && response.status !== 400) throw new Error("diagnostics_offline");
+            const sent = new Set(batch.map((event) => event.id));
+            saveQueue(loadQueue().filter((event) => !sent.has(event.id)));
+            retryDelay = 5000;
+        } catch {
+            delay = retryDelay;
+            retryDelay = Math.min(retryDelay * 2, 15 * 60000);
+        } finally {
+            global.clearTimeout(abort);
+            sending = false;
+            if (loadQueue().length) scheduleSend(delay);
+        }
+    }
+
+    function reportCritical(area, kind, url, status) {
+        try {
+            if (!kinds.has(kind) || !["auth", "schedule", "network"].includes(area)) return;
+            const path = requestPath(area, url);
+            if (!path && (area === "network" || kind !== "unavailable")) return;
+            const httpStatus = Number.isInteger(status) && status >= 100 && status <= 599 ? status : null;
+            const depotId = global.DaAuthSession?.getStoredUser?.()?.depot_id;
+            const depot = ["mked", "yaroslavl"].includes(depotId) ? depotId : null;
+            const key = JSON.stringify([area, kind, path, httpStatus, depot]);
+            const now = Date.now();
+            for (const [signature, at] of recent) {
+                if (now - at >= DEDUP_MS) recent.delete(signature);
+            }
+            if (recent.has(key) || recent.size >= 8) return;
+            const events = loadQueue();
+            if (events.some((event) => now - Date.parse(event.at) < DEDUP_MS
+                && event.area === area && event.kind === kind && event.path === path
+                && event.status === httpStatus && event.depot === depot)) return;
+            const id = global.crypto?.randomUUID?.();
+            if (!id) return;
+            recent.set(key, now);
+            const version = global.APP_BUILD_ID || global.APP_CONFIG?.APP_BUILD_ID || "";
+            events.push({
+                id, area, kind, path, status: httpStatus, depot,
+                version: /^\d{1,5}(?:\.\d{1,5}){2,3}$/.test(version) ? version : null,
+                browser: browserVersion(),
+                at: new Date(now).toISOString(),
+            });
+            saveQueue(events);
+            scheduleSend(1000);
+        } catch { /* Diagnostics must never interfere with the action being reported. */ }
+    }
+
+    global.addEventListener("online", () => {
+        if (timer !== null) global.clearTimeout(timer);
+        timer = null;
+        retryDelay = 5000;
+        scheduleSend(0);
+    });
+    saveQueue(loadQueue());
+    global.setInterval(() => saveQueue(loadQueue()), 60 * 60000);
+    if (queue.length) scheduleSend(1000);
+
     function snapshotExtra() {
         let syncState = null;
         try {
@@ -139,5 +309,6 @@
             };
         },
         buildFeedbackDiagnostic,
+        reportCritical,
     };
 })(typeof window !== "undefined" ? window : globalThis);

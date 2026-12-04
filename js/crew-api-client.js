@@ -453,6 +453,7 @@
             return consume ? await consume(response) : response;
         } catch (err) {
             if (err && err.name === 'AbortError' && timedOut) {
+                global.DaClientDiag?.reportCritical?.('network', 'timeout', url);
                 const timeoutErr = new Error('request_timeout');
                 timeoutErr.code = 'TIMEOUT';
                 throw timeoutErr;
