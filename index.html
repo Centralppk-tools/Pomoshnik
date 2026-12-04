@@ -174,7 +174,7 @@
     <!-- /Yandex.Metrika counter -->
 </head>
 <body class="auth-locked">
-<script src="js/app-config.js?v=6.1.5"></script>
+<script src="js/app-config.js?v=6.1.6"></script>
 <script src="js/da-push-ledger.js?v=6.1.5"></script>
 <script src="js/da-client-diag.js?v=6.1.4"></script>
 <script src="js/sync-user-id.js?v=6.1.4"></script>
@@ -6209,7 +6209,7 @@
         if (train.turnaroundMinutes > 30) {
             alerts.push({ key: key('to1'), date: train.arrivalDate, time: train.arrival, lead: 0,
                 tone: 'to1', kicker: 'ТО-1', title: 'Провести ТО-1, если позволяют условия',
-                body: `Оборот: ${formatDurationFromMinutes(train.turnaroundMinutes)}` });
+                body: `Оборот: ${formatMinutesToHoursAndMinutes(train.turnaroundMinutes)}` });
         }
         return alerts;
     }
@@ -12799,17 +12799,12 @@
 
         applyRouteSummary(totals);
 
-        if (finalize) {
-            routeNotificationTrains = buildRouteNotificationTrains(sortedTrainsData, getSelectedDate());
-            if (getActiveScheduleTab() === 'tab-route') setBackgroundRoute(routeNotificationTrains);
-            checkSchedulePushNotifications();
-        }
-
         grid.innerHTML = boardWarningHtml + cards.join('');
         grid.style.display = 'flex';
         updateRouteCardsHighlight();
         setRouteToolbarVisible(true);
         setShiftWarningsVisible(totals.trainCount > 0);
+        if (finalize) refreshRouteReminders(sortedTrainsData);
         return true;
     }
 
@@ -12850,16 +12845,19 @@
         }
 
         applyRouteSummary(computeRouteCardTotals(trainEntries));
-        if (finalize) {
-            routeNotificationTrains = buildRouteNotificationTrains(
-                trainEntries.map(entry => entry.train),
-                getSelectedDate()
-            );
+        updateRouteCardsHighlight();
+        if (finalize) refreshRouteReminders(trainEntries.map(entry => entry.train));
+        return true;
+    }
+
+    function refreshRouteReminders(trains) {
+        try {
+            routeNotificationTrains = buildRouteNotificationTrains(trains, getSelectedDate());
             if (getActiveScheduleTab() === 'tab-route') setBackgroundRoute(routeNotificationTrains);
             checkSchedulePushNotifications();
+        } catch (error) {
+            console.warn('[route] reminders failed:', error);
         }
-        updateRouteCardsHighlight();
-        return true;
     }
 
     function getRouteData(options = {}) {
@@ -15045,7 +15043,7 @@
             window.location.reload();
         });
 
-        navigator.serviceWorker.register('./sw.js?v=6.1.5')
+        navigator.serviceWorker.register('./sw.js?v=6.1.6')
             .then((registration) => {
                 console.info('[ЦППК] Service Worker зарегистрирован:', registration.scope);
                 watchServiceWorkerUpdate(registration);
