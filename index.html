@@ -131,7 +131,7 @@
     <link rel="stylesheet" href="styles/auth.css?v=6.1.4">
     <link rel="stylesheet" href="styles/legal-consent.css?v=6.1.4">
     <link rel="stylesheet" href="styles/community.css?v=6.1.4">
-    <link rel="stylesheet" href="styles/instructions.css?v=6.1.4">
+    <link rel="stylesheet" href="styles/instructions.css?v=6.1.4-wall.2">
     <link rel="stylesheet" href="styles/da-loading.css?v=6.1.4">
     <link rel="stylesheet" href="styles/subscription.css?v=6.1.4">
     <link rel="stylesheet" href="styles/flight-map.css?v=6.1.4">
@@ -203,7 +203,7 @@
 })();
 </script>
 <script src="js/da-reference-cache.js?v=6.1.4"></script>
-<script src="js/crew-api-client.js?v=6.1.4"></script>
+<script src="js/crew-api-client.js?v=6.1.4-wall.2"></script>
 <script src="js/da-legal-consent.js?v=6.1.4"></script>
 <script src="js/da-auth-terms-gate.js?v=6.1.4"></script>
 <script src="js/da-subscription.js?v=6.1.4"></script>
@@ -1459,7 +1459,11 @@
 
         <div class="screen-card screen-card--instructions">
             <div id="instrPaneWall" class="instr-pane instr-pane--wall active">
-                <button type="button" id="wallAddLink" class="wall-add-link" hidden aria-hidden="true">+ Добавить запись</button>
+                <div class="wall-feed-heading">
+                    <h2>Стена бригад</h2>
+                    <button type="button" id="wallAddLink" class="wall-add-link">+ Новая запись</button>
+                </div>
+                <p id="wallFeedStatus" class="wall-feedback" role="status" hidden></p>
                 <div id="wallFeedContainer" class="wall-feed"></div>
             </div>
 
@@ -1498,7 +1502,7 @@
     <div class="wall-modal__backdrop" data-wall-close></div>
     <div class="wall-modal__sheet">
         <div class="wall-modal__head">
-            <h3 id="wallCreateTitle" class="wall-modal__title">Добавить на Стену</h3>
+            <h3 id="wallCreateTitle" class="wall-modal__title">Новая запись</h3>
             <button type="button" class="wall-modal__close" data-wall-close aria-label="Закрыть">✕</button>
         </div>
         <div class="wall-modal__body">
@@ -1511,6 +1515,7 @@
             <div id="wallDynamicFields" class="wall-form-fields"></div>
         </div>
         <div class="wall-modal__footer">
+            <p id="wallFormStatus" class="wall-feedback" role="status" hidden></p>
             <button type="button" id="wallSubmitBtn" class="wall-submit">Опубликовать на Стену</button>
         </div>
     </div>
@@ -1536,7 +1541,7 @@
                 <span class="wall-rules-sheet__icon" aria-hidden="true">🔨</span>
                 <div class="wall-rules-sheet__item-body">
                     <h3 class="wall-rules-sheet__item-title">Правило 10 молотков</h3>
-                    <p class="wall-rules-sheet__item-text">Самомодерация без бюрократии. Починили неисправность, запись устарела или кто-то написал спам? Жмите молоток. При наборе 10 молотков пост удаляется навсегда. Свои записи вы можете редактировать и удалять в любой момент.</p>
+                    <p class="wall-rules-sheet__item-text">Проблему устранили или запись потеряла актуальность? Отметьте её молотком. После отметок от 10 участников запись снимается с ленты. Контакты защищены от молотков.</p>
                 </div>
             </article>
             <article class="wall-rules-sheet__item">
@@ -1551,7 +1556,7 @@
     </div>
 </div>
 
-<div id="wallDetailLayer" class="wall-detail" hidden aria-hidden="true">
+<div id="wallDetailLayer" class="wall-detail" hidden aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="wallDetailTitle">
     <header class="wall-detail__head">
         <button type="button" id="wallDetailBack" class="wall-detail__back" aria-label="Назад к ленте">
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
@@ -1560,6 +1565,8 @@
     </header>
     <div id="wallDetailScroll" class="wall-detail__scroll">
         <div id="wallDetailPost" class="wall-detail__post"></div>
+        <h3 class="wall-discussion-heading">Комментарии</h3>
+        <p id="wallCommentStatus" class="wall-feedback" role="status" hidden></p>
         <div id="wallDetailThread" class="wall-detail__thread" role="log" aria-live="polite" aria-relevant="additions"></div>
     </div>
     <footer class="wall-detail__composer">
@@ -1632,7 +1639,7 @@
 <script src="js/da-flight-map.js?v=6.1.4"></script>
 <script src="js/da-brake-transit.js?v=6.1.4"></script>
 <script src="js/da-timer-settings.js?v=6.1.4"></script>
-<script src="js/instructions.js?v=6.1.4"></script>
+<script src="js/instructions.js?v=6.1.4-wall.2"></script>
 <script src="js/profile-compliance.js?v=6.1.4"></script>
 <script src="js/da-payroll-rules.js?v=6.1.4"></script>
 <script src="js/da-payroll-profile.js?v=6.1.4"></script>

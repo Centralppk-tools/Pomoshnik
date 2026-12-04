@@ -572,7 +572,7 @@
 .wall-modal {
     position: fixed;
     inset: 0;
-    z-index: 2100;
+    z-index: 9310;
     display: flex;
     align-items: flex-end;
     justify-content: center;
@@ -2023,8 +2023,7 @@ body:has(#instrPdfOverlay:not([hidden])) .instr-fab-wrap {
 }
 
 #screen-instructions .instr-sticky-header-wrap {
-    position: sticky;
-    top: var(--global-header-h, 64px);
+    position: relative;
     z-index: 30;
     grid-row: 1;
     flex-shrink: 0;
@@ -2470,7 +2469,7 @@ body:has(#instrPdfOverlay:not([hidden])) .instr-fab-wrap {
 .wall-rules-overlay {
     position: fixed;
     inset: 0;
-    z-index: 130;
+    z-index: 9320;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -2626,10 +2625,6 @@ body:has(#instrPdfOverlay:not([hidden])) .instr-fab-wrap {
         border-bottom: none;
         padding-bottom: calc(20px + env(safe-area-inset-bottom, 0px));
     }
-}
-
-#screen-instructions .wall-add-link {
-    display: none !important;
 }
 
 #screen-instructions .wall-subhead {
@@ -2949,6 +2944,7 @@ body:has(#screen-instructions:not(.hidden)) {
     font-variant-numeric: tabular-nums;
 }
 
+html.wall-detail-open #globalAppHeader,
 html.wall-detail-open .bottom-tabbar,
 body.wall-detail-open .bottom-tabbar {
     visibility: hidden;
@@ -2964,7 +2960,7 @@ body.wall-detail-open .instr-fab-wrap {
 .wall-detail {
     position: fixed;
     inset: 0;
-    z-index: 120;
+    z-index: 9300;
     display: flex;
     flex-direction: column;
     background: #0f172a;
@@ -3268,4 +3264,138 @@ body.wall-detail-open .instr-fab-wrap {
 .wall-detail__send:disabled {
     opacity: 0.45;
     cursor: not-allowed;
+}
+
+/* Стена бригад */
+.wall-feed-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 10px 0 16px;
+}
+
+.wall-feed-heading h2 {
+    margin: 0;
+    font-size: clamp(20px, 4vw, 28px);
+    letter-spacing: -.025em;
+}
+
+#screen-instructions .wall-add-link,
+.wall-modal .wall-submit {
+    border: 0;
+    border-radius: 12px;
+    background: #2459cc;
+    color: #fff;
+    font-weight: 700;
+    min-height: 44px;
+    padding: 10px 16px;
+    cursor: pointer;
+}
+
+#wallFeedContainer {
+    display: grid;
+    gap: 12px;
+}
+
+#wallFeedContainer .wall-card,
+.wall-detail__post .wall-card {
+    border-radius: 18px;
+    padding: clamp(12px, 3vw, 20px);
+    border: 1px solid color-mix(in srgb, currentColor 16%, transparent);
+}
+
+#wallFeedContainer .wall-card-content {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    line-height: 1.55;
+}
+
+#wallFeedContainer .wall-card-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+#wallFeedContainer .wall-comments-btn {
+    width: auto;
+    min-height: 38px;
+    padding-inline: 9px;
+    gap: 5px;
+    border-radius: 10px;
+}
+
+.wall-discussion-label {
+    font-size: 12px;
+    font-weight: 650;
+}
+
+.wall-modal__sheet,
+.wall-rules-sheet {
+    border-radius: 24px;
+    width: min(100% - 24px, 600px);
+    max-height: min(88dvh, 780px);
+    box-shadow: 0 24px 80px #0005;
+}
+
+.wall-modal__head,
+.wall-modal__footer {
+    padding: 16px 20px;
+}
+
+.wall-modal__body {
+    min-height: 0;
+    overflow-y: auto;
+    padding-inline: 20px;
+}
+
+.wall-modal__close,
+.wall-detail__back {
+    min-width: 44px;
+    min-height: 44px;
+}
+
+.wall-modal__footer .wall-submit:disabled {
+    opacity: .65;
+    cursor: wait;
+}
+
+.wall-feedback {
+    margin: 0 0 12px;
+    border-radius: 10px;
+    padding: 9px 12px;
+    background: color-mix(in srgb, #438bff 15%, transparent);
+    color: inherit;
+    font-size: 13px;
+    overflow-wrap: anywhere;
+}
+
+.wall-discussion-heading {
+    max-width: 680px;
+    margin: 20px auto 12px;
+    font-size: 17px;
+}
+
+.wall-detail__thread,
+.wall-detail__scroll > .wall-feedback {
+    max-width: 680px;
+    margin-inline: auto;
+}
+
+.wall-detail__input {
+    min-height: 44px;
+}
+
+.wall-detail-msg__bubble {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+#instrPaneWall :focus-visible,
+.wall-modal :focus-visible,
+.wall-detail :focus-visible,
+.wall-rules-overlay :focus-visible {
+    outline: 2px solid #5596ff;
+    outline-offset: 3px;
 }

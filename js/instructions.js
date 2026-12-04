@@ -1686,6 +1686,7 @@
         const mySync = getWallMySyncUserId();
         const authorSync = String(item.authorSyncUserId || item.author_sync_user_id || '').trim();
         if (mySync && authorSync && mySync === authorSync) return true;
+        if (item._fromServer && authorSync) return false;
         const myTab = getWallCurrentTab();
         const authorTab = String(item.authorTab || '').trim();
         if (myTab && authorTab && myTab === authorTab) return true;
@@ -1929,12 +1930,15 @@
         return !already;
     }
 
+    const wallHammerInFlight = new Set();
+
     async function handleHammerClick(postId) {
         const id = Number(postId);
         const item = wallItems.find((x) => x.id === id);
-        if (!item) return;
+        if (!item || item.category === 'contacts' || wallHammerInFlight.has(id)) return;
 
         if (wallPostUsesServerApi(item)) {
+            wallHammerInFlight.add(id);
             const snap = snapshotHammerState(item);
             toggleHammerLocalState(item);
             patchWallHammerUi(id);
@@ -1955,8 +1959,9 @@
                 restoreHammerState(item, snap);
                 patchWallHammerUi(id);
                 renderWall();
-                setStatus(wallHammerErrorText(err));
-                window.setTimeout(() => setStatus(''), 4000);
+                setWallMessage('wallFeedStatus', wallHammerErrorText(err));
+            } finally {
+                wallHammerInFlight.delete(id);
             }
             return;
         }
@@ -1990,7 +1995,7 @@
                 saveWallItems();
                 renderWall();
             } catch (err) {
-                console.warn('[wall] like', err);
+                setWallMessage('wallFeedStatus', 'Не удалось сохранить реакцию. Попробуйте ещё раз.');
             }
             return;
         }
@@ -2048,10 +2053,7 @@
 
     function loadWallItems() {
         try {
-            localStorage.removeItem('da_crew_wall_v1');
-        } catch (_) { /* ignore */ }
-        try {
-            const raw = localStorage.getItem(WALL_STORAGE_KEY);
+            const raw = localStorage.getItem(WALL_STORAGE_KEY) || localStorage.getItem('da_crew_wall_v1');
             const parsed = raw ? JSON.parse(raw) : null;
             if (Array.isArray(parsed)) {
                 return parsed.map((item) => normalizeWallItem(item));
@@ -2073,7 +2075,7 @@
     function renderWallCommentsButton(item) {
         const n = Math.max(0, Number(item.commentsCount) || 0);
         return `<button type="button" class="action-btn wall-comments-btn wall-action-btn" data-wall-comments-open="${item.id}" aria-label="Комментарии, ${n}">
-                ${WALL_COMMENTS_ICON}
+                ${WALL_COMMENTS_ICON}<span class="wall-discussion-label">Обсудить</span>
                 <span class="wall-comments-btn__count">${n}</span>
             </button>`;
     }
@@ -2092,9 +2094,9 @@
         const votes = wallHammerCount(item);
         const voted = hasMyHammerVote(item.id, item);
         const countClass = votes ? '' : ' is-muted';
-        const label = voted ? 'Вы отметили запись как неактуальную' : 'Неактуально, спам или ошибка';
+        const label = voted ? 'Снять отметку «Решено»' : 'Отметить как решённое';
         return `
-            <button type="button" class="action-btn vote-btn wall-action-btn btn-hammer${voted ? ' active is-voted' : ''}" data-wall-hammer="${item.id}" aria-pressed="${voted ? 'true' : 'false'}" aria-label="${label}" title="Молоток — неактуально / спам">
+            <button type="button" class="action-btn vote-btn wall-action-btn btn-hammer${voted ? ' active is-voted' : ''}" data-wall-hammer="${item.id}" aria-pressed="${voted ? 'true' : 'false'}" aria-label="${label}" title="Решено · ${votes} из ${WALL_HAMMER_ARCHIVE_AT}">
                 <span class="hammer-icon-wrap" aria-hidden="true">${WALL_HAMMER_INLINE}</span>
                 <span class="vote-btn__count${countClass}" aria-hidden="true">${votes}</span>
             </button>`;
@@ -2103,7 +2105,7 @@
     function renderWallIconActions(item) {
         const comments = renderWallCommentsButton(item);
         const like = renderWallLikeButton(item);
-        const hammer = renderWallHammerBlock(item);
+        const hammer = item.category === 'contacts' ? '' : renderWallHammerBlock(item);
         const canManage = wallIsCurrentUserAuthor(item);
         const editBtn = canManage
             ? `<button type="button" class="action-btn edit-btn wall-action-btn btn-doc" data-wall-edit="${item.id}" aria-label="Редактировать" title="Редактировать">${WALL_EDIT_ICON}</button>`
@@ -2389,7 +2391,6 @@
 
         const filtered = wallItems.filter((item) => {
             if (item.isArchived) return false;
-            if (activeWallCategory === 'all' && !query && !activeWallTag && item.category === 'contacts') return false;
             if (activeWallCategory !== 'all' && item.category !== activeWallCategory) return false;
             if (!itemMatchesTag(item, activeWallTag)) return false;
             if (!query) return true;
@@ -2402,7 +2403,7 @@
         }
 
         if (!filtered.length) {
-            container.innerHTML = '<p class="wall-empty">По фильтру записей нет. Нажмите +, чтобы добавить сводку.</p>';
+            container.innerHTML = '<p class="wall-empty">Записей пока нет. Измените фильтры или добавьте запись.</p>';
             return;
         }
 
@@ -2433,14 +2434,17 @@
     }
 
     function syncWallModalChrome() {
+        document.querySelectorAll('.wall-form-tab').forEach((tab) => {
+            tab.disabled = Boolean(wallEditingId) && tab.dataset.formType !== currentFormType;
+        });
         const title = $('wallCreateTitle');
         const submit = $('wallSubmitBtn');
         if (wallEditingId) {
             if (title) title.textContent = 'Редактировать запись';
             if (submit) submit.textContent = 'Сохранить';
         } else {
-            if (title) title.textContent = 'Добавить на Стену';
-            if (submit) submit.textContent = 'Опубликовать на Стену';
+            if (title) title.textContent = 'Новая запись';
+            if (submit) submit.textContent = 'Опубликовать';
         }
     }
 
@@ -2532,9 +2536,13 @@
         syncWallChipActiveState();
     }
 
+    let wallModalTrigger = null;
+
     function openWallModal(editId = null) {
         const modal = $('wallCreateModal');
-        if (!modal) return;
+        if (!modal || $('wallSubmitBtn')?.disabled) return;
+        wallModalTrigger = document.activeElement;
+        setWallMessage('wallFormStatus', '');
         wallEditingId = editId ? Number(editId) : null;
         if (wallEditingId) {
             const item = wallItems.find((x) => x.id === wallEditingId);
@@ -2551,6 +2559,7 @@
                 modal.hidden = false;
                 modal.setAttribute('aria-hidden', 'false');
                 document.body.classList.add('release-overlay-open');
+                modal.querySelector('.wall-modal__close')?.focus();
                 return;
             }
         }
@@ -2560,16 +2569,20 @@
         modal.hidden = false;
         modal.setAttribute('aria-hidden', 'false');
         document.body.classList.add('release-overlay-open');
+        modal.querySelector('.wall-modal__close')?.focus();
     }
 
-    function closeWallModal() {
+    function closeWallModal(force = false) {
         const modal = $('wallCreateModal');
         if (!modal) return;
+        if (!force && $('wallSubmitBtn')?.disabled) return;
         wallEditingId = null;
         modal.hidden = true;
         modal.setAttribute('aria-hidden', 'true');
         document.body.classList.remove('release-overlay-open');
         syncWallModalChrome();
+        wallModalTrigger?.focus();
+        wallModalTrigger = null;
     }
 
     function selectWallFormType(type) {
@@ -2717,7 +2730,7 @@
             category,
             train_series,
             machine_number,
-            car_part: payload.subMeta || null,
+            car_part: (formType === 'contacts' ? payload.phone : payload.subMeta) || null,
             issue_tag: payload.tag || null,
             title,
             description: description || title
@@ -2730,7 +2743,8 @@
             id: Number(row.id) || Date.now(),
             category,
             objectTitle: cleanWallDanglingDashes(row.title || '') || 'Запись',
-            subMeta: cleanWallDanglingDashes(row.car_part || ''),
+            subMeta: category === 'contacts' ? '' : cleanWallDanglingDashes(row.car_part || ''),
+            phone: category === 'contacts' ? row.car_part || '' : '',
             tag: row.issue_tag || '',
             text: row.description || '',
             extraLine: '',
@@ -2751,37 +2765,23 @@
     }
 
     window.daCrewWallApplySync = function daCrewWallApplySync(rows) {
+        if (!wallServerEnabled() || !Array.isArray(rows)) return;
         const prevAll = loadWallItems();
-        const prevById = new Map(prevAll.map((p) => [p.id, p]));
-        const serverItems = (Array.isArray(rows) ? rows : []).map(mapApiWallRowToLocal);
+        const serverItems = rows.map(mapApiWallRowToLocal);
         const hammerMap = loadMyHammerVotes();
         const likeMap = loadMyLikeVotes();
-        const voter = wallHammerVoterId();
         serverItems.forEach((item) => {
-            const prev = prevById.get(item.id);
-            if (prev && Array.isArray(prev.hammers) && prev.hammers.length) {
-                item.hammers = prev.hammers.slice();
-                item.hammerCount = item.hammers.length;
-            } else {
-                ensurePostHammers(item);
-                if (item.myHammer && voter && !item.hammers.includes(voter)) {
-                    item.hammers.push(voter);
-                }
-                item.hammerCount = Math.max(Number(item.hammerCount) || 0, item.hammers.length);
-            }
-            syncPostHammerCount(item);
-            if (item.myHammer) hammerMap[String(item.id)] = true;
-            if (item.myLike) likeMap[String(item.id)] = true;
+            const key = String(item.id);
+            if (item.myHammer) hammerMap[key] = true;
+            else delete hammerMap[key];
+            if (item.myLike) likeMap[key] = true;
+            else delete likeMap[key];
         });
         saveMyHammerVotes(hammerMap);
         saveMyLikeVotes(likeMap);
-        const apiOn = Boolean(window.DaCrewApi?.isEnabled?.());
-        if (apiOn) {
-            wallItems = serverItems.map((item) => normalizeWallItem(item));
-        } else {
-            const localOnly = prevAll.filter((item) => !item._fromServer && !item.isArchived);
-            wallItems = [...serverItems, ...localOnly];
-        }
+        const localOnly = prevAll.filter((item) => !item._fromServer);
+        wallItems = [...serverItems.map(normalizeWallItem), ...localOnly]
+            .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
         saveWallItems();
         renderWall();
     };
@@ -2823,14 +2823,38 @@
         const map = loadLocalWallCommentsMap();
         const key = String(postId);
         const list = Array.isArray(map[key]) ? map[key].slice() : [];
-        list.push(comment);
+        if (!list.some((item) => item.id === comment.id)) list.push(comment);
         map[key] = list;
         saveLocalWallCommentsMap(map);
         return list;
     }
 
+    function wallServerEnabled() {
+        return !['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)
+            && Boolean(window.DaCrewApi?.isEnabled?.());
+    }
+
     function wallPostUsesServerApi(item) {
-        return Boolean(item && item._fromServer && window.DaCrewApi?.isEnabled?.());
+        return Boolean(item?._fromServer);
+    }
+
+    function setWallMessage(id, message) {
+        const node = $(id);
+        if (node) {
+            node.textContent = message;
+            node.hidden = !message;
+        }
+    }
+
+    async function refreshWallFeed() {
+        if (!wallServerEnabled()) return;
+        try {
+            const data = await window.DaCrewApi.fetchWallFeed();
+            window.daCrewWallApplySync(data.wall);
+            setWallMessage('wallFeedStatus', '');
+        } catch (_) {
+            setWallMessage('wallFeedStatus', 'Не удалось обновить стену. Показаны сохранённые записи.');
+        }
     }
 
     function wallDetailScreenTitle(item) {
@@ -2857,6 +2881,7 @@
             id: Number(row.id),
             postId: Number(row.post_id),
             userSyncId: String(row.user_sync_id || ''),
+            isMine: Boolean(row.is_mine),
             userTab: row.user_tab_number || '',
             authorRole: row.author_role || '',
             messageText: row.message_text || '',
@@ -2903,7 +2928,7 @@
     }
 
     function renderWallDetailComment(c) {
-        const mine = c.userSyncId && c.userSyncId === getWallMySyncUserId();
+        const mine = c.isMine || (c.userSyncId && c.userSyncId === getWallMySyncUserId());
         const time = wallCommentTimeShort(c.createdAt) || '';
         const text = escapeHtml(c.messageText || '');
         const timeHtml = time ? `<time class="wall-detail-msg__time" datetime="">${escapeHtml(time)}</time>` : '';
@@ -2955,17 +2980,28 @@
         if (open) setFabMenuOpen(false);
     }
 
+    let wallCommentLoad = 0;
+
     async function loadWallDetailComments(postId) {
+        const request = ++wallCommentLoad;
         const item = wallItems.find((x) => x.id === postId);
         if (!item) {
             wallDetailComments = [];
             renderWallDetailThread();
             return;
         }
+        wallDetailComments = getLocalWallComments(postId);
+        renderWallDetailThread();
+        setWallMessage('wallCommentStatus', wallPostUsesServerApi(item) ? 'Загрузка комментариев…' : '');
         if (wallPostUsesServerApi(item)) {
             try {
                 const data = await window.DaCrewApi.fetchWallComments(postId);
-                wallDetailComments = (data.comments || []).map(mapApiCommentRow);
+                if (wallDetailPostId !== postId || request !== wallCommentLoad) return;
+                wallDetailComments = data.comments.map(mapApiCommentRow);
+                const cache = loadLocalWallCommentsMap();
+                cache[String(postId)] = wallDetailComments;
+                saveLocalWallCommentsMap(cache);
+                setWallMessage('wallCommentStatus', '');
                 const serverCount = wallDetailComments.length;
                 if ((Number(item.commentsCount) || 0) !== serverCount) {
                     item.commentsCount = serverCount;
@@ -2973,8 +3009,8 @@
                     renderWall();
                 }
             } catch (err) {
-                console.warn('[wall] comments load', err);
-                wallDetailComments = getLocalWallComments(postId);
+                if (wallDetailPostId !== postId || request !== wallCommentLoad) return;
+                setWallMessage('wallCommentStatus', 'Не удалось загрузить комментарии. Откройте обсуждение ещё раз для повтора.');
             }
         } else {
             wallDetailComments = getLocalWallComments(postId);
@@ -3004,7 +3040,7 @@
         loadWallDetailComments(id);
         const input = $('wallCommentInput');
         if (input && !opts.skipHistory) {
-            window.setTimeout(() => input.focus(), 280);
+            window.setTimeout(() => { if (wallDetailPostId === id) $('wallDetailBack')?.focus(); }, 0);
         }
     }
 
@@ -3041,11 +3077,12 @@
         if (!postId) return;
         const input = $('wallCommentInput');
         const text = String(input?.value || '').trim();
-        if (!text) return;
+        if (!text || $('wallCommentSend')?.disabled) return;
         const item = wallItems.find((x) => x.id === postId);
         if (!item) return;
         const sendBtn = $('wallCommentSend');
         if (sendBtn) sendBtn.disabled = true;
+        setWallMessage('wallCommentStatus', '');
 
         const optimistic = {
             id: Date.now(),
@@ -3058,30 +3095,34 @@
         };
 
         try {
+            let row = optimistic;
             if (wallPostUsesServerApi(item)) {
                 const data = await window.DaCrewApi.postWallComment(postId, text);
-                const row = data.comment ? mapApiCommentRow(data.comment) : optimistic;
-                wallDetailComments.push(row);
-            } else {
-                appendLocalWallComment(postId, optimistic);
-                wallDetailComments.push(optimistic);
+                row = mapApiCommentRow(data.comment);
             }
+            const comments = appendLocalWallComment(postId, row);
             bumpWallItemCommentCount(postId, 1);
-            if (input) input.value = '';
-            renderWallDetailThread();
             renderWall();
+            if (wallDetailPostId !== postId) return;
+            wallCommentLoad++;
+            wallDetailComments = comments;
+            if (input?.value.trim() === text) input.value = '';
+            setWallMessage('wallCommentStatus', '');
+            renderWallDetailThread();
             scrollWallDetailToBottom();
         } catch (err) {
             console.warn('[wall] comment send', err);
-            setStatus('Не удалось отправить комментарий');
-            window.setTimeout(() => setStatus(''), 2500);
+            if (wallDetailPostId === postId) setWallMessage('wallCommentStatus', 'Не удалось отправить комментарий. Попробуйте ещё раз.');
         } finally {
             if (sendBtn) sendBtn.disabled = false;
-            input?.focus();
+            if (wallDetailPostId === postId) input?.focus();
         }
     }
 
-    function submitWallItem() {
+    async function submitWallItem() {
+        const submit = $('wallSubmitBtn');
+        if (submit.disabled) return;
+        setWallMessage('wallFormStatus', '');
         const subEl = $('f_sub');
         const pathEl = $('f_path');
         const kmEl = $('f_km');
@@ -3112,44 +3153,48 @@
             extraLine: '',
             phone: phoneEl ? phoneEl.value.trim() : '',
         };
-        const authorTab = String(window.DaCrewApi?.getTabNumber?.() || '').trim();
+        const required = { machines: 'f_machine_num', line: 'f_place', contacts: 'f_contact_name' };
+        const field = $(required[currentFormType] || 'f_desc');
+        if (!field?.value.trim() || (currentFormType === 'contacts' ? payload.phone.replace(/\D/g, '').length !== 11 : !rawText)) {
+            setWallMessage('wallFormStatus', currentFormType === 'contacts'
+                ? 'Укажите имя контакта и полный номер телефона.'
+                : 'Заполните описание и укажите номер машины или место для соответствующей рубрики.');
+            (!field?.value.trim() ? field : currentFormType === 'contacts' ? phoneEl : descEl)?.focus();
+            return;
+        }
+        const original = wallItems.find((item) => item.id === wallEditingId);
+        if (wallEditingId && !wallIsCurrentUserAuthor(original)) return;
+        const type = currentFormType;
+        const authorTab = getWallCurrentTab();
         const authorSyncUserId = getWallMySyncUserId();
-        if (wallEditingId) {
-            const idx = wallItems.findIndex((x) => x.id === wallEditingId);
-            if (idx >= 0 && wallIsCurrentUserAuthor(wallItems[idx])) {
-                wallItems[idx] = {
-                    ...wallItems[idx],
-                    ...payload,
-                    authorTab: wallItems[idx].authorTab || authorTab,
-                    time: wallItems[idx].time || wallCardTimeLabel({ createdAt: Date.now() }) || 'Только что',
-                };
-            }
-        } else {
-            wallItems.unshift({
-                id: Date.now(),
-                ...payload,
-                authorTab,
-                authorSyncUserId,
-                createdAt: Date.now(),
-                time: formatWallPostTime(new Date().toISOString()) || 'Только что',
-                hammerCount: 0,
-                hammers: [],
-                likesCount: 0,
-                resolved: false,
-            });
+        submit.disabled = true;
+        try {
+            const card = buildWallApiCardFromSubmit(payload, type);
+            const server = original ? wallPostUsesServerApi(original) : wallServerEnabled();
+            const data = server && (original
+                ? await window.DaCrewApi.updateWallPost(original.id, card)
+                : await window.DaCrewApi.postToWall(card));
+            const now = Date.now();
+            const item = {
+                id: now,
+                authorTab, authorSyncUserId, createdAt: now,
+                time: formatWallPostTime(new Date(now).toISOString()),
+                hammers: [], hammerCount: 0, likesCount: 0, commentsCount: 0,
+                ...original, ...payload,
+                ...(data ? { id: Number(data.post.id), _fromServer: true } : {})
+            };
+            wallItems = [item, ...wallItems.filter((row) => row.id !== item.id)]
+                .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+            saveWallItems();
+            closeWallModal(true);
+            const search = $('instrSearchInput');
+            if (search) search.value = '';
+            setWallCategory(type);
+        } catch (_) {
+            setWallMessage('wallFormStatus', 'Не удалось сохранить запись. Проверьте подключение и повторите.');
+        } finally {
+            submit.disabled = false;
         }
-        const wasEdit = Boolean(wallEditingId);
-        saveWallItems();
-        if (!wasEdit && window.DaCrewApi?.isEnabled?.()) {
-            const apiCard = buildWallApiCardFromSubmit(payload, currentFormType);
-            window.DaCrewApi.postToWall(apiCard).catch((err) => {
-                console.warn('[crew-api] wall post', err);
-            });
-        }
-        closeWallModal();
-        setWallCategory(currentFormType);
-        setStatus(wasEdit ? 'Запись обновлена' : 'Запись добавлена на Стену');
-        window.setTimeout(() => setStatus(''), 2000);
     }
 
     const WALL_RULES_SEEN_KEY = 'wall_rules_seen_v1';
@@ -3195,7 +3240,10 @@
 
     function bindWallUi() {
         wallItems = loadWallItems();
-        $('instrModeWall')?.addEventListener('click', () => switchInstrMode('wall'));
+        $('instrModeWall')?.addEventListener('click', () => {
+            switchInstrMode('wall');
+            void refreshWallFeed();
+        });
         $('instrModePdf')?.addEventListener('click', () => switchInstrMode('pdf'));
         document.querySelectorAll('.wall-cat-pill').forEach((btn) => {
             btn.addEventListener('click', () => setWallCategory(btn.dataset.cat));
@@ -3206,11 +3254,11 @@
             const tagBtn = e.target.closest('[data-wall-filter-tag]');
             if (tagBtn) setWallTag(tagBtn.dataset.wallFilterTag);
         });
-        $('wallAddLink')?.addEventListener('click', openWallModal);
+        $('wallAddLink')?.addEventListener('click', () => openWallModal());
         $('wallCreateModal')?.addEventListener('click', (e) => {
             if (e.target.closest('[data-wall-close]')) closeWallModal();
             const tab = e.target.closest('.wall-form-tab');
-            if (tab) selectWallFormType(tab.dataset.formType);
+            if (tab && !wallEditingId && !$('wallSubmitBtn')?.disabled) selectWallFormType(tab.dataset.formType);
             const seriesBtn = e.target.closest('[data-wall-series]');
             if (seriesBtn) {
                 applyMachineSeries(seriesBtn.dataset.wallSeries);
@@ -3233,7 +3281,7 @@
             if (e.target.id === 'f_phone') e.target.value = formatPhoneMask(e.target.value);
         });
         $('wallSubmitBtn')?.addEventListener('click', submitWallItem);
-        $('wallFeedContainer')?.addEventListener('click', (e) => {
+        $('wallFeedContainer')?.addEventListener('click', async (e) => {
             const hammerBtn = e.target.closest('[data-wall-hammer]');
             if (hammerBtn) {
                 e.preventDefault();
@@ -3262,7 +3310,15 @@
                 if (!item || !wallIsCurrentUserAuthor(item)) return;
                 const ok = window.confirm(`Удалить запись «${item.objectTitle}»?`);
                 if (!ok) return;
-                removeWallPostFromFeed(id);
+                del.disabled = true;
+                try {
+                    if (wallPostUsesServerApi(item)) await window.DaCrewApi.deleteWallPost(id);
+                    removeWallPostFromFeed(id);
+                } catch (_) {
+                    setWallMessage('wallFeedStatus', 'Не удалось удалить запись. Попробуйте ещё раз.');
+                } finally {
+                    del.disabled = false;
+                }
                 return;
             }
             const commentsOpen = e.target.closest('[data-wall-comments-open]');
@@ -3285,6 +3341,12 @@
         });
         $('wallRulesModal')?.addEventListener('click', (e) => {
             if (e.target.closest('[data-wall-rules-close]')) closeWallRulesModal();
+        });
+        document.addEventListener('keydown', (event) => {
+            if (event.key !== 'Escape') return;
+            if ($('wallCreateModal')?.hidden === false) closeWallModal();
+            else if ($('wallRulesModal')?.hidden === false) closeWallRulesModal();
+            else if (wallDetailPostId != null) closeWallDetail(false);
         });
         $('wallDetailBack')?.addEventListener('click', () => closeWallDetail(false));
         $('wallCommentSend')?.addEventListener('click', () => { submitWallDetailComment(); });
@@ -3677,13 +3739,7 @@
         bindUi();
         try {
             if (instrMainMode === 'pdf') await refreshUi();
-            else if (instrMainMode === 'wall' && window.DaCrewApi?.fetchWallFeed) {
-                void window.DaCrewApi.fetchWallFeed()
-                    .then((data) => {
-                        if (data?.wall) daCrewWallApplySync(data.wall);
-                    })
-                    .catch((err) => console.warn('[wall] feed', err));
-            }
+            else void refreshWallFeed();
         } catch (err) {
             console.warn('[instructions] init', err);
             setStatus('Не удалось открыть локальную базу инструкций');

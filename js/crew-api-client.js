@@ -760,6 +760,14 @@
         return apiFetch('/api/v1/wall/post', { method: 'POST', body: card });
     }
 
+    function updateWallPost(postId, card) {
+        return apiFetch(`/api/v1/wall/posts/${encodeURIComponent(postId)}`, { method: 'PATCH', body: card });
+    }
+
+    function deleteWallPost(postId) {
+        return apiFetch(`/api/v1/wall/posts/${encodeURIComponent(postId)}`, { method: 'DELETE' });
+    }
+
     async function fetchWallComments(postId) {
         const id = Number.parseInt(String(postId || ''), 10);
         if (!Number.isFinite(id) || id <= 0) {
@@ -1079,6 +1087,8 @@
         updateProfile,
         updateProfileDepot,
         postToWall,
+        updateWallPost,
+        deleteWallPost,
         fetchWallComments,
         postWallComment,
         postWallHammer,
