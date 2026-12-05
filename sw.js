@@ -1,7 +1,7 @@
-// Service Worker v6.1.10 da_v6_1_10 (network-first shell + query-aware cache)
-importScripts('./js/da-push-ledger.js?v=6.1.10');
-const APP_RELEASE_VERSION = '6.1.10';
-const CACHE_NAME = 'da_v6_1_10';
+// Service Worker v6.1.11 da_v6_1_11 (network-first shell + query-aware cache)
+importScripts('./js/da-push-ledger.js?v=6.1.11');
+const APP_RELEASE_VERSION = '6.1.11';
+const CACHE_NAME = 'da_v6_1_11';
 const UPDATE_POLICY_PATH = new URL('data/pwa-update-policy.json', self.registration.scope).pathname;
 const CRITICAL_MODULE_NETWORK_TIMEOUT_MS = 3000;
 const APP_SHELL_NETWORK_TIMEOUT_MS = 1200;
@@ -30,13 +30,34 @@ async function matchCachedRequest(cache, request, { allowNavigateFallback = fals
     return matchRetainedResponse(cache, request);
 }
 
-async function matchRetainedResponse(cache, request) {
-    const current = await cache.match(request);
-    if (current) return current;
+async function previousReleaseCaches() {
+    const compare = (left, right) => left.localeCompare(right, 'en', { numeric: true });
+    return (await caches.keys())
+        .filter((key) => /^da_v\d+_\d+_\d+$/.test(key) && compare(key, CACHE_NAME) < 0)
+        .sort((left, right) => compare(right, left));
+}
 
-    const previous = (await caches.keys()).reverse().filter(
-        (key) => key !== CACHE_NAME && /^da_v\d+_\d+_\d+$/.test(key),
-    );
+async function pruneOldShells() {
+    const scope = new URL(self.registration.scope);
+    const previous = await previousReleaseCaches();
+    for (const name of previous.slice(1)) {
+        const version = name.slice(4).replaceAll('_', '.');
+        const cache = await caches.open(name);
+        for (const request of await cache.keys()) {
+            const url = new URL(request.url);
+            if (url.origin !== scope.origin || !url.pathname.startsWith(scope.pathname)) continue;
+            const relative = url.pathname.slice(scope.pathname.length);
+            const shell = relative === '' || relative === 'index.html'
+                || relative === 'js/catalog-json-worker.js'
+                || (/^(?:js|styles)\/.+\.(?:m?js|css)$/.test(relative) && url.searchParams.get('v') === version);
+            if (shell) await cache.delete(request);
+        }
+        if (!(await cache.keys()).length) await caches.delete(name);
+    }
+}
+
+async function matchRetainedResponse(cache, request) {
+    const previous = await previousReleaseCaches();
     for (const key of previous) {
         const response = await caches.match(request, { cacheName: key });
         if (response) return response;
@@ -204,6 +225,7 @@ self.addEventListener('activate', (event) => {
             await recordUpdatePhase('activate', 'unavailable');
             throw error;
         }
+        await pruneOldShells().catch(() => {});
     })());
 });
 
@@ -336,14 +358,8 @@ self.addEventListener('fetch', (event) => {
     if (request.method !== 'GET') return;
 
     const url = new URL(request.url);
-    if (isPrivateCrewApiRequest(url)) {
-        event.respondWith(fetch(request));
-        return;
-    }
-    if (url.origin === self.location.origin && isSameOriginApiRequest(url)) {
-        event.respondWith(fetch(request));
-        return;
-    }
+    if (isPrivateCrewApiRequest(url)
+        || (url.origin === self.location.origin && isSameOriginApiRequest(url))) return;
     if (isSheduleMaxDataRequest(url)) {
         event.respondWith(networkFirstWithTimeout(request, SHEDULE_MAX_NETWORK_TIMEOUT_MS, { event }));
         return;

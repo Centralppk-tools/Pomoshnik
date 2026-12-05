@@ -81,7 +81,7 @@
     const BATCH_SIZE = 8;
     const recent = new Map();
     const kinds = new Set(["timeout", "network", "http", "invalid_response", "unavailable", "success"]);
-    const phases = new Set(["headers", "body", "json", "structure", "apply", "policy", "detected", "prepared", "activated", "install", "activate", "detection", "version", "reload", "register"]);
+    const phases = new Set(["headers", "body", "json", "structure", "apply", "policy", "detected", "prepared", "activated", "install", "activate", "detection", "version", "reload", "register", "preflight", "cache"]);
     function requestId(value) {
         return typeof value === "string" && /^[0-9a-f]{32}$/i.test(value) ? value : null;
     }
@@ -155,6 +155,45 @@
         }, delay);
     }
 
+    function normalizeBoardContext(value) {
+      if (!value || !['ready', 'incomplete', 'denied'].includes(value.profile)
+        || !['allowed', 'denied', 'unknown'].includes(value.access)
+        || !['none', 'cache_storage', 'indexeddb'].includes(value.cacheStage)
+        || !['none', 'error', 'blocked', 'timeout'].includes(value.cacheResult)
+        || typeof value.standalone !== 'boolean' || typeof value.worker !== 'string'
+        || !/^(?:none|unknown|[0-9]{1,5}(?:[.][0-9]{1,5}){2,3})$/.test(value.worker)) return null;
+      const { profile, access, cacheStage, cacheResult, standalone, worker } = value;
+      return { profile, access, cacheStage, cacheResult, standalone, worker };
+    }
+
+    async function reportBoardPreflight(phase, profile, access, cacheStage = 'none', cacheResult = 'none') {
+        const standalone = global.navigator?.standalone === true
+            || global.matchMedia?.('(display-mode: standalone)')?.matches === true;
+        const controller = global.navigator?.serviceWorker?.controller;
+        const worker = controller ? await new Promise((resolve) => {
+            const channel = new MessageChannel();
+            const finish = (version) => {
+                global.clearTimeout(timer);
+                channel.port1.close();
+                resolve(version);
+            };
+            const timer = global.setTimeout(() => finish('unknown'), 250);
+            channel.port1.onmessage = ({ data }) => {
+                finish(typeof data?.version === 'string' && /^[0-9]{1,5}(?:[.][0-9]{1,5}){2,3}$/.test(data.version)
+                    ? data.version : 'unknown');
+            };
+            try {
+                controller.postMessage({ type: 'GET_APP_VERSION' }, [channel.port2]);
+            } catch {
+                channel.port2.close();
+                finish('unknown');
+            }
+        }).catch(() => 'unknown') : 'none';
+        reportCritical('schedule', 'unavailable', null, null, {
+            phase, board: { profile, access, cacheStage, cacheResult, standalone, worker },
+        });
+    }
+
     function serializeEvent(event) {
         const { area, kind } = event;
         if (!kinds.has(kind) || !["auth", "schedule", "network", "pwa"].includes(area) || (kind === "success" && area !== "pwa")) return null;
@@ -165,6 +204,7 @@
             id: event.id, area, kind, path,
             phase: phases.has(event.phase) ? event.phase : null,
             request_id: requestId(event.request_id),
+            board: area === "schedule" ? normalizeBoardContext(event.board) : null,
             at: new Date(Date.parse(event.at)).toISOString(),
             status: Number.isInteger(event.status) && event.status >= 100 && event.status <= 599 ? event.status : null,
             depot: ["mked", "yaroslavl"].includes(event.depot) ? event.depot : null,
@@ -216,7 +256,8 @@
             const depotId = global.DaAuthSession?.getStoredUser?.()?.depot_id;
             const depot = ["mked", "yaroslavl"].includes(depotId) ? depotId : null;
             const phase = phases.has(detail.phase) ? detail.phase : null;
-            const key = JSON.stringify([area, kind, path, httpStatus, depot, phase]);
+            const board = area === "schedule" ? normalizeBoardContext(detail.board) : null;
+            const key = JSON.stringify([area, kind, path, httpStatus, depot, phase, board]);
             const now = Date.now();
             for (const [signature, at] of recent) {
                 if (now - at >= DEDUP_MS) recent.delete(signature);
@@ -225,13 +266,14 @@
             const events = loadQueue();
             if (events.some((event) => now - Date.parse(event.at) < DEDUP_MS
                 && event.area === area && event.kind === kind && event.path === path
-                && event.status === httpStatus && event.depot === depot && (event.phase || null) === phase)) return;
+                && event.status === httpStatus && event.depot === depot && (event.phase || null) === phase
+                && JSON.stringify(event.board ?? null) === JSON.stringify(board))) return;
             const id = global.crypto?.randomUUID?.();
             if (!id) return;
             recent.set(key, now);
             const version = global.APP_BUILD_ID || global.APP_CONFIG?.APP_BUILD_ID || "";
             events.push({
-                id, area, kind, path, status: httpStatus, depot, phase, request_id: requestId(detail.requestId),
+                id, area, kind, path, status: httpStatus, depot, phase, board, request_id: requestId(detail.requestId),
                 version: /^\d{1,5}(?:\.\d{1,5}){2,3}$/.test(version) ? version : null,
                 browser: browserVersion(),
                 at: new Date(now).toISOString(),
@@ -318,5 +360,6 @@
         },
         buildFeedbackDiagnostic,
         reportCritical,
+        reportBoardPreflight,
     };
 })(typeof window !== "undefined" ? window : globalThis);

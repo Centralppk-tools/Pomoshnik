@@ -439,39 +439,20 @@
     async function crewFetch(url, init, timeoutMs, consume) {
         const ms = Number(timeoutMs) > 0 ? Number(timeoutMs) : CREW_FETCH_TIMEOUT_MS;
         let response;
-        const startedAt = Date.now();
-        const ac = new AbortController();
-        const externalSignal = init?.signal;
-        let timedOut = false;
-        const forwardAbort = () => ac.abort(externalSignal?.reason);
-        if (externalSignal?.aborted) forwardAbort();
-        else externalSignal?.addEventListener?.('abort', forwardAbort, { once: true });
-        const timer = global.setTimeout(() => {
-            timedOut = true;
-            ac.abort();
-        }, ms);
         try {
-            response = await fetch(url, { ...init, signal: ac.signal });
-            const result = consume ? await consume(response) : response;
-            if (Date.now() - startedAt >= ms) {
-                timedOut = true;
-                ac.abort();
-            }
-            ac.signal.throwIfAborted();
-            return result;
-        } catch (err) {
-            if (err && err.name === 'AbortError' && timedOut) {
+            return await global.DaRequestDeadline.withDeadline(async (signal, check) => {
+                const received = await fetch(url, { ...init, signal });
+                check();
+                response = received;
+                return consume ? consume(response, check) : response;
+            }, ms, init?.signal);
+        } catch (error) {
+            if (error?.code === 'TIMEOUT') {
                 global.DaClientDiag?.reportCritical?.('network', 'timeout', url, response?.status, {
                     phase: response ? 'body' : 'headers', requestId: response?.headers.get('X-Request-ID') || new URL(url).searchParams.get('da_trace'),
                 });
-                const timeoutErr = new Error('request_timeout');
-                timeoutErr.code = 'TIMEOUT';
-                throw timeoutErr;
             }
-            throw err;
-        } finally {
-            global.clearTimeout(timer);
-            externalSignal?.removeEventListener?.('abort', forwardAbort);
+            throw error;
         }
     }
 
@@ -508,12 +489,13 @@
             if (options.body != null) {
                 init.body = typeof options.body === 'string' ? options.body : JSON.stringify(options.body);
             }
-            const { res, data } = await crewFetch(url, init, options.timeoutMs, async (res) => {
+            const { res, data } = await crewFetch(url, init, options.timeoutMs, async (res, check) => {
                 options.onResponse?.(res);
                 try {
                     if (!options.onResponsePhase) return { res, data: await res.json() };
                     options.onResponsePhase('body');
                     const body = await res.text();
+                    check();
                     options.onResponsePhase('json');
                     return { res, data: JSON.parse(body) };
                 } catch (err) {
@@ -1119,17 +1101,12 @@
         Object.assign(h, authH);
         const tab = hooks.getTabNumber?.() || '';
         if (tab) h['x-tab-number'] = tab;
-        const res = await crewFetch(
+        const { res, data } = await crewFetch(
             url,
             { method: 'POST', headers: h, body: JSON.stringify(body || {}) },
             25000,
+            async (res) => ({ res, data: await res.json().catch(() => null) }),
         );
-        let data = null;
-        try {
-            data = await res.json();
-        } catch (_) {
-            data = null;
-        }
         if (!res.ok) {
             const err = new Error((data && data.message) || (data && data.error) || `http_${res.status}`);
             err.status = res.status;

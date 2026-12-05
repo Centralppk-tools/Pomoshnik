@@ -138,12 +138,41 @@
         return depot === 'yaroslavl' ? `data/${clean}` : `data/depots/${depot}/${clean}`;
     }
 
+    const BOARD_CACHE_TIMEOUT_MS = 800;
+    let profileRecovery = null;
+
+    function scheduleOwner(user) {
+        const owner = typeof user?.sync_user_id === 'string' ? user.sync_user_id.trim() : '';
+        return /^usr_[a-zA-Z0-9_-]{8,128}$/.test(owner) ? owner : '';
+    }
+
+    function boardProfileState() {
+        const auth = global.DaAuthSession;
+        const user = auth?.getStoredUser?.();
+        if (user && auth?.profileMatchesSession?.(user) === false) return 'incomplete';
+        if (user?.access_allowed === false || user?.needs_card_bind === true) return 'denied';
+        if (!isLocalDevHost() && !useDirectS3()
+            && (!scheduleOwner(user) || user?.access_allowed !== true)) return 'incomplete';
+        return global.DaSubscription?.needsSubscriptionBlock?.() ? 'denied' : 'ready';
+    }
+
+    function recoverBoardProfile() {
+        if (boardProfileState() !== 'incomplete'
+            || !global.DaCrewApi?.hasValidJwt?.() || global.navigator?.onLine === false) return null;
+        const auth = global.DaAuthSession;
+        const token = auth?.getJwt?.();
+        if (!token || !auth.fetchMe) return null;
+        if (profileRecovery?.token === token) return profileRecovery.promise;
+        const recovery = { token, promise: null };
+        profileRecovery = recovery;
+        recovery.promise = Promise.resolve().then(() => auth.fetchMe({ force: true, preserveLocalData: true, timeoutMs: 8000 }))
+            .catch(() => null).finally(() => { recovery.promise = null; });
+        return recovery.promise;
+    }
+
     function cacheScope() {
-        const user = global.DaAuthSession?.getStoredUser?.();
-        const owner = user?.sync_user_id;
-        if (user?.access_allowed === false || user?.needs_card_bind === true
-            || global.DaSubscription?.needsSubscriptionBlock?.()) return '';
-        if (!owner && !isLocalDevHost() && !useDirectS3()) return '';
+        if (boardProfileState() !== 'ready') return '';
+        const owner = scheduleOwner(global.DaAuthSession?.getStoredUser?.());
         return `${activeDepotId()}:${encodeURIComponent(owner || 'public')}`;
     }
 
@@ -934,40 +963,54 @@
         }
     }
 
-    function openDayIdb(scope, legacy = false) {
+    function openDayIdb(scope, onFailure, signal) {
         if (!scope || !global.indexedDB) return Promise.resolve(null);
         return new Promise((resolve) => {
-            try {
-                const name = DAY_IDB_NAME_PREFIX + (legacy ? '_' + activeDepotId() : '_v2_' + scope);
-                const req = global.indexedDB.open(name, 1);
-                req.onupgradeneeded = () => {
-                    if (legacy) {
-                        req.transaction.abort();
-                        return;
-                    }
-                    if (!req.result.objectStoreNames.contains('day')) {
-                        req.result.createObjectStore('day');
-                    }
-                };
-                req.onsuccess = () => resolve(req.result);
-                req.onerror = () => resolve(null);
-            } catch {
+            let failed = false;
+            const fail = (reason) => {
+                if (failed || signal?.aborted) return;
+                failed = true;
+                onFailure?.(reason);
                 resolve(null);
+            };
+            try {
+                const req = global.indexedDB.open(DAY_IDB_NAME_PREFIX + '_v2_' + scope, 1);
+                signal?.addEventListener('abort', () => resolve(null), { once: true });
+                req.onupgradeneeded = () => {
+                    if (failed || signal?.aborted) req.transaction.abort();
+                    else if (!req.result.objectStoreNames.contains('day')) req.result.createObjectStore('day');
+                };
+                req.onsuccess = () => {
+                    if (failed || signal?.aborted) req.result.close();
+                    else resolve(req.result);
+                };
+                req.onblocked = () => fail('blocked');
+                req.onerror = () => fail('error');
+            } catch {
+                fail('error');
             }
         });
     }
 
-    async function idbGetJson(url, scope, legacy = false) {
-        const db = await openDayIdb(scope, legacy);
+    async function idbGetJson(url, scope, onFailure, signal) {
+        const db = await openDayIdb(scope, onFailure, signal);
         if (!db) return null;
         try {
             return await new Promise((resolve) => {
                 const tx = db.transaction('day', 'readonly');
                 const req = tx.objectStore('day').get(url);
                 req.onsuccess = () => resolve(req.result || null);
-                req.onerror = tx.onabort = () => resolve(null);
+                req.onerror = tx.onabort = () => {
+                    onFailure?.('error');
+                    resolve(null);
+                };
+                signal.addEventListener('abort', () => {
+                    try { tx.abort(); } catch { /* Already settled. */ }
+                    resolve(null);
+                }, { once: true });
             });
         } catch {
+            onFailure?.('error');
             return null;
         } finally {
             db.close();
@@ -991,30 +1034,40 @@
         }
     }
 
-    async function readCachedJson(url, scope = cacheScope()) {
-        const cache = await openDayCache(scope);
-        if (cache) {
+    async function readCachedJson(url, scope = cacheScope(), onFailure) {
+        if (!scope) return null;
+        const controller = new AbortController();
+        const signal = controller.signal;
+        let stage = 'cache_storage';
+        let timer;
+        const deadline = new Promise((resolve) => {
+            timer = global.setTimeout(() => {
+                controller.abort();
+                onFailure?.(stage, 'timeout');
+                resolve(null);
+            }, BOARD_CACHE_TIMEOUT_MS);
+        });
+        const read = async () => {
             try {
-                const hit = await cache.match(url);
+                const cache = await global.caches?.open(DAY_CACHE_NAME_PREFIX + '_v2_' + scope);
+                if (signal.aborted) return null;
+                const hit = await cache?.match(url);
+                if (signal.aborted) return null;
                 if (hit?.ok) return await hit.json();
             } catch {
-                /* fall through to IDB */
+                if (!signal.aborted) onFailure?.(stage, 'error');
             }
-        }
-        const stored = await idbGetJson(url, scope);
-        if (stored || !scope || scope !== cacheScope()) return stored;
-
-        // 6.1.8 kept timetable JSON by depot. Accept only the same data URL and
-        // only after the current account has passed the existing cache access check.
-        const legacyName = DAY_CACHE_NAME_PREFIX + '_' + activeDepotId();
+            if (signal.aborted || scope !== cacheScope()) return null;
+            stage = 'indexeddb';
+            return idbGetJson(url, scope, (reason) => {
+                if (!signal.aborted) onFailure?.(stage, reason);
+            }, signal);
+        };
         try {
-            const hit = await global.caches?.match(url, { cacheName: legacyName });
-            if (hit?.ok) return await hit.json();
-        } catch {
-            // IndexedDB is the other legacy store.
+            return await Promise.race([read(), deadline]);
+        } finally {
+            global.clearTimeout(timer);
         }
-        if (scope !== cacheScope()) return null;
-        return idbGetJson(url, scope, true);
     }
 
     async function writeCachedResponse(url, response, payload, scope) {
@@ -1036,17 +1089,6 @@
 
     async function readJson(url, timeoutMs = FETCH_TIMEOUT_MS, options = {}) {
         const scope = cacheScope();
-        const controller = new AbortController();
-        const signal = options.signal;
-        const abort = () => controller.abort(signal.reason);
-        if (signal?.aborted) abort();
-        else signal?.addEventListener('abort', abort, { once: true });
-        let timedOut = false;
-        const startedAt = Date.now();
-        const timer = global.setTimeout(() => {
-            timedOut = true;
-            controller.abort();
-        }, timeoutMs);
         let response;
         let phase = 'headers';
         const report = (kind) => global.DaClientDiag?.reportCritical?.(
@@ -1054,35 +1096,34 @@
             { phase, requestId: response?.headers?.get('X-Request-ID') },
         );
         try {
-            controller.signal.throwIfAborted();
-            const fetchFn = global.AppDataSource?.fetchResource || fetch;
-            response = await fetchFn(withCacheBust(url, options.fresh), {
-                signal: controller.signal,
-                cache: options.fresh ? 'no-store' : 'default',
-                ...(global.AppDataSource?.fetchResource ? { externalDeadline: true } : {}),
-            });
-            controller.signal.throwIfAborted();
-            if (!response.ok) {
-                const error = new Error(`Расписание недоступно (HTTP ${response.status})`);
-                error.code = response.status === 404 ? 'NOT_FOUND' : 'HTTP_ERROR';
-                error.status = response.status;
-                report(response.status === 404 ? 'unavailable' : 'http');
-                throw error;
-            }
-            phase = 'body';
-            const body = await response.text();
-            controller.signal.throwIfAborted();
-            phase = 'json';
-            const payload = JSON.parse(body);
-            phase = 'structure';
-            if (!payload || (options.validate && !options.validate(payload))) {
-                throw new Error('Некорректная структура расписания');
-            }
-            if (Date.now() - startedAt >= timeoutMs) {
-                timedOut = true;
-                controller.abort();
-            }
-            controller.signal.throwIfAborted();
+            const { body, payload } = await global.DaRequestDeadline.withDeadline(async (signal, check) => {
+                const fetchFn = global.AppDataSource?.fetchResource || fetch;
+                const received = await fetchFn(withCacheBust(url, options.fresh), {
+                    signal,
+                    cache: options.fresh ? 'no-store' : 'default',
+                    ...(global.AppDataSource?.fetchResource ? { externalDeadline: true } : {}),
+                });
+                check();
+                response = received;
+                if (!response.ok) {
+                    const error = new Error(`Расписание недоступно (HTTP ${response.status})`);
+                    error.code = response.status === 404 ? 'NOT_FOUND' : 'HTTP_ERROR';
+                    error.status = response.status;
+                    report(response.status === 404 ? 'unavailable' : 'http');
+                    throw error;
+                }
+                phase = 'body';
+                const body = await response.text();
+                check();
+                phase = 'json';
+                const payload = JSON.parse(body);
+                phase = 'structure';
+                if (!payload || (options.validate && !options.validate(payload))) {
+                    throw new Error('Некорректная структура расписания');
+                }
+                return { body, payload };
+            }, timeoutMs, options.signal);
+            options.signal?.throwIfAborted();
             assertScope(scope);
             if (options.cacheResult) {
                 const cached = new Response(body, { headers: { 'Content-Type': 'application/json' } });
@@ -1090,18 +1131,15 @@
             }
             return payload;
         } catch (error) {
-            if (timedOut) {
+            if (error?.code === 'TIMEOUT') {
                 report('timeout');
                 throw Object.assign(new Error('Превышено время ожидания расписания'), { code: 'TIMEOUT', cause: error });
             }
-            if (signal?.aborted || error?.name === 'AbortError' || error?.status) throw error;
+            if (options.signal?.aborted || error?.name === 'AbortError' || error?.status) throw error;
             const invalid = phase === 'json' || phase === 'structure';
             report(invalid ? 'invalid_response' : 'network');
             throw Object.assign(new Error(invalid ? 'Некорректный ответ расписания' : 'Ошибка загрузки расписания'),
                 { code: invalid ? 'INVALID_RESPONSE' : 'FETCH_FAILED', cause: error });
-        } finally {
-            global.clearTimeout(timer);
-            signal?.removeEventListener('abort', abort);
         }
     }
 
@@ -1177,20 +1215,30 @@
     }
 
     async function fetchYaroslavlBoard(date, options = {}) {
+        const token = global.DaAuthSession?.getJwt?.();
+        await recoverBoardProfile();
+        options.signal?.throwIfAborted();
+        if (token !== global.DaAuthSession?.getJwt?.()) throw new DOMException('Aborted', 'AbortError');
         const scope = prepareScope();
+        const profile = boardProfileState();
         const relPath = scheduleObjectPath(date);
         // Keep the protected cache key available when the transport is offline.
         const url = global.DaCrewApi?.useCrewDataMirror?.()
             ? global.DaCrewApi.dataMirrorUrlForRel(relPath)
             : remoteStorageEnabled() ? s3Url(relPath) : isLocalDevHost() ? `./${relPath}` : '';
         if (!url || !scope) {
-            global.DaClientDiag?.reportCritical?.("schedule", "unavailable");
-            throw Object.assign(new Error(`Табло ${date} недоступно`), { code: 'NO_SOURCE' });
+            global.DaClientDiag?.reportBoardPreflight?.('preflight', profile,
+                profile === 'denied' ? 'denied' : profile === 'ready' ? 'allowed' : 'unknown');
+            const code = profile === 'denied' ? 'BOARD_ACCESS_DENIED'
+                : profile === 'incomplete' ? 'BOARD_PROFILE_UNAVAILABLE' : 'NO_SOURCE';
+            throw Object.assign(new Error(`Табло ${date} недоступно`), { code });
         }
         const toSchedule = (payload) => mergeBoardTrainLists(
             DIRS.map((direction) => mapBoardTrains(payload, date, direction)),
         );
-        const cached = await readCachedJson(url, scope);
+        const cached = await readCachedJson(url, scope, (stage, result) => {
+            global.DaClientDiag?.reportBoardPreflight?.('cache', profile, 'allowed', stage, result);
+        });
         options.signal?.throwIfAborted();
         assertScope(scope);
         const hasCache = hasBoardTrains(cached) && (!cached.date || cached.date === date);
@@ -1198,6 +1246,7 @@
             && (!global.DaCrewApi?.useCrewDataMirror?.() || global.DaCrewApi.hasValidJwt());
         if (!online) {
             if (hasCache) return toSchedule(cached);
+            global.DaClientDiag?.reportBoardPreflight?.('preflight', profile, 'allowed');
             throw Object.assign(new Error('Табло не сохранено на устройстве'), { code: 'OFFLINE' });
         }
         if (hasCache && !options.forceRefresh) {
@@ -1639,6 +1688,8 @@
     }
 
     global.SheduleMaxSource = {
+        recoverBoardProfile,
+        boardProfileState,
         fetchYaroslavlBoard,
         fetchThread,
         lookupThreadSync,

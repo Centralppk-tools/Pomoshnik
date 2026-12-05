@@ -13,12 +13,25 @@
 
     let fetchMeInflight = null;
     let fetchMeLastAt = 0;
+    let fetchMeToken = null;
 
     function getJwt() {
         try {
             return (global.localStorage.getItem(JWT_KEY) || '').trim();
         } catch (_) {
             return '';
+        }
+    }
+
+    function profileMatchesSession(user) {
+        const token = getJwt();
+        if (!token) return true;
+        try {
+            const payload = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+            const subject = JSON.parse(global.atob(payload))?.sub;
+            return subject != null && user?.id != null && String(subject) === String(user.id);
+        } catch {
+            return false;
         }
     }
 
@@ -32,12 +45,12 @@
         }
     }
 
-    function persistSession(token, user) {
+    function persistSession(token, user, { allowStorageCleanup = true } = {}) {
         function safeSet(key, value) {
             try {
                 global.localStorage.setItem(key, value);
             } catch (err) {
-                if (err && err.name === 'QuotaExceededError' && typeof global.DaAuthSessionFreeStorage === 'function') {
+                if (allowStorageCleanup && err?.name === 'QuotaExceededError' && typeof global.DaAuthSessionFreeStorage === 'function') {
                     global.DaAuthSessionFreeStorage();
                     global.localStorage.setItem(key, value);
                     return;
@@ -131,23 +144,20 @@
 
     async function fetchWithTimeout(url, init, timeoutMs, consume) {
         const ms = Number(timeoutMs) > 0 ? Number(timeoutMs) : AUTH_FETCH_TIMEOUT_MS;
-        const ac = new AbortController();
-        const timer = global.setTimeout(() => ac.abort(), ms);
         try {
-            return await consume(await fetch(url, { ...init, signal: ac.signal }));
-        } catch (err) {
-            if (err && err.name === 'AbortError') {
-                const timeoutErr = new Error('request_timeout');
-                timeoutErr.code = 'TIMEOUT';
-                timeoutErr.payload = {
+            return await global.DaRequestDeadline.withDeadline(async (signal, check) => {
+                const response = await fetch(url, { ...init, signal });
+                check();
+                return consume(response);
+            }, ms, init.signal);
+        } catch (error) {
+            if (error?.code === 'TIMEOUT') {
+                error.payload = {
                     error: 'request_timeout',
                     message: 'Сервер не ответил вовремя. Проверьте сеть и повторите.',
                 };
-                throw timeoutErr;
             }
-            throw err;
-        } finally {
-            global.clearTimeout(timer);
+            throw error;
         }
     }
 
@@ -334,19 +344,22 @@
     async function fetchMe(options) {
         const force = options && options.force === true;
         const now = Date.now();
-        if (fetchMeInflight) {
-            return fetchMeInflight;
-        }
-        if (!force && fetchMeLastAt && now - fetchMeLastAt < FETCH_ME_MIN_INTERVAL_MS) {
+        const token = getJwt();
+        if (fetchMeInflight && fetchMeToken === token) return fetchMeInflight;
+        if (!force && fetchMeToken === token && fetchMeLastAt && now - fetchMeLastAt < FETCH_ME_MIN_INTERVAL_MS) {
             const cached = getStoredUser();
             return cached ? { ok: true, user: cached } : { ok: true, user: null };
         }
-        fetchMeInflight = (async () => {
+        if (fetchMeToken !== token) fetchMeLastAt = 0;
+        fetchMeToken = token;
+        const pending = (async () => {
             try {
                 const prevDepot = String(getStoredUser()?.depot_id || '').trim().toLowerCase();
-                const data = await authFetch('/api/auth/me', { method: 'GET' });
+                const data = await authFetch('/api/auth/me', { method: 'GET', timeoutMs: options?.timeoutMs });
+                if (getJwt() !== token) return null;
                 if (data?.user) {
-                    persistSession(getJwt(), data.user);
+                    if (options?.preserveLocalData) persistSession(null, data.user, { allowStorageCleanup: false });
+                    else persistSession(token, data.user);
                     const nextDepot = String(data.user.depot_id || '').trim().toLowerCase();
                     if (nextDepot && nextDepot !== prevDepot && typeof global.onDepotChanged === 'function') {
                         void global.onDepotChanged(nextDepot);
@@ -355,6 +368,7 @@
                 fetchMeLastAt = Date.now();
                 return data;
             } catch (err) {
+                if (getJwt() !== token) return null;
                 const cached = getStoredUser();
                 if (cached && isTransientAuthFetchError(err)) {
                     fetchMeLastAt = Date.now();
@@ -362,10 +376,11 @@
                 }
                 throw err;
             } finally {
-                fetchMeInflight = null;
+                if (fetchMeInflight === pending) fetchMeInflight = null;
             }
         })();
-        return fetchMeInflight;
+        fetchMeInflight = pending;
+        return pending;
     }
 
     function hasVerifiedEmailOnAccount() {
@@ -383,6 +398,7 @@
     global.DaAuthSession = {
         getJwt,
         getStoredUser,
+        profileMatchesSession,
         persistSession,
         clearSession,
         applyUserToProfile,
