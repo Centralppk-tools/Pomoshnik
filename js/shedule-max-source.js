@@ -934,12 +934,17 @@
         }
     }
 
-    function openDayIdb(scope) {
+    function openDayIdb(scope, legacy = false) {
         if (!scope || !global.indexedDB) return Promise.resolve(null);
         return new Promise((resolve) => {
             try {
-                const req = global.indexedDB.open(`${DAY_IDB_NAME_PREFIX}_v2_${scope}`, 1);
+                const name = DAY_IDB_NAME_PREFIX + (legacy ? '_' + activeDepotId() : '_v2_' + scope);
+                const req = global.indexedDB.open(name, 1);
                 req.onupgradeneeded = () => {
+                    if (legacy) {
+                        req.transaction.abort();
+                        return;
+                    }
                     if (!req.result.objectStoreNames.contains('day')) {
                         req.result.createObjectStore('day');
                     }
@@ -952,8 +957,8 @@
         });
     }
 
-    async function idbGetJson(url, scope) {
-        const db = await openDayIdb(scope);
+    async function idbGetJson(url, scope, legacy = false) {
+        const db = await openDayIdb(scope, legacy);
         if (!db) return null;
         try {
             return await new Promise((resolve) => {
@@ -996,7 +1001,20 @@
                 /* fall through to IDB */
             }
         }
-        return idbGetJson(url, scope);
+        const stored = await idbGetJson(url, scope);
+        if (stored || !scope || scope !== cacheScope()) return stored;
+
+        // 6.1.8 kept timetable JSON by depot. Accept only the same data URL and
+        // only after the current account has passed the existing cache access check.
+        const legacyName = DAY_CACHE_NAME_PREFIX + '_' + activeDepotId();
+        try {
+            const hit = await global.caches?.match(url, { cacheName: legacyName });
+            if (hit?.ok) return await hit.json();
+        } catch {
+            // IndexedDB is the other legacy store.
+        }
+        if (scope !== cacheScope()) return null;
+        return idbGetJson(url, scope, true);
     }
 
     async function writeCachedResponse(url, response, payload, scope) {

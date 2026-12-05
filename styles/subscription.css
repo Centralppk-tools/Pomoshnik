@@ -47,6 +47,25 @@
     box-shadow: 0 0 0 2px rgba(0, 229, 155, 0.22);
 }
 
+.sub-header-pill__copy {
+    display: grid;
+    justify-items: center;
+    row-gap: 2px;
+    min-width: 0;
+}
+
+.sub-header-pill__version {
+    color: #a7b3af;
+    font-size: 9px;
+    font-weight: 400;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+}
+
+#globalAppHeader .sub-header-pill::before {
+    transform: translateY(-5px);
+}
+
 .sub-header-pill:hover {
     border-color: rgba(0, 229, 155, 0.55);
     background: #141a1d;

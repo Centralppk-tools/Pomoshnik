@@ -349,7 +349,7 @@
         const label = pillLabel(user);
         const display = getSubscriptionDisplayState(user);
         document.querySelectorAll('[data-subscription-pill]').forEach((el) => {
-            el.textContent = label;
+            (el.querySelector('[data-subscription-label]') || el).textContent = label;
             el.classList.toggle('sub-header-pill--warn', display.tone === 'warn');
             el.classList.toggle('sub-header-pill--pay', display.tone === 'danger');
         });

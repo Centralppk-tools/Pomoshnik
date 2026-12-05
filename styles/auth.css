@@ -619,65 +619,6 @@ body.auth-locked .screen:not(#screen-auth) {
     }
 }
 
-.appUpdateToast {
-    position: fixed;
-    left: 50%;
-    bottom: calc(76px + env(safe-area-inset-bottom, 0px));
-    transform: translateX(-50%) translateY(120%);
-    z-index: 1200;
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    width: min(92vw, 420px);
-    padding: 12px 14px;
-    border-radius: var(--app-radius);
-    background: var(--app-surface);
-    border: 1px solid var(--app-border);
-    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.42), 0 0 0 1px rgba(23, 128, 56, 0.12);
-    backdrop-filter: blur(14px);
-    opacity: 0;
-    visibility: hidden;
-    pointer-events: none;
-    transition: transform 0.32s var(--app-ease), opacity 0.28s var(--app-ease), visibility 0.28s;
-}
-
-.appUpdateToast.isVisible {
-    transform: translateX(-50%) translateY(0);
-    opacity: 1;
-    visibility: visible;
-    pointer-events: auto;
-}
-
-.appUpdateToastText {
-    flex: 1;
-    margin: 0;
-    font-size: var(--font-sm);
-    line-height: 1.4;
-    color: var(--app-text);
-}
-
-.appUpdateToastBtn {
-    flex-shrink: 0;
-    padding: 8px 14px;
-    border: none;
-    border-radius: 5px;
-    background: var(--app-green);
-    color: #fff;
-    font-size: var(--font-sm);
-    font-weight: 600;
-    cursor: pointer;
-    box-shadow: 0 2px 10px var(--app-green-glow);
-    transition: transform 0.12s ease, filter 0.2s ease;
-}
-
-.appUpdateToastBtn:hover {
-    filter: brightness(1.08);
-}
-
-.appUpdateToastBtn:active {
-    transform: scale(0.97);
-}
-
 .da-action-toast {
     position: fixed;
     left: 50%;

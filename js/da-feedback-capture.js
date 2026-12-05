@@ -78,7 +78,7 @@
         const filter = (node) => {
             if (!node || node.nodeType !== 1) return true;
             const id = node.id || "";
-            if (id === "feedbackSheet" || id === "appUpdateToast") return false;
+            if (id === "feedbackSheet") return false;
             if (node.classList && node.classList.contains("feedback-sheet-overlay")) return false;
             if (node.classList && node.classList.contains("donate-sheet-overlay") && node.classList.contains("is-open")) {
                 return false;

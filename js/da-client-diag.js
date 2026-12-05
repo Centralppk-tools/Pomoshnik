@@ -80,8 +80,8 @@
     const MAX_QUEUE = 40;
     const BATCH_SIZE = 8;
     const recent = new Map();
-    const kinds = new Set(["timeout", "network", "http", "invalid_response", "unavailable"]);
-    const phases = new Set(["headers", "body", "json", "structure", "apply"]);
+    const kinds = new Set(["timeout", "network", "http", "invalid_response", "unavailable", "success"]);
+    const phases = new Set(["headers", "body", "json", "structure", "apply", "policy", "detected", "prepared", "activated", "install", "activate", "detection", "version", "reload", "register"]);
     function requestId(value) {
         return typeof value === "string" && /^[0-9a-f]{32}$/i.test(value) ? value : null;
     }
@@ -94,6 +94,7 @@
     function requestPath(area, url) {
         try {
             const path = new URL(url, global.location.origin).pathname;
+            if (area === "pwa") return path.match(/\/(?:sw\.js|data\/pwa-update-policy\.json)$/)?.[0] || null;
             if (area === "auth") {
                 return /^\/api\/auth\/(?:login|register|verify-registration|resend-registration-code|forgot-password|reset-password-confirm|check-reset-token|bind-email|me)$/.test(path)
                     || path === "/api/v1/me/accept-terms" ? path : null;
@@ -156,7 +157,7 @@
 
     function serializeEvent(event) {
         const { area, kind } = event;
-        if (!kinds.has(kind) || !["auth", "schedule", "network"].includes(area)) return null;
+        if (!kinds.has(kind) || !["auth", "schedule", "network", "pwa"].includes(area) || (kind === "success" && area !== "pwa")) return null;
         if (typeof event.id !== "string" || !/^[0-9a-f-]{36}$/i.test(event.id)) return null;
         const path = requestPath(area, event.path);
         if (!path && (area !== "schedule" || kind !== "unavailable")) return null;
@@ -208,9 +209,9 @@
 
     function reportCritical(area, kind, url, status, detail = {}) {
         try {
-            if (!kinds.has(kind) || !["auth", "schedule", "network"].includes(area)) return;
+            if (!kinds.has(kind) || !["auth", "schedule", "network", "pwa"].includes(area) || (kind === "success" && area !== "pwa")) return;
             const path = requestPath(area, url);
-            if (!path && (area === "network" || kind !== "unavailable")) return;
+            if (!path && (area !== "schedule" || kind !== "unavailable")) return;
             const httpStatus = Number.isInteger(status) && status >= 100 && status <= 599 ? status : null;
             const depotId = global.DaAuthSession?.getStoredUser?.()?.depot_id;
             const depot = ["mked", "yaroslavl"].includes(depotId) ? depotId : null;

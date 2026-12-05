@@ -1,7 +1,8 @@
-// Service Worker v6.1.9 da_v6_1_9 (network-first shell + query-aware cache)
-importScripts('./js/da-push-ledger.js?v=6.1.9');
-const APP_RELEASE_VERSION = '6.1.9';
-const CACHE_NAME = 'da_v6_1_9';
+// Service Worker v6.1.10 da_v6_1_10 (network-first shell + query-aware cache)
+importScripts('./js/da-push-ledger.js?v=6.1.10');
+const APP_RELEASE_VERSION = '6.1.10';
+const CACHE_NAME = 'da_v6_1_10';
+const UPDATE_POLICY_PATH = new URL('data/pwa-update-policy.json', self.registration.scope).pathname;
 const CRITICAL_MODULE_NETWORK_TIMEOUT_MS = 3000;
 const APP_SHELL_NETWORK_TIMEOUT_MS = 1200;
 const SHEDULE_MAX_NETWORK_TIMEOUT_MS = 9000;
@@ -26,6 +27,20 @@ async function matchCachedRequest(cache, request, { allowNavigateFallback = fals
         }
     }
 
+    return matchRetainedResponse(cache, request);
+}
+
+async function matchRetainedResponse(cache, request) {
+    const current = await cache.match(request);
+    if (current) return current;
+
+    const previous = (await caches.keys()).reverse().filter(
+        (key) => key !== CACHE_NAME && /^da_v\d+_\d+_\d+$/.test(key),
+    );
+    for (const key of previous) {
+        const response = await caches.match(request, { cacheName: key });
+        if (response) return response;
+    }
     return null;
 }
 
@@ -133,48 +148,63 @@ async function cacheFirst(request) {
 
     if (cached) return cached;
 
+    const response = await fetch(request);
+    if (response.ok) {
+        cache.put(request, response.clone());
+    }
+    return response;
+}
+
+// A legacy page cannot report worker events. Keep one entry per phase for
+// the next version of the page to pass to the existing diagnostics queue.
+async function recordUpdatePhase(phase, kind = 'success') {
     try {
-        const response = await fetch(request);
-        if (response && response.ok) {
-            cache.put(request, response.clone());
-        }
-        return response;
-    } catch (err) {
-        const fallback = await cache.match(request);
-        if (fallback) return fallback;
-        throw err;
+        const cache = await caches.open('da-pwa-update-diagnostics');
+        const key = new URL('data/pwa-update-policy.json?phase=' + phase, self.registration.scope);
+        await cache.put(key.href, new Response(JSON.stringify({ phase, kind })));
+    } catch {
+        // Diagnostics never block installation or activation.
     }
 }
 
 self.addEventListener('install', (event) => {
     event.waitUntil((async () => {
-        const cache = await caches.open(CACHE_NAME);
-        const shell = new Request(new URL('index.html', self.registration.scope), {
-            cache: 'no-store',
-        });
-        const response = await fetch(shell);
-        if (!response.ok) throw new Error('app_shell_unavailable');
-        const html = await response.clone().text();
-        const shellVersion = html.match(/const APP_RELEASE_VERSION = '([^']+)'/)?.[1];
-        if (shellVersion !== APP_RELEASE_VERSION) throw new Error('app_shell_version_mismatch');
-        const files = [...html.matchAll(/(?:src|href)="((?:js|styles)\/[^"]+\?v=[^"]+)"/g)]
-            .map((match) => new URL(match[1], self.registration.scope).href);
-        if (!files.length) throw new Error('app_shell_manifest_empty');
-        files.push(new URL(['js', 'catalog-json-worker.js'].join('/'), self.registration.scope).href);
-        await cache.addAll([...new Set(files)].map((url) => new Request(url, { cache: 'reload' })));
-        await cache.put(shell, response);
+        await recordUpdatePhase('detected');
+        try {
+            const cache = await caches.open(CACHE_NAME);
+            const shell = new Request(new URL('index.html', self.registration.scope), {
+                cache: 'no-store',
+            });
+            const response = await fetch(shell);
+            if (!response.ok) throw new Error('app_shell_unavailable');
+            const html = await response.clone().text();
+            const shellVersion = html.match(/const APP_RELEASE_VERSION = '([^']+)'/)?.[1];
+            if (shellVersion !== APP_RELEASE_VERSION) throw new Error('app_shell_version_mismatch');
+            const files = [...html.matchAll(/(?:src|href)="((?:js|styles)\/[^"]+\?v=[^"]+)"/g)]
+                .map((match) => new URL(match[1], self.registration.scope).href);
+            if (!files.length) throw new Error('app_shell_manifest_empty');
+            files.push(new URL(['js', 'catalog-json-worker.js'].join('/'), self.registration.scope).href);
+            await cache.addAll([...new Set(files)].map((url) => new Request(url, { cache: 'reload' })));
+            await cache.put(shell, response);
+            await recordUpdatePhase('prepared');
+            await self.skipWaiting();
+        } catch (error) {
+            await recordUpdatePhase('install', 'unavailable');
+            throw error;
+        }
     })());
 });
 
 self.addEventListener('activate', (event) => {
-    event.waitUntil(
-        caches.keys()
-            .then((keys) => Promise.all(
-                keys.filter((key) => key !== CACHE_NAME && /^(?:da-shell-|da_v[\d_]+(?:-shell)?$|^da_v[\d_]+-shell)/.test(key))
-                    .map((key) => caches.delete(key))
-            ))
-            .then(() => self.clients.claim())
-    );
+    event.waitUntil((async () => {
+        try {
+            await self.clients.claim();
+            await recordUpdatePhase('activated');
+        } catch (error) {
+            await recordUpdatePhase('activate', 'unavailable');
+            throw error;
+        }
+    })());
 });
 
 async function showScheduleSystemNotification(payload = {}) {
@@ -319,6 +349,11 @@ self.addEventListener('fetch', (event) => {
         return;
     }
     if (url.origin !== self.location.origin) return;
+
+    if (url.pathname === UPDATE_POLICY_PATH) {
+        event.respondWith(fetch(request, { cache: 'no-store' }));
+        return;
+    }
 
     if (isAppShellRequest(url)) {
         event.respondWith((async () => {
