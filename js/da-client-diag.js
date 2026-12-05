@@ -81,6 +81,10 @@
     const BATCH_SIZE = 8;
     const recent = new Map();
     const kinds = new Set(["timeout", "network", "http", "invalid_response", "unavailable"]);
+    const phases = new Set(["headers", "body", "json", "structure", "apply"]);
+    function requestId(value) {
+        return typeof value === "string" && /^[0-9a-f]{32}$/i.test(value) ? value : null;
+    }
     let queue = [];
     let useStorage = true;
     let timer = null;
@@ -158,6 +162,8 @@
         if (!path && (area !== "schedule" || kind !== "unavailable")) return null;
         return {
             id: event.id, area, kind, path,
+            phase: phases.has(event.phase) ? event.phase : null,
+            request_id: requestId(event.request_id),
             at: new Date(Date.parse(event.at)).toISOString(),
             status: Number.isInteger(event.status) && event.status >= 100 && event.status <= 599 ? event.status : null,
             depot: ["mked", "yaroslavl"].includes(event.depot) ? event.depot : null,
@@ -200,7 +206,7 @@
         }
     }
 
-    function reportCritical(area, kind, url, status) {
+    function reportCritical(area, kind, url, status, detail = {}) {
         try {
             if (!kinds.has(kind) || !["auth", "schedule", "network"].includes(area)) return;
             const path = requestPath(area, url);
@@ -208,7 +214,8 @@
             const httpStatus = Number.isInteger(status) && status >= 100 && status <= 599 ? status : null;
             const depotId = global.DaAuthSession?.getStoredUser?.()?.depot_id;
             const depot = ["mked", "yaroslavl"].includes(depotId) ? depotId : null;
-            const key = JSON.stringify([area, kind, path, httpStatus, depot]);
+            const phase = phases.has(detail.phase) ? detail.phase : null;
+            const key = JSON.stringify([area, kind, path, httpStatus, depot, phase]);
             const now = Date.now();
             for (const [signature, at] of recent) {
                 if (now - at >= DEDUP_MS) recent.delete(signature);
@@ -217,13 +224,13 @@
             const events = loadQueue();
             if (events.some((event) => now - Date.parse(event.at) < DEDUP_MS
                 && event.area === area && event.kind === kind && event.path === path
-                && event.status === httpStatus && event.depot === depot)) return;
+                && event.status === httpStatus && event.depot === depot && (event.phase || null) === phase)) return;
             const id = global.crypto?.randomUUID?.();
             if (!id) return;
             recent.set(key, now);
             const version = global.APP_BUILD_ID || global.APP_CONFIG?.APP_BUILD_ID || "";
             events.push({
-                id, area, kind, path, status: httpStatus, depot,
+                id, area, kind, path, status: httpStatus, depot, phase, request_id: requestId(detail.requestId),
                 version: /^\d{1,5}(?:\.\d{1,5}){2,3}$/.test(version) ? version : null,
                 browser: browserVersion(),
                 at: new Date(now).toISOString(),

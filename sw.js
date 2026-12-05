@@ -1,6 +1,7 @@
-// Service Worker v6.1.8 da_v6_1_8 (network-first shell + query-aware cache)
-importScripts('./js/da-push-ledger.js?v=6.1.8');
-const CACHE_NAME = 'da_v6_1_8';
+// Service Worker v6.1.9 da_v6_1_9 (network-first shell + query-aware cache)
+importScripts('./js/da-push-ledger.js?v=6.1.9');
+const APP_RELEASE_VERSION = '6.1.9';
+const CACHE_NAME = 'da_v6_1_9';
 const CRITICAL_MODULE_NETWORK_TIMEOUT_MS = 3000;
 const APP_SHELL_NETWORK_TIMEOUT_MS = 1200;
 const SHEDULE_MAX_NETWORK_TIMEOUT_MS = 9000;
@@ -154,13 +155,14 @@ self.addEventListener('install', (event) => {
         const response = await fetch(shell);
         if (!response.ok) throw new Error('app_shell_unavailable');
         const html = await response.clone().text();
+        const shellVersion = html.match(/const APP_RELEASE_VERSION = '([^']+)'/)?.[1];
+        if (shellVersion !== APP_RELEASE_VERSION) throw new Error('app_shell_version_mismatch');
         const files = [...html.matchAll(/(?:src|href)="((?:js|styles)\/[^"]+\?v=[^"]+)"/g)]
             .map((match) => new URL(match[1], self.registration.scope).href);
         if (!files.length) throw new Error('app_shell_manifest_empty');
         files.push(new URL(['js', 'catalog-json-worker.js'].join('/'), self.registration.scope).href);
         await cache.addAll([...new Set(files)].map((url) => new Request(url, { cache: 'reload' })));
         await cache.put(shell, response);
-        await self.skipWaiting();
     })());
 });
 
@@ -243,7 +245,12 @@ self.addEventListener('message', (event) => {
     if (!data || !data.type) return;
 
     if (data.type === 'SKIP_WAITING') {
-        self.skipWaiting();
+        event.waitUntil(self.skipWaiting());
+        return;
+    }
+
+    if (data.type === 'GET_APP_VERSION') {
+        event.ports[0]?.postMessage({ version: APP_RELEASE_VERSION });
         return;
     }
 

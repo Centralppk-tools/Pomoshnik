@@ -12,6 +12,7 @@
     let syncLabel = 'Синхронизация';
     let blockingSequence = 0;
     let activeBlockingSession = null;
+    const blockingSessions = [];
 
     function noop() { /* optional hook */ }
 
@@ -23,10 +24,6 @@
             err.name = 'AbortError';
             return err;
         }
-    }
-
-    function isAbortError(err) {
-        return err?.name === 'AbortError' || /abort|отмен/i.test(String(err?.message || ''));
     }
 
     function releaseDocumentScroll() {
@@ -110,6 +107,19 @@
         releaseDocumentScroll();
     }
 
+    function finishBlockingSession(session) {
+        const index = blockingSessions.indexOf(session);
+        if (index >= 0) blockingSessions.splice(index, 1);
+        if (activeBlockingSession !== session) return;
+        const next = blockingSessions.at(-1);
+        if (!next) hideBlockingShell(session);
+        activeBlockingSession = next || null;
+        if (next) {
+            showBlockingShell(next);
+            if (next.canOpenOffline) revealBlockingOfflineButton(next);
+        }
+    }
+
     /**
      * Запускает запрос, без которого экран пуст. Через delayMs показывает отмену
      * и гарантирует, что поздний ответ отменённой сессии не попадёт в UI.
@@ -120,11 +130,8 @@
         const opts = options && typeof options === 'object' ? options : {};
         if (typeof worker !== 'function') throw new TypeError('runBlockingSession: worker is required');
 
-        if (activeBlockingSession && !activeBlockingSession.settled) {
-            activeBlockingSession.openOffline();
-        }
-
         const controller = new AbortController();
+        opts.signal?.throwIfAborted();
         const session = {
             id: String(opts.id || `blocking-${++blockingSequence}`),
             label: String(opts.label || 'Получение данных…'),
@@ -138,22 +145,27 @@
                 if (session.settled || session.cancelled) return;
                 session.cancelled = true;
                 controller.abort(abortError());
-                hideBlockingShell(session);
+                finishBlockingSession(session);
                 try { opts.onOffline?.(); } catch (_) { /* UI fallback is best-effort */ }
             },
         };
+        opts.signal?.addEventListener('abort', session.openOffline, { once: true });
+        blockingSessions.push(session);
         activeBlockingSession = session;
         showBlockingShell(session);
         session.timer = global.setTimeout(
-            () => revealBlockingOfflineButton(session),
+            () => {
+                session.canOpenOffline = true;
+                revealBlockingOfflineButton(session);
+            },
             Math.max(0, Number(opts.delayMs) || 2000)
         );
 
         const context = {
             signal: controller.signal,
-            isCurrent: () => activeBlockingSession === session && !session.cancelled,
+            isCurrent: () => !session.settled && !session.cancelled,
             throwIfCancelled: () => {
-                if (activeBlockingSession !== session || session.cancelled || controller.signal.aborted) throw abortError();
+                if (session.cancelled || controller.signal.aborted) throw abortError();
             },
         };
 
@@ -161,16 +173,11 @@
             const value = await worker(context);
             context.throwIfCancelled();
             return value;
-        } catch (err) {
-            if (session.cancelled && isAbortError(err)) return undefined;
-            throw err;
         } finally {
             session.settled = true;
+            opts.signal?.removeEventListener('abort', session.openOffline);
             global.clearTimeout(session.timer);
-            if (activeBlockingSession === session) {
-                hideBlockingShell(session);
-                activeBlockingSession = null;
-            }
+            finishBlockingSession(session);
         }
     }
 

@@ -438,6 +438,8 @@
 
     async function crewFetch(url, init, timeoutMs, consume) {
         const ms = Number(timeoutMs) > 0 ? Number(timeoutMs) : CREW_FETCH_TIMEOUT_MS;
+        let response;
+        const startedAt = Date.now();
         const ac = new AbortController();
         const externalSignal = init?.signal;
         let timedOut = false;
@@ -449,11 +451,19 @@
             ac.abort();
         }, ms);
         try {
-            const response = await fetch(url, { ...init, signal: ac.signal });
-            return consume ? await consume(response) : response;
+            response = await fetch(url, { ...init, signal: ac.signal });
+            const result = consume ? await consume(response) : response;
+            if (Date.now() - startedAt >= ms) {
+                timedOut = true;
+                ac.abort();
+            }
+            ac.signal.throwIfAborted();
+            return result;
         } catch (err) {
             if (err && err.name === 'AbortError' && timedOut) {
-                global.DaClientDiag?.reportCritical?.('network', 'timeout', url);
+                global.DaClientDiag?.reportCritical?.('network', 'timeout', url, response?.status, {
+                    phase: response ? 'body' : 'headers', requestId: response?.headers.get('X-Request-ID') || new URL(url).searchParams.get('da_trace'),
+                });
                 const timeoutErr = new Error('request_timeout');
                 timeoutErr.code = 'TIMEOUT';
                 throw timeoutErr;
@@ -499,8 +509,13 @@
                 init.body = typeof options.body === 'string' ? options.body : JSON.stringify(options.body);
             }
             const { res, data } = await crewFetch(url, init, options.timeoutMs, async (res) => {
+                options.onResponse?.(res);
                 try {
-                    return { res, data: await res.json() };
+                    if (!options.onResponsePhase) return { res, data: await res.json() };
+                    options.onResponsePhase('body');
+                    const body = await res.text();
+                    options.onResponsePhase('json');
+                    return { res, data: JSON.parse(body) };
                 } catch (err) {
                     if (res.ok || err?.name === 'AbortError') throw err;
                     return { res, data: null };
@@ -538,18 +553,39 @@
         const context = getContext();
         const includeWall = options.includeWall === true;
         const key = `${context}:${m}:${includeWall}`;
-        const existing = monthRequests.get(key);
-        if (existing) {
-            existing.options.replaceShifts ||= options.replaceShifts === true;
-            return existing.promise;
-        }
-
-        const controller = new AbortController();
-        const request = { options: { ...options, syncMonth: m }, controller };
         const signal = options.signal;
-        const abort = () => controller.abort(signal.reason);
-        if (signal?.aborted) abort();
-        else signal?.addEventListener('abort', abort, { once: true });
+        if (signal?.aborted) return Promise.reject(signal.reason);
+        let request = monthRequests.get(key);
+        if (!request) {
+            request = startMonthRequest(m, includeWall, key, getContext, context, syncUserId);
+            monthRequests.set(key, request);
+        }
+        const subscriber = { ...options };
+        request.subscribers.add(subscriber);
+        return new Promise((resolve, reject) => {
+            const detach = () => {
+                signal?.removeEventListener('abort', abort);
+                request.subscribers.delete(subscriber);
+            };
+            const abort = () => {
+                detach();
+                if (!request.subscribers.size && monthRequests.get(key) === request) {
+                    monthRequests.delete(key);
+                    request.controller.abort();
+                }
+                reject(signal.reason);
+            };
+            signal?.addEventListener('abort', abort, { once: true });
+            request.promise.then(
+                (value) => { detach(); resolve(value); },
+                (error) => { detach(); reject(error); },
+            );
+        });
+    }
+
+    function startMonthRequest(m, includeWall, key, getContext, context, syncUserId) {
+        const controller = new AbortController();
+        const request = { controller, subscribers: new Set() };
         let queuedDates = null;
         const queuedDatesReady = readShiftQueue().then((rows) => {
             queuedDates = new Set(rows.filter((row) => String(row.syncUserId || row.tab) === syncUserId)
@@ -558,7 +594,30 @@
         const writeRevision = shiftWriteRevision;
         request.promise = (async () => {
             const qs = new URLSearchParams({ month: m, include_wall: includeWall ? '1' : '0' });
-            const data = await apiFetch(`/api/v1/sync?${qs}`, { signal: controller.signal });
+            const trace = global.crypto?.randomUUID?.().replace(/-/g, '');
+            if (trace) qs.set('da_trace', trace);
+            const path = `/api/v1/sync?${qs}`;
+            let response;
+            let responsePhase = 'headers';
+            const report = (kind, phase) => global.DaClientDiag?.reportCritical?.(
+                'network', kind, path, response?.status,
+                { phase, requestId: response?.headers.get('X-Request-ID') || trace },
+            );
+            let data;
+            try {
+                data = await apiFetch(path, {
+                    signal: controller.signal,
+                    onResponse: (value) => { response = value; },
+                    onResponsePhase: (phase) => { responsePhase = phase; },
+                });
+            } catch (error) {
+                if (!controller.signal.aborted && error?.code !== 'TIMEOUT') {
+                    if (response && !response.ok) report('http', 'headers');
+                    else if (responsePhase === 'json') report('invalid_response', 'json');
+                    else if (!error?.status) report('network', responsePhase);
+                }
+                throw error;
+            }
             if (queuedDates === null && hooks.hasCachedShifts()) {
                 let queueTimer;
                 try {
@@ -570,10 +629,27 @@
                 }
             }
             if (controller.signal.aborted || getContext() !== context) return null;
-            if (!data?.ok || !Array.isArray(data.shifts)) throw new Error('invalid_month_response');
+            if (data?.ok !== true || data.month !== m || !Array.isArray(data.shifts)
+                || data.shifts.some((row) => typeof row?.shift_date !== 'string'
+                    || !/^\d{4}-\d{2}-\d{2}(?:$|T)/.test(row.shift_date)
+                    || row.shift_date.slice(0, 7) !== m)) {
+                report('invalid_response', 'structure');
+                throw new Error('invalid_month_response');
+            }
             const preserveCached = queuedDates === null || pushTimer || hooks.hasPendingShiftPersist()
                 || shiftWritesInFlight || writeRevision !== shiftWriteRevision;
-            hooks.applySyncPayload?.(data, { ...request.options, queuedDates, preserveCached });
+            const subscribers = [...request.subscribers];
+            if (!subscribers.length) return null;
+            const applyOptions = {
+                ...subscribers[0], syncMonth: m, queuedDates, preserveCached,
+                replaceShifts: subscribers.some((options) => options.replaceShifts === true),
+            };
+            try {
+                hooks.applySyncPayload?.(data, applyOptions);
+            } catch (error) {
+                report('invalid_response', 'apply');
+                throw error;
+            }
             void Promise.allSettled([
                 idbPutMetaScoped('last_sync_month', m),
                 idbPutMetaScoped('last_sync_at', Date.now()),
@@ -582,11 +658,9 @@
             global.confirmNetworkOnline?.();
             return data;
         })().finally(() => {
-            signal?.removeEventListener('abort', abort);
             if (monthRequests.get(key) === request) monthRequests.delete(key);
         });
-        monthRequests.set(key, request);
-        return request.promise;
+        return request;
     }
 
     function cancelMonthRequests() {

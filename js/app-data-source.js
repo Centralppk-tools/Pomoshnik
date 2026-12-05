@@ -155,7 +155,7 @@
     async function fetchResource(url, init = {}, consume) {
         const target = String(url || '');
         const cacheMode = resolveFetchCacheMode(target, init);
-        const { cacheBust, ...restInit } = init;
+        const { cacheBust, externalDeadline, ...restInit } = init;
         const merged = { ...restInit, cache: cacheMode };
         if (global.DaCrewApi?.isCrewDataUrl?.(target)) {
             if (!global.DaCrewApi.hasValidJwt()) {
@@ -164,6 +164,10 @@
                 throw err;
             }
             const headers = { ...merged.headers, ...global.DaCrewApi.dataAuthHeaders() };
+            if (externalDeadline) {
+                const response = await fetch(target, { ...merged, headers });
+                return consume ? consume(response) : response;
+            }
             return global.DaCrewApi.crewFetch(
                 target,
                 { ...merged, headers },
