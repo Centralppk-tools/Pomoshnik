@@ -163,11 +163,7 @@
         }
 
         serviceWorker.addEventListener('controllerchange', () => void inspectController());
-        const script = new URL('./sw.js', global.location.href);
-        // Keep the installed script URL on legacy clients. Its query maps to the
-        // same static worker, and keeping it avoids a second install on takeover.
-        const existing = serviceWorker.controller?.scriptURL;
-        if (existing && existing.split('?')[0] === script.href) script.href = existing;
+        const script = new URL('./sw.js?v=6.1.12-b1797004761942-3668a32a', global.location.href);
         serviceWorker.register(script.href, { updateViaCache: 'none' }).then((registered) => {
             registration = registered;
             registration.addEventListener('updatefound', () => watch(registration.installing));

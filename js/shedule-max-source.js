@@ -1699,6 +1699,7 @@
         loadTrainStops,
         dayStopsBundleAvailable,
         isDayStopsBundleUnavailable,
+        hasDayStopsBundle: (day) => Boolean(prepareScope() && isStopsBundleV1(dayBundleMem[day])),
         getStopsFailure: (day) => prepareScope() ? stopsFailures[day] : undefined,
         stopsPayloadHasMiddleClocks,
         hydrateDayStopsCacheOnly,

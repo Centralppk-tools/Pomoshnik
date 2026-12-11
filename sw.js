@@ -1,7 +1,7 @@
-// Service Worker v6.1.11 da_v6_1_11 (network-first shell + query-aware cache)
-importScripts('./js/da-push-ledger.js?v=6.1.11');
-const APP_RELEASE_VERSION = '6.1.11';
-const CACHE_NAME = 'da_v6_1_11';
+// Service Worker v6.1.12 da_v6_1_12-b1797004761942-3668a32a (network-first shell + query-aware cache)
+importScripts('./js/da-push-ledger.js?v=6.1.12-b1797004761942-3668a32a');
+const APP_RELEASE_VERSION = '6.1.12';
+const CACHE_NAME = 'da_v6_1_12-b1797004761942-3668a32a';
 const UPDATE_POLICY_PATH = new URL('data/pwa-update-policy.json', self.registration.scope).pathname;
 const CRITICAL_MODULE_NETWORK_TIMEOUT_MS = 3000;
 const APP_SHELL_NETWORK_TIMEOUT_MS = 1200;
@@ -33,7 +33,7 @@ async function matchCachedRequest(cache, request, { allowNavigateFallback = fals
 async function previousReleaseCaches() {
     const compare = (left, right) => left.localeCompare(right, 'en', { numeric: true });
     return (await caches.keys())
-        .filter((key) => /^da_v\d+_\d+_\d+$/.test(key) && compare(key, CACHE_NAME) < 0)
+        .filter((key) => /^da_v\d+_\d+_\d+(?:-b\d+-[a-f0-9]+)?$/.test(key) && compare(key, CACHE_NAME) < 0)
         .sort((left, right) => compare(right, left));
 }
 
@@ -49,6 +49,7 @@ async function pruneOldShells() {
             const relative = url.pathname.slice(scope.pathname.length);
             const shell = relative === '' || relative === 'index.html'
                 || relative === 'js/catalog-json-worker.js'
+                || relative === 'digipom-runtime.js'
                 || (/^(?:js|styles)\/.+\.(?:m?js|css)$/.test(relative) && url.searchParams.get('v') === version);
             if (shell) await cache.delete(request);
         }
@@ -201,10 +202,14 @@ self.addEventListener('install', (event) => {
             const html = await response.clone().text();
             const shellVersion = html.match(/const APP_RELEASE_VERSION = '([^']+)'/)?.[1];
             if (shellVersion !== APP_RELEASE_VERSION) throw new Error('app_shell_version_mismatch');
+            if (!html.includes("name=\"digipom-build\" content=\"6.1.12-b1797004761942-3668a32a\"")) throw new Error('app_shell_build_mismatch');
             const files = [...html.matchAll(/(?:src|href)="((?:js|styles)\/[^"]+\?v=[^"]+)"/g)]
                 .map((match) => new URL(match[1], self.registration.scope).href);
             if (!files.length) throw new Error('app_shell_manifest_empty');
             files.push(new URL(['js', 'catalog-json-worker.js'].join('/'), self.registration.scope).href);
+            if (html.includes('src="./digipom-runtime.js"')) {
+                files.push(new URL('digipom-runtime.js', self.registration.scope).href);
+            }
             await cache.addAll([...new Set(files)].map((url) => new Request(url, { cache: 'reload' })));
             await cache.put(shell, response);
             await recordUpdatePhase('prepared');
