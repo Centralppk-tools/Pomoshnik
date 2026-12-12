@@ -104,7 +104,7 @@
             modalStatusText = 'Загрузка статуса подписки…';
             profileBadgeText = 'Загрузка…';
         } else if (kind === 'bind') {
-            modalStatusText = 'Привяжите карту за 1 ₽ — старт пробного периода 14 дн.';
+            modalStatusText = `Привяжите карту за 1 ₽ — старт пробного периода ${user?.subscription_ui?.daysLeft || 14} дн.`;
             profileBadgeText = 'Пробный период';
         } else if (kind === 'trial') {
             modalStatusText = `Пробный период · осталось ${trialDays} дн.`;
@@ -303,6 +303,27 @@
         return apiFetch('/api/v1/payments/create', opts);
     }
 
+    async function showMkedTrialWelcome(user) {
+        if (!user?.mked_trial_welcome_pending) return;
+        const jwt = global.DaAuthSession?.getJwt?.();
+        if (!jwt) return;
+        try {
+            const result = await apiFetch('/api/v1/me/mked-trial-welcome', { method: 'POST' });
+            if (result.show && global.DaAuthSession?.getJwt?.() === jwt) {
+                const title = document.getElementById('mkedTrialWelcomeTitle');
+                const text = document.getElementById('mkedTrialWelcomeText');
+                const button = document.getElementById('mkedTrialWelcomeOk');
+                title.textContent = result.ambassador ? 'Амбассадор МКЭД 🏆' : 'Добро пожаловать в DigiPom!';
+                text.textContent = result.ambassador
+                    ? 'Спасибо, что рассказал ребятам о DigiPom и помог привлечь столько новых пользователей! В благодарность дарю тебе ещё 60 дней бесплатного доступа в дополнение к общему акционному месяцу. Итого 90 дней бесплатно!'
+                    : 'В честь подключения МКЭД увеличен бесплатный период использования приложения до 30 дней. Пользуйтесь всеми возможностями цифрового помощника бесплатно';
+                button.textContent = result.ambassador ? 'Забрать бонус' : 'Отлично!';
+                openModal('mkedTrialWelcome');
+                button.focus();
+            }
+        } catch (_) { /* Retry on the next profile refresh. */ }
+    }
+
     async function refreshMe(options) {
         const force = options && options.force === true;
         if (!global.DaAuthSession?.getJwt?.()) {
@@ -333,6 +354,7 @@
                 meLastFetchAt = Date.now();
                 meFetchState = 'ok';
                 global.confirmNetworkOnline?.();
+                void showMkedTrialWelcome(data.user);
                 return data;
             } catch (_) {
                 meFetchState = 'error';
@@ -459,9 +481,12 @@
             const titleEl = document.getElementById('subActivateTitle');
             const leadEl = document.getElementById('subActivateLead');
             if (titleEl) {
-                titleEl.textContent = ref
-                    ? 'Активируйте 21 день бесплатно'
-                    : 'Активируйте 14 дней бесплатно';
+                const offeredDays = user?.subscription_ui?.daysLeft;
+                titleEl.textContent = offeredDays === 30
+                    ? 'Активируйте 30 дней бесплатно'
+                    : offeredDays === 21 || (ref && user?.depot_id !== 'mked')
+                        ? 'Активируйте 21 день бесплатно'
+                        : 'Активируйте 14 дней бесплатно';
             }
             if (leadEl) leadEl.textContent = ACTIVATE_LEAD;
             const trustGate = document.getElementById('subActivateTrustText');
@@ -1249,6 +1274,8 @@
 
     function syncProfileSubscriptionBlock() {
         const user = getUser();
+        const ambassador = document.getElementById('profileMkedAmbassador');
+        if (ambassador) ambassador.hidden = !user?.mked_ambassador;
         const refStat = document.getElementById('profileSubRefStat');
         const shareBtn = document.getElementById('profileSubShareRefBtn');
         const copyBtn = document.getElementById('profileSubCopyRefBtn');
@@ -1495,6 +1522,7 @@
             closeModal('subResultModal');
             openPaywall();
         });
+        document.getElementById('mkedTrialWelcomeOk')?.addEventListener('click', () => closeModal('mkedTrialWelcome'));
         document.getElementById('subResultOkBtn')?.addEventListener('click', () => closeModal('subResultModal'));
     }
 
