@@ -161,15 +161,12 @@
         if (ui?.kind === 'paid') return 'paid';
         if (ui?.kind === 'grace') return 'grace';
         if (ui?.kind === 'expired') return 'expired';
-        if (!user?.trial_card_bound_at && !user?.subscription_ends_at) return 'bind';
-        if (user?.subscription_status === 'lifetime') return 'paid';
-        const end = user?.subscription_ends_at || user?.subscription_expires_at;
-        if (end && new Date(end).getTime() > Date.now()) return 'paid';
-        const trial = user?.trial_ends_at;
-        if (trial) {
-            return new Date(trial).getTime() > Date.now() ? 'trial' : 'expired';
-        }
         if (!user || !global.DaAuthSession?.getJwt?.()) return 'unknown';
+        const end = user.subscription_ends_at || user.subscription_expires_at;
+        if (user.subscription_status === 'lifetime' || (end && new Date(end).getTime() > Date.now())) return 'paid';
+        if (trialDaysLeft(user) > 0) return 'trial';
+        if (user.trial_started_at || user.trial_ends_at || user.trial_card_bound_at) return 'expired';
+        if (!end) return 'bind';
         if (meFetchState === 'loading' || meFetchState === 'idle') return 'loading';
         if (meFetchState === 'error') return 'loading';
         return 'unknown';
@@ -307,12 +304,13 @@
         if (!user?.mked_trial_welcome_pending) return;
         const jwt = global.DaAuthSession?.getJwt?.();
         if (!jwt) return;
+        const title = document.getElementById('mkedTrialWelcomeTitle');
+        const text = document.getElementById('mkedTrialWelcomeText');
+        const button = document.getElementById('mkedTrialWelcomeOk');
+        if (!title || !text || !button) return;
         try {
             const result = await apiFetch('/api/v1/me/mked-trial-welcome', { method: 'POST' });
             if (result.show && global.DaAuthSession?.getJwt?.() === jwt) {
-                const title = document.getElementById('mkedTrialWelcomeTitle');
-                const text = document.getElementById('mkedTrialWelcomeText');
-                const button = document.getElementById('mkedTrialWelcomeOk');
                 title.textContent = result.ambassador ? 'Амбассадор МКЭД 🏆' : 'Добро пожаловать в DigiPom!';
                 text.textContent = result.ambassador
                     ? 'Спасибо, что рассказал ребятам о DigiPom и помог привлечь столько новых пользователей! В благодарность дарю тебе ещё 60 дней бесплатного доступа в дополнение к общему акционному месяцу. Итого 90 дней бесплатно!'
