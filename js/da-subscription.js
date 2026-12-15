@@ -314,7 +314,7 @@
                 title.textContent = result.ambassador ? 'Амбассадор МКЭД 🏆' : 'Добро пожаловать в DigiPom!';
                 text.textContent = result.ambassador
                     ? 'Спасибо, что рассказал ребятам о DigiPom и помог привлечь столько новых пользователей! В благодарность дарю тебе ещё 60 дней бесплатного доступа в дополнение к общему акционному месяцу. Итого 90 дней бесплатно!'
-                    : 'В честь подключения МКЭД увеличен бесплатный период использования приложения до 30 дней. Пользуйтесь всеми возможностями цифрового помощника бесплатно';
+                    : `В честь подключения ${user.depot_id === 'mned' ? 'МНЭД' : 'МКЭД'} бесплатный период составляет 30 дней.`;
                 button.textContent = result.ambassador ? 'Забрать бонус' : 'Отлично!';
                 openModal('mkedTrialWelcome');
                 button.focus();
@@ -1287,7 +1287,7 @@
             ? referralsCache.rewards_count
             : (referralsCache.paid || referralsCache.invited || 0);
         const max = referralsCache.rewards_max || REF_REWARDS_MAX;
-        if (refStat) refStat.textContent = `Приглашено ${invited} из ${max} · бонус после первой оплаты`;
+        if (refStat) refStat.textContent = `Бонусы: ${invited} из ${max} · +7 дней за подтверждённую регистрацию`;
         const link = referralLink(user) || '';
         if (shareBtn) shareBtn.dataset.refUrl = link;
         if (copyBtn) copyBtn.dataset.refUrl = link;

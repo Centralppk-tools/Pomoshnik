@@ -25,9 +25,9 @@
     },
     {
       "id": "mned",
-      "title": "МНЭД",
+      "title": "МНЭД (Горьковское · МЦД-4)",
       "shortTitle": "МНЭД",
-      "active": false,
+      "active": true,
       "legacyRootAlias": false
     }
   ]

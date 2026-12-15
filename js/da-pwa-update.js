@@ -163,7 +163,7 @@
         }
 
         serviceWorker.addEventListener('controllerchange', () => void inspectController());
-        const script = new URL('./sw.js?v=6.2.1-b1797154501520-f3bcb776', global.location.href);
+        const script = new URL('./sw.js?v=6.2.2-b1797348997730-1dd0d2c6', global.location.href);
         serviceWorker.register(script.href, { updateViaCache: 'none' }).then((registered) => {
             registration = registered;
             registration.addEventListener('updatefound', () => watch(registration.installing));

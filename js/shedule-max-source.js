@@ -416,6 +416,9 @@
             list.push(normalized);
         }
         const parts = extractUniqueTrainPartNumbers(raw);
+        if (activeDepotId() === 'mned' && isRepeatedSlashTrainNumber(normalized)) {
+            return [normalized, parts[0]];
+        }
         parts.forEach((p) => {
             if (!list.includes(p)) list.push(p);
         });
@@ -428,7 +431,17 @@
         return list;
     }
 
+    function isRepeatedSlashTrainNumber(number) {
+        const parts = normalizeTrainKey(number).split('/');
+        return parts.length >= 3 && parts[0] === parts[parts.length - 1];
+    }
+
     function isOppositeSlashTrainNumber(targetNumber, candidateNumber) {
+        if (activeDepotId() === 'mned' && isRepeatedSlashTrainNumber(targetNumber)) {
+            const head = normalizeTrainKey(targetNumber).split('/')[0];
+            const candidateHead = normalizeTrainKey(candidateNumber).split('/')[0];
+            if (candidateHead) return head !== candidateHead;
+        }
         const tParts = extractUniqueTrainPartNumbers(targetNumber);
         const cParts = extractUniqueTrainPartNumbers(candidateNumber);
         if (tParts.length < 2 || cParts.length < 2) return false;
@@ -484,7 +497,9 @@
             });
         }
         const candidates = trainNumberCandidates(number);
-        const partKeys = extractUniqueTrainPartNumbers(number).map(String);
+        const partKeys = activeDepotId() === 'mned' && isRepeatedSlashTrainNumber(number)
+            ? [normalizeTrainKey(number).split('/')[0]]
+            : extractUniqueTrainPartNumbers(number);
         const seen = new Set();
         const result = [];
         const tryPush = (entry) => {
