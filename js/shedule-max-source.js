@@ -130,6 +130,10 @@
     }
 
     function depotDataPath(relPath) {
+        if (activeDepotId() === "mned") {
+            const clean = String(relPath || "").replace(/^\.?\//, "").replace(/^data\//, "");
+            return `data/depots/mked/${clean}`;
+        }
         if (typeof global.AppDataSource?.depotRelPath === 'function') {
             return global.AppDataSource.depotRelPath(relPath);
         }
@@ -694,7 +698,7 @@
         const api = apiBaseUrl();
         const depot = activeDepotId();
         const apiUrl = api
-            ? `${api}/api/stops_bundle?date=${encodeURIComponent(day)}&branch=${encodeURIComponent(depot)}${fresh ? `&t=${Date.now()}` : ''}`
+            ? `${api}/api/stops_bundle?date=${encodeURIComponent(day)}&branch=${encodeURIComponent(depot === "mned" ? "mked" : depot)}${fresh ? `&t=${Date.now()}` : ''}`
             : '';
         const remoteUrl = remoteStorageEnabled() ? s3Url(`${path}${bust}`) : '';
 
@@ -1237,10 +1241,11 @@
         const scope = prepareScope();
         const profile = boardProfileState();
         const relPath = scheduleObjectPath(date);
-        // Keep the protected cache key available when the transport is offline.
-        const url = global.DaCrewApi?.useCrewDataMirror?.()
-            ? global.DaCrewApi.dataMirrorUrlForRel(relPath)
-            : remoteStorageEnabled() ? s3Url(relPath) : isLocalDevHost() ? `./${relPath}` : '';
+        const url = isLocalDevHost()
+            ? `./${relPath}`
+            : global.DaCrewApi?.useCrewDataMirror?.()
+                ? global.DaCrewApi.dataMirrorUrlForRel(relPath)
+                : remoteStorageEnabled() ? s3Url(relPath) : '';
         if (!url || !scope) {
             global.DaClientDiag?.reportBoardPreflight?.('preflight', profile,
                 profile === 'denied' ? 'denied' : profile === 'ready' ? 'allowed' : 'unknown');

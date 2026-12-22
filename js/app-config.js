@@ -1,7 +1,7 @@
-window.APP_BUILD_ID = '6.2.2-b1797348997730-1dd0d2c6';
+window.APP_BUILD_ID = '6.2.5-b1797866860787-f762b5b1';
 
 window.APP_CONFIG = {
-    APP_BUILD_ID: '6.2.2-b1797348997730-1dd0d2c6',
+    APP_BUILD_ID: '6.2.5-b1797866860787-f762b5b1',
     yandexProxy: '',
     yandexClientToken: '',
     webPushVapidPublicKey: 'BAPWYGUxo-sOl6osknXeMQy3J7YEutFIey-S9fNc1fFgMa7CSe-waVrXeFLVDv4uvbErUDYaRVjDxZ9GDeRvH8o',
@@ -25,7 +25,7 @@ window.APP_CONFIG = {
     }
 };
 
-if (window.location.hostname === 'test-6111.digipom.ru' || window.DIGIPOM_RUNTIME?.environment === 'TEST') {
+if ((window.location.protocol === 'http:' && ['127.0.0.1', 'localhost'].includes(window.location.hostname)) || window.location.hostname === 'test-6111.digipom.ru' || window.DIGIPOM_RUNTIME?.environment === 'TEST') {
     window.APP_CONFIG.crewApi.baseUrl = window.location.origin;
     Object.assign(window.APP_CONFIG, {
         cloudtipsLayoutId: '',

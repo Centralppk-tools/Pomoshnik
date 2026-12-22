@@ -1,7 +1,7 @@
-// Service Worker v6.2.2 da_v6_2_2-b1797348997730-1dd0d2c6 (network-first shell + query-aware cache)
-importScripts('./js/da-push-ledger.js?v=6.2.2-b1797348997730-1dd0d2c6');
-const APP_RELEASE_VERSION = '6.2.2';
-const CACHE_NAME = 'da_v6_2_2-b1797348997730-1dd0d2c6';
+// Service Worker v6.2.5 da_v6_2_5-b1797866860787-f762b5b1 (network-first shell + query-aware cache)
+importScripts('./js/da-push-ledger.js?v=6.2.5-b1797866860787-f762b5b1');
+const APP_RELEASE_VERSION = '6.2.5';
+const CACHE_NAME = 'da_v6_2_5-b1797866860787-f762b5b1';
 const UPDATE_POLICY_PATH = new URL('data/pwa-update-policy.json', self.registration.scope).pathname;
 const CRITICAL_MODULE_NETWORK_TIMEOUT_MS = 3000;
 const APP_SHELL_NETWORK_TIMEOUT_MS = 1200;
@@ -202,7 +202,7 @@ self.addEventListener('install', (event) => {
             const html = await response.clone().text();
             const shellVersion = html.match(/const APP_RELEASE_VERSION = '([^']+)'/)?.[1];
             if (shellVersion !== APP_RELEASE_VERSION) throw new Error('app_shell_version_mismatch');
-            if (!html.includes("name=\"digipom-build\" content=\"6.2.2-b1797348997730-1dd0d2c6\"")) throw new Error('app_shell_build_mismatch');
+            if (!html.includes("name=\"digipom-build\" content=\"6.2.5-b1797866860787-f762b5b1\"")) throw new Error('app_shell_build_mismatch');
             const files = [...html.matchAll(/(?:src|href)="((?:js|styles)\/[^"]+\?v=[^"]+)"/g)]
                 .map((match) => new URL(match[1], self.registration.scope).href);
             if (!files.length) throw new Error('app_shell_manifest_empty');
@@ -370,6 +370,12 @@ self.addEventListener('fetch', (event) => {
         return;
     }
     if (url.origin !== self.location.origin) return;
+
+    if (['localhost', '127.0.0.1'].includes(url.hostname)
+        && (url.pathname === '/js/app-config.js' || isSheduleMaxModuleRequest(url.pathname))) {
+        event.respondWith(fetch(request, { cache: 'no-store' }));
+        return;
+    }
 
     if (url.pathname === UPDATE_POLICY_PATH) {
         event.respondWith(fetch(request, { cache: 'no-store' }));
