@@ -10,7 +10,6 @@
     const BANNER_HIDE_KEY = 'da_sub_banner_hide_until';
     const BANNER_HIDE_MS = 12 * 60 * 60 * 1000;
     const PLAN_AMOUNTS = { trial_bind: 1, month: 150, quarter: 300 };
-    const REF_REWARDS_MAX = 3;
     const ACTIVATE_LEAD =
         'Для запуска пробного периода привяжите карту за 1 ₽. '
         + 'По окончании пробного периода подписка продлится автоматически — 300 ₽ раз в 3 месяца; '
@@ -1286,8 +1285,7 @@
         const invited = referralsCache.rewards_count != null
             ? referralsCache.rewards_count
             : (referralsCache.paid || referralsCache.invited || 0);
-        const max = referralsCache.rewards_max || REF_REWARDS_MAX;
-        if (refStat) refStat.textContent = `Бонусы: ${invited} из ${max} · +7 дней за подтверждённую регистрацию`;
+        if (refStat) refStat.textContent = `Бонусы: ${invited} · +7 дней за первую привязку карты приглашённым`;
         const link = referralLink(user) || '';
         if (shareBtn) shareBtn.dataset.refUrl = link;
         if (copyBtn) copyBtn.dataset.refUrl = link;

@@ -1,6 +1,6 @@
 {
   "version": "2026-12-01",
-  "generatedAt": "2026-12-19T18:41:46Z",
+  "generatedAt": "2026-12-26T10:05:26Z",
   "source": {
     "type": "naryad-pan",
     "exporter": "Naryad_pan/lib/process.py"
@@ -82,6 +82,18 @@
             "20-12-2026"
           ],
           "rows": 296
+        },
+        {
+          "id": "upload-20261226-100526Z",
+          "kind": "dates",
+          "uploadedAt": "2026-12-26T10:05:26Z",
+          "sourceFiles": [
+            "Часы_СМЕН_МКЭД_на_27_ДЕКАБРЯ_2026_г_261226_110103.pdf"
+          ],
+          "dates": [
+            "27-12-2026"
+          ],
+          "rows": 149
         }
       ],
       "shiftDetails": [
@@ -7380,6 +7392,18 @@
           "lunch": "*"
         },
         {
+          "date": "27-12-2026",
+          "route": "Д2",
+          "startPlace": "МК",
+          "endPlace": "МК",
+          "startTime": "9:05",
+          "trains": "6419-6428-6303-6308",
+          "endTime": "19:40",
+          "workHours": "10:35",
+          "nightHours": "0:00",
+          "lunch": "*"
+        },
+        {
           "route": "Д3",
           "startPlace": "МК",
           "endPlace": "МК",
@@ -7464,6 +7488,18 @@
           "lunch": "*"
         },
         {
+          "date": "27-12-2026",
+          "route": "Д3",
+          "startPlace": "МК",
+          "endPlace": "МК",
+          "startTime": "8:00",
+          "trains": "6413-6424 по ст.М.Киевская сдают по смене, берут состав 12м. 6433-6444",
+          "endTime": "20:00",
+          "workHours": "12:00",
+          "nightHours": "0:00",
+          "lunch": "*"
+        },
+        {
           "route": "Д4",
           "startPlace": "МК",
           "endPlace": "МК",
@@ -7537,6 +7573,18 @@
         },
         {
           "date": "19-12-2026",
+          "route": "Д4",
+          "startPlace": "МК",
+          "endPlace": "МК",
+          "startTime": "6:30",
+          "trains": "6301-6306-6429-6440",
+          "endTime": "18:30",
+          "workHours": "12:00",
+          "nightHours": "0:00",
+          "lunch": "*"
+        },
+        {
+          "date": "27-12-2026",
           "route": "Д4",
           "startPlace": "МК",
           "endPlace": "МК",
@@ -7621,6 +7669,18 @@
         },
         {
           "date": "19-12-2026",
+          "route": "Д5",
+          "startPlace": "МК",
+          "endPlace": "АП",
+          "startTime": "10:00",
+          "trains": "6481-6428-6435-6446-6307",
+          "endTime": "21:20",
+          "workHours": "11:20",
+          "nightHours": "0:00",
+          "lunch": "*"
+        },
+        {
+          "date": "27-12-2026",
           "route": "Д5",
           "startPlace": "МК",
           "endPlace": "АП",
@@ -7716,6 +7776,18 @@
           "lunch": "*"
         },
         {
+          "date": "27-12-2026",
+          "route": "Д6",
+          "startPlace": "МК",
+          "endPlace": "МК",
+          "startTime": "7:05",
+          "trains": "(в парк состав от п. 6480) 6417-6482-6425-6436",
+          "endTime": "17:05",
+          "workHours": "10:00",
+          "nightHours": "0:00",
+          "lunch": "*"
+        },
+        {
           "route": "Д7",
           "startPlace": "МК",
           "endPlace": "МК",
@@ -7800,6 +7872,18 @@
           "lunch": "*"
         },
         {
+          "date": "27-12-2026",
+          "route": "Д7",
+          "startPlace": "МК",
+          "endPlace": "МК",
+          "startTime": "6:10",
+          "trains": "6407-6418-6155-6112",
+          "endTime": "18:00",
+          "workHours": "11:50",
+          "nightHours": "0:00",
+          "lunch": "*"
+        },
+        {
           "route": "Д10",
           "startPlace": "МК",
           "endPlace": "МК",
@@ -7873,6 +7957,18 @@
         },
         {
           "date": "19-12-2026",
+          "route": "Д10",
+          "startPlace": "МК",
+          "endPlace": "МК",
+          "startTime": "8:55",
+          "trains": "из парка 6423-6434-(состав 3м 6437-6448)",
+          "endTime": "20:55",
+          "workHours": "12:00",
+          "nightHours": "0:00",
+          "lunch": "*"
+        },
+        {
+          "date": "27-12-2026",
           "route": "Д10",
           "startPlace": "МК",
           "endPlace": "МК",
@@ -7972,6 +8068,18 @@
           "lunch": "*"
         },
         {
+          "date": "27-12-2026",
+          "route": "Д11",
+          "startPlace": "МК",
+          "endPlace": "АП",
+          "startTime": "8:05",
+          "trains": "состав 8м. 6283",
+          "endTime": "15:05",
+          "workHours": "7:00",
+          "nightHours": "0:00",
+          "lunch": "*"
+        },
+        {
           "route": "Д12",
           "startPlace": "МК",
           "endPlace": "МК",
@@ -8045,6 +8153,18 @@
         },
         {
           "date": "19-12-2026",
+          "route": "Д12",
+          "startPlace": "МК",
+          "endPlace": "МК",
+          "startTime": "7:35",
+          "trains": "6153/6154-6109/6110",
+          "endTime": "16:40",
+          "workHours": "9:05",
+          "nightHours": "0:00",
+          "lunch": "*"
+        },
+        {
+          "date": "27-12-2026",
           "route": "Д12",
           "startPlace": "МК",
           "endPlace": "МК",
@@ -8140,6 +8260,18 @@
           "lunch": "*"
         },
         {
+          "date": "27-12-2026",
+          "route": "Д13",
+          "startPlace": "МК",
+          "endPlace": "МК",
+          "startTime": "8:35",
+          "trains": "6415-6426-6427-6438 по ст.М.Киевская сдают по смене, берут состав 12м. Готовят под п.6451",
+          "endTime": "20:35",
+          "workHours": "12:00",
+          "nightHours": "0:00",
+          "lunch": "*"
+        },
+        {
           "route": "Д14",
           "startPlace": "МК",
           "endPlace": "МК",
@@ -8224,6 +8356,18 @@
           "lunch": "*"
         },
         {
+          "date": "27-12-2026",
+          "route": "Д14",
+          "startPlace": "МК",
+          "endPlace": "МК",
+          "startTime": "7:00",
+          "trains": "6411-6422-6485-6430-6431-6442",
+          "endTime": "19:00",
+          "workHours": "12:00",
+          "nightHours": "0:00",
+          "lunch": "*"
+        },
+        {
           "route": "Д15",
           "startPlace": "МК",
           "endPlace": "МК",
@@ -8297,6 +8441,18 @@
         },
         {
           "date": "19-12-2026",
+          "route": "Д15",
+          "startPlace": "МК",
+          "endPlace": "МК",
+          "startTime": "6:05",
+          "trains": "Резерв",
+          "endTime": "16:05",
+          "workHours": "10:00",
+          "nightHours": "0:00",
+          "lunch": "*"
+        },
+        {
+          "date": "27-12-2026",
           "route": "Д15",
           "startPlace": "МК",
           "endPlace": "МК",
@@ -8392,6 +8548,18 @@
           "lunch": "*"
         },
         {
+          "date": "27-12-2026",
+          "route": "Д17",
+          "startPlace": "МК",
+          "endPlace": "МК",
+          "startTime": "7:10",
+          "trains": "6409-6420-6205 7809-7810 6292",
+          "endTime": "19:05",
+          "workHours": "11:55",
+          "nightHours": "0:00",
+          "lunch": "*"
+        },
+        {
           "route": "Д18",
           "startPlace": "МК",
           "endPlace": "МК",
@@ -8476,6 +8644,18 @@
           "lunch": "*"
         },
         {
+          "date": "27-12-2026",
+          "route": "Д18",
+          "startPlace": "МК",
+          "endPlace": "МК",
+          "startTime": "7:40",
+          "trains": "6203 7807-7808 6206-6207-6208",
+          "endTime": "19:40",
+          "workHours": "12:00",
+          "nightHours": "0:00",
+          "lunch": "*"
+        },
+        {
           "route": "Д19",
           "startPlace": "АП",
           "endPlace": "МК",
@@ -8549,6 +8729,18 @@
         },
         {
           "date": "19-12-2026",
+          "route": "Д19",
+          "startPlace": "АП",
+          "endPlace": "МК",
+          "startTime": "9:00",
+          "trains": "из депо 7182-7003/7004-7021/7022, принимают состав от 6208, готовят под 6211",
+          "endTime": "21:00",
+          "workHours": "12:00",
+          "nightHours": "0:00",
+          "lunch": "*"
+        },
+        {
+          "date": "27-12-2026",
           "route": "Д19",
           "startPlace": "АП",
           "endPlace": "МК",
@@ -8644,6 +8836,18 @@
           "lunch": "*"
         },
         {
+          "date": "27-12-2026",
+          "route": "Д20",
+          "startPlace": "МК",
+          "endPlace": "МК",
+          "startTime": "9:10",
+          "trains": "7889 7884 7871 7184 по ст.М.Киевская сдают по смене, берут состав 7м. 6439- 6452",
+          "endTime": "21:10",
+          "workHours": "12:00",
+          "nightHours": "0:00",
+          "lunch": "*"
+        },
+        {
           "route": "Д21",
           "startPlace": "МК",
           "endPlace": "МК",
@@ -8727,6 +8931,18 @@
           "nightHours": "0:00",
           "lunch": "14:00-15:00 **",
           "lunchPlace": "МК"
+        },
+        {
+          "date": "27-12-2026",
+          "route": "Д21",
+          "startPlace": "МК",
+          "endPlace": "МК",
+          "startTime": "6:25",
+          "trains": "7001/7002-7019/7020 по ст.М.Киевская сдают по смене, берут состав 20м. Готовят под п.№ 7007",
+          "endTime": "18:15",
+          "workHours": "11:50",
+          "nightHours": "0:00",
+          "lunch": "*"
         },
         {
           "route": "Д22",
@@ -8820,6 +9036,19 @@
           "lunchPlace": "К1"
         },
         {
+          "date": "27-12-2026",
+          "route": "Д22",
+          "startPlace": "МК",
+          "endPlace": "МК",
+          "startTime": "7:30",
+          "trains": "7025\\7026-7027\\7028",
+          "endTime": "20:40",
+          "workHours": "12:00",
+          "nightHours": "0:00",
+          "lunch": "15:00-16:10 **",
+          "lunchPlace": "К1"
+        },
+        {
           "route": "Д23",
           "startPlace": "МК",
           "endPlace": "МК",
@@ -8893,6 +9122,18 @@
         },
         {
           "date": "19-12-2026",
+          "route": "Д23",
+          "startPlace": "МК",
+          "endPlace": "МК",
+          "startTime": "8:20",
+          "trains": "7113-7118-7121-7126-7129-7134-7137-7142-7145-7150",
+          "endTime": "19:20",
+          "workHours": "11:00",
+          "nightHours": "0:00",
+          "lunch": "*"
+        },
+        {
+          "date": "27-12-2026",
           "route": "Д23",
           "startPlace": "МК",
           "endPlace": "МК",
@@ -8995,6 +9236,19 @@
           "lunchPlace": "МК"
         },
         {
+          "date": "27-12-2026",
+          "route": "Д24",
+          "startPlace": "МК",
+          "endPlace": "МК",
+          "startTime": "7:20",
+          "trains": "7109-7114-7117-7122 по ст.М.Киевская сдают по смене, берут состав под 7133- 7138-7141-7146-7149-7154",
+          "endTime": "20:20",
+          "workHours": "12:00",
+          "nightHours": "0:00",
+          "lunch": "12:30-13:30 **",
+          "lunchPlace": "МК"
+        },
+        {
           "route": "Д25",
           "startPlace": "МКур",
           "endPlace": "Мкур",
@@ -9068,6 +9322,18 @@
         },
         {
           "date": "19-12-2026",
+          "route": "Д25",
+          "startPlace": "МКур",
+          "endPlace": "Мкур",
+          "startTime": "8:00",
+          "trains": "состав 55м 6654/6653/7715-7795-7796/6818/6817",
+          "endTime": "19:45",
+          "workHours": "11:45",
+          "nightHours": "0:00",
+          "lunch": "*"
+        },
+        {
+          "date": "27-12-2026",
           "route": "Д25",
           "startPlace": "МКур",
           "endPlace": "Мкур",
@@ -9163,6 +9429,18 @@
           "lunch": "*"
         },
         {
+          "date": "27-12-2026",
+          "route": "Д40",
+          "startPlace": "К1",
+          "endPlace": "К1",
+          "startTime": "9:00",
+          "trains": "6774 - 6777",
+          "endTime": "21:00",
+          "workHours": "12:00",
+          "nightHours": "0:00",
+          "lunch": "*"
+        },
+        {
           "route": "Д42",
           "startPlace": "Мкур",
           "endPlace": "Мкур",
@@ -9236,6 +9514,18 @@
         },
         {
           "date": "19-12-2026",
+          "route": "Д42",
+          "startPlace": "Мкур",
+          "endPlace": "Мкур",
+          "startTime": "6:10",
+          "trains": "Резерв",
+          "endTime": "16:10",
+          "workHours": "10:00",
+          "nightHours": "0:00",
+          "lunch": "*"
+        },
+        {
+          "date": "27-12-2026",
           "route": "Д42",
           "startPlace": "Мкур",
           "endPlace": "Мкур",
@@ -9328,6 +9618,17 @@
           "nightHours": "0:00"
         },
         {
+          "date": "27-12-2026",
+          "route": "Д43",
+          "startPlace": "АП",
+          "endPlace": "Мкур",
+          "startTime": "9:50",
+          "trains": "6744/6743/6744-6807",
+          "endTime": "20:05",
+          "workHours": "10:15",
+          "nightHours": "0:00"
+        },
+        {
           "route": "Д44",
           "startPlace": "Мкур",
           "endPlace": "Мкур",
@@ -9419,6 +9720,19 @@
           "lunchPlace": "ФР"
         },
         {
+          "date": "27-12-2026",
+          "route": "Д44",
+          "startPlace": "Мкур",
+          "endPlace": "Мкур",
+          "startTime": "6:50",
+          "trains": "6646-6031-6034 ОБЕД 6019-6024-6777/6778/6777-6860/6859",
+          "endTime": "20:10",
+          "workHours": "12:00",
+          "nightHours": "0:00",
+          "lunch": "12:45-14:05 **",
+          "lunchPlace": "ФР"
+        },
+        {
           "route": "Д45",
           "startPlace": "Мкур",
           "endPlace": "АП",
@@ -9492,6 +9806,18 @@
         },
         {
           "date": "19-12-2026",
+          "route": "Д45",
+          "startPlace": "Мкур",
+          "endPlace": "АП",
+          "startTime": "8:45",
+          "trains": "6668/6667-6724/6723/6724-6759/6760/6759 в депо",
+          "endTime": "20:15",
+          "workHours": "11:30",
+          "nightHours": "0:00",
+          "lunch": "*"
+        },
+        {
+          "date": "27-12-2026",
           "route": "Д45",
           "startPlace": "Мкур",
           "endPlace": "АП",
@@ -9574,6 +9900,17 @@
         },
         {
           "date": "19-12-2026",
+          "route": "Д46",
+          "startPlace": "Мкур",
+          "endPlace": "Мкур",
+          "startTime": "7:35",
+          "trains": "пасс в КЛ 6701/6702-6017-6022-6057 -пасс в Мкур",
+          "endTime": "19:35",
+          "workHours": "12:00",
+          "nightHours": "0:00"
+        },
+        {
+          "date": "27-12-2026",
           "route": "Д46",
           "startPlace": "Мкур",
           "endPlace": "Мкур",
@@ -9657,6 +9994,18 @@
         },
         {
           "date": "19-12-2026",
+          "route": "Д47",
+          "startPlace": "Мкур",
+          "endPlace": "Мкур",
+          "startTime": "7:40",
+          "trains": "6660-6701/6702-6809",
+          "endTime": "19:20",
+          "workHours": "11:40",
+          "nightHours": "0:00",
+          "lunch": "*"
+        },
+        {
+          "date": "27-12-2026",
           "route": "Д47",
           "startPlace": "Мкур",
           "endPlace": "Мкур",
@@ -9759,6 +10108,19 @@
           "lunchPlace": "Мкур"
         },
         {
+          "date": "27-12-2026",
+          "route": "Д48",
+          "startPlace": "Мкур",
+          "endPlace": "Мкур",
+          "startTime": "6:40",
+          "trains": "6636/6635-6684/6683/6684-6719 ОБЕД 6774-6789/6790/6789-6828/6827",
+          "endTime": "20:30",
+          "workHours": "12:00",
+          "nightHours": "0:00",
+          "lunch": "14:30-16:20 **",
+          "lunchPlace": "Мкур"
+        },
+        {
           "route": "Д49",
           "startPlace": "АП",
           "endPlace": "Мкур",
@@ -9843,6 +10205,18 @@
           "lunch": "*"
         },
         {
+          "date": "27-12-2026",
+          "route": "Д49",
+          "startPlace": "АП",
+          "endPlace": "Мкур",
+          "startTime": "5:50",
+          "trains": "состав 47м 6660/6659- состав 52м 6670-6687/6688/6687-6738/6737",
+          "endTime": "14:30",
+          "workHours": "8:40",
+          "nightHours": "0:10",
+          "lunch": "*"
+        },
+        {
           "route": "Д50",
           "startPlace": "Мкур",
           "endPlace": "Мкур",
@@ -9927,6 +10301,18 @@
           "lunch": "*"
         },
         {
+          "date": "27-12-2026",
+          "route": "Д50",
+          "startPlace": "Мкур",
+          "endPlace": "Мкур",
+          "startTime": "7:25",
+          "trains": "6650-6013-6012-6699/6700/6699-6754/6753/6754-6023-6028-6797",
+          "endTime": "19:25",
+          "workHours": "12:00",
+          "nightHours": "0:00",
+          "lunch": "*"
+        },
+        {
           "route": "Д51",
           "startPlace": "Мкур",
           "endPlace": "Мкур",
@@ -10011,6 +10397,18 @@
           "lunch": "*"
         },
         {
+          "date": "27-12-2026",
+          "route": "Д51",
+          "startPlace": "Мкур",
+          "endPlace": "Мкур",
+          "startTime": "10:35",
+          "trains": "6696/6695-6748/6747/6748-6785/6786/6785-6844/6843",
+          "endTime": "21:50",
+          "workHours": "11:15",
+          "nightHours": "0:00",
+          "lunch": "*"
+        },
+        {
           "route": "Д52",
           "startPlace": "Мкур",
           "endPlace": "Мкур",
@@ -10084,6 +10482,18 @@
         },
         {
           "date": "19-12-2026",
+          "route": "Д52",
+          "startPlace": "Мкур",
+          "endPlace": "Мкур",
+          "startTime": "12:25",
+          "trains": "6738-6733/6734/6733-6784/6783/6784-6831",
+          "endTime": "21:55",
+          "workHours": "9:30",
+          "nightHours": "0:00",
+          "lunch": "*"
+        },
+        {
+          "date": "27-12-2026",
           "route": "Д52",
           "startPlace": "Мкур",
           "endPlace": "Мкур",
@@ -10186,6 +10596,19 @@
           "lunchPlace": "АП"
         },
         {
+          "date": "27-12-2026",
+          "route": "Д53",
+          "startPlace": "Мкур",
+          "endPlace": "Мкур",
+          "startTime": "8:20",
+          "trains": "6660/6659 в депо ОБЕД состав 54м. 6796/7671-7648/6787-6840/6839",
+          "endTime": "21:20",
+          "workHours": "12:00",
+          "nightHours": "0:00",
+          "lunch": "12:30-13:30 **",
+          "lunchPlace": "АП"
+        },
+        {
           "route": "Д54",
           "startPlace": "Мкур",
           "endPlace": "Мкур",
@@ -10270,6 +10693,18 @@
           "lunch": "*"
         },
         {
+          "date": "27-12-2026",
+          "route": "Д54",
+          "startPlace": "Мкур",
+          "endPlace": "Мкур",
+          "startTime": "6:35",
+          "trains": "6640-6693/6694/6693, состав 49м. 6788/6787",
+          "endTime": "18:20",
+          "workHours": "11:45",
+          "nightHours": "0:00",
+          "lunch": "*"
+        },
+        {
           "route": "Д55",
           "startPlace": "Мкур",
           "endPlace": "Мкур",
@@ -10343,6 +10778,18 @@
         },
         {
           "date": "19-12-2026",
+          "route": "Д55",
+          "startPlace": "Мкур",
+          "endPlace": "Мкур",
+          "startTime": "6:25",
+          "trains": "состав 51м 6636-6695- состав 48м 6720/6719-6774/6773",
+          "endTime": "17:25",
+          "workHours": "11:00",
+          "nightHours": "0:00",
+          "lunch": "*"
+        },
+        {
+          "date": "27-12-2026",
           "route": "Д55",
           "startPlace": "Мкур",
           "endPlace": "Мкур",
@@ -10427,6 +10874,18 @@
         },
         {
           "date": "19-12-2026",
+          "route": "Д56",
+          "startPlace": "АП",
+          "endPlace": "Мкур",
+          "startTime": "7:05",
+          "trains": "6678/6677/6678-6713/6714-6799",
+          "endTime": "18:50",
+          "workHours": "11:45",
+          "nightHours": "0:00",
+          "lunch": "*"
+        },
+        {
+          "date": "27-12-2026",
           "route": "Д56",
           "startPlace": "АП",
           "endPlace": "Мкур",
@@ -10513,6 +10972,19 @@
         },
         {
           "date": "19-12-2026",
+          "route": "Д57",
+          "startPlace": "АП",
+          "endPlace": "АП",
+          "startTime": "8:10",
+          "trains": "6732/6731/6732 ОБЕД 6793/6794/6793",
+          "endTime": "21:10",
+          "workHours": "12:00",
+          "nightHours": "0:00",
+          "lunch": "15:30-16:30 **",
+          "lunchPlace": "ФР"
+        },
+        {
+          "date": "27-12-2026",
           "route": "Д57",
           "startPlace": "АП",
           "endPlace": "АП",
@@ -10609,6 +11081,18 @@
           "lunch": "*"
         },
         {
+          "date": "27-12-2026",
+          "route": "Д58",
+          "startPlace": "МК",
+          "endPlace": "К1",
+          "startTime": "11:00",
+          "trains": "состав 3м 6421-6432 сдают по смене, берут состав 4м. 6161/6162",
+          "endTime": "22:00",
+          "workHours": "11:00",
+          "nightHours": "0:00",
+          "lunch": "*"
+        },
+        {
           "route": "Д59",
           "startPlace": "К1",
           "endPlace": "К1",
@@ -10682,6 +11166,18 @@
         },
         {
           "date": "19-12-2026",
+          "route": "Д59",
+          "startPlace": "К1",
+          "endPlace": "К1",
+          "startTime": "6:00",
+          "trains": "Состав 5м. 6105/6106 по ст.М.Киевская сдают по смене,берут состав 24м. 7125- 7130 сдают по смене, берут состав 11м. 6157/6158",
+          "endTime": "18:00",
+          "workHours": "12:00",
+          "nightHours": "0:00",
+          "lunch": "*"
+        },
+        {
+          "date": "27-12-2026",
           "route": "Д59",
           "startPlace": "К1",
           "endPlace": "К1",
@@ -10770,6 +11266,17 @@
           "nightHours": "0:00"
         },
         {
+          "date": "27-12-2026",
+          "route": "Д60",
+          "startPlace": "К1",
+          "endPlace": "К1",
+          "startTime": "8:10",
+          "trains": "Состав 11м. 6107/6108 по ст.М.Киевская сдают по смене, берут состав 10м. 6159/6160",
+          "endTime": "20:10",
+          "workHours": "12:00",
+          "nightHours": "0:00"
+        },
+        {
           "route": "Д62",
           "startPlace": "К1",
           "endPlace": "К1",
@@ -10854,6 +11361,18 @@
           "lunch": "*"
         },
         {
+          "date": "27-12-2026",
+          "route": "Д62",
+          "startPlace": "К1",
+          "endPlace": "К1",
+          "startTime": "7:00",
+          "trains": "6133-6134 по ст.Калуга-1 сдают по смене, готовят состав под п.6137",
+          "endTime": "19:00",
+          "workHours": "12:00",
+          "nightHours": "0:00",
+          "lunch": "*"
+        },
+        {
           "route": "Д63",
           "startPlace": "К1",
           "endPlace": "К1",
@@ -10938,6 +11457,18 @@
           "lunch": "*"
         },
         {
+          "date": "27-12-2026",
+          "route": "Д63",
+          "startPlace": "К1",
+          "endPlace": "К1",
+          "startTime": "11:00",
+          "trains": "6135-6136 по ст.Калуга-1 сдают по смене, берут состав под 6137-6138",
+          "endTime": "23:00",
+          "workHours": "12:00",
+          "nightHours": "1:00",
+          "lunch": "*"
+        },
+        {
           "route": "Д64",
           "startPlace": "К1",
           "endPlace": "К1",
@@ -11022,6 +11553,18 @@
           "lunch": "*"
         },
         {
+          "date": "27-12-2026",
+          "route": "Д64",
+          "startPlace": "К1",
+          "endPlace": "К1",
+          "startTime": "12:40",
+          "trains": "Берут состав от п.6134 под 6275/6276/6275-6278/6277/6278",
+          "endTime": "23:40",
+          "workHours": "11:00",
+          "nightHours": "1:40",
+          "lunch": "*"
+        },
+        {
           "route": "Д65",
           "startPlace": "МК",
           "endPlace": "МК",
@@ -11095,6 +11638,18 @@
         },
         {
           "date": "19-12-2026",
+          "route": "Д65",
+          "startPlace": "МК",
+          "endPlace": "МК",
+          "startTime": "6:00",
+          "trains": "Резерв",
+          "endTime": "16:00",
+          "workHours": "10:00",
+          "nightHours": "0:00",
+          "lunch": "*"
+        },
+        {
+          "date": "27-12-2026",
           "route": "Д65",
           "startPlace": "МК",
           "endPlace": "МК",
@@ -11190,6 +11745,18 @@
           "lunch": "*"
         },
         {
+          "date": "27-12-2026",
+          "route": "Д66",
+          "startPlace": "МК",
+          "endPlace": "МК",
+          "startTime": "8:05",
+          "trains": "Резерв",
+          "endTime": "18:05",
+          "workHours": "10:00",
+          "nightHours": "0:00",
+          "lunch": "*"
+        },
+        {
           "route": "Д67",
           "startPlace": "МК",
           "endPlace": "МК",
@@ -11274,6 +11841,18 @@
           "lunch": "*"
         },
         {
+          "date": "27-12-2026",
+          "route": "Д67",
+          "startPlace": "МК",
+          "endPlace": "МК",
+          "startTime": "9:00",
+          "trains": "Резерв",
+          "endTime": "19:00",
+          "workHours": "10:00",
+          "nightHours": "0:00",
+          "lunch": "*"
+        },
+        {
           "route": "Д98",
           "startPlace": "МК",
           "endPlace": "МК",
@@ -11354,6 +11933,18 @@
           "lunch": "*"
         },
         {
+          "date": "27-12-2026",
+          "route": "Д98",
+          "startPlace": "МК",
+          "endPlace": "МК",
+          "startTime": "10:00",
+          "trains": "Резерв",
+          "endTime": "17:00",
+          "workHours": "7:00",
+          "nightHours": "0:00",
+          "lunch": "*"
+        },
+        {
           "route": "Д99",
           "startPlace": "МК",
           "endPlace": "МК",
@@ -11423,6 +12014,18 @@
         },
         {
           "date": "19-12-2026",
+          "route": "Д99",
+          "startPlace": "МК",
+          "endPlace": "МК",
+          "startTime": "8:15",
+          "trains": "Резерв",
+          "endTime": "18:15",
+          "workHours": "10:00",
+          "nightHours": "0:00",
+          "lunch": "*"
+        },
+        {
+          "date": "27-12-2026",
           "route": "Д99",
           "startPlace": "МК",
           "endPlace": "МК",
@@ -11519,6 +12122,20 @@
         },
         {
           "date": "19-12-2026",
+          "route": "Н1",
+          "startPlace": "МК",
+          "endPlace": "АП",
+          "startTime": "19:40",
+          "trains": "состав 3м. 6447-6460 АП",
+          "endTime": "23:55",
+          "workHours": "4:15",
+          "nightHours": "1:55",
+          "morningRoute": "2У",
+          "lunch": "23:55-3:15 ***",
+          "lunchPlace": "АП"
+        },
+        {
+          "date": "27-12-2026",
           "route": "Н1",
           "startPlace": "МК",
           "endPlace": "АП",
@@ -11630,6 +12247,20 @@
           "lunchPlace": "МК"
         },
         {
+          "date": "27-12-2026",
+          "route": "Н2",
+          "startPlace": "МК",
+          "endPlace": "МК",
+          "startTime": "18:55",
+          "trains": "6445-6486",
+          "endTime": "1:30",
+          "workHours": "6:35",
+          "nightHours": "3:30",
+          "morningRoute": "3У",
+          "lunch": "1:30-3:30 **",
+          "lunchPlace": "МК"
+        },
+        {
           "route": "Н3",
           "startPlace": "АП",
           "endPlace": "НА",
@@ -11728,6 +12359,20 @@
           "lunchPlace": "НА"
         },
         {
+          "date": "27-12-2026",
+          "route": "Н3",
+          "startPlace": "АП",
+          "endPlace": "НА",
+          "startTime": "21:50",
+          "trains": "АП 6460-6457",
+          "endTime": "4:55",
+          "workHours": "7:05",
+          "nightHours": "6:55",
+          "morningRoute": "4У",
+          "lunch": "4:55-4:55 *",
+          "lunchPlace": "НА"
+        },
+        {
           "route": "Н5",
           "startPlace": "АП",
           "endPlace": "МЦ",
@@ -11826,6 +12471,20 @@
           "lunchPlace": "МЦ"
         },
         {
+          "date": "27-12-2026",
+          "route": "Н5",
+          "startPlace": "АП",
+          "endPlace": "МЦ",
+          "startTime": "19:45",
+          "trains": "6307",
+          "endTime": "0:45",
+          "workHours": "5:00",
+          "nightHours": "2:45",
+          "morningRoute": "6У",
+          "lunch": "0:45-2:45 **",
+          "lunchPlace": "МЦ"
+        },
+        {
           "route": "Н6",
           "startPlace": "МК",
           "endPlace": "МЦ",
@@ -11911,6 +12570,20 @@
         },
         {
           "date": "19-12-2026",
+          "route": "Н6",
+          "startPlace": "МК",
+          "endPlace": "МЦ",
+          "startTime": "17:05",
+          "trains": "6305",
+          "endTime": "23:35",
+          "workHours": "6:30",
+          "nightHours": "1:35",
+          "morningRoute": "7У",
+          "lunch": "23:35-1:35 **",
+          "lunchPlace": "МЦ"
+        },
+        {
+          "date": "27-12-2026",
           "route": "Н6",
           "startPlace": "МК",
           "endPlace": "МЦ",
@@ -12009,6 +12682,20 @@
         },
         {
           "date": "19-12-2026",
+          "route": "Н7",
+          "startPlace": "МК",
+          "endPlace": "МК",
+          "startTime": "20:40",
+          "trains": "6449-6462",
+          "endTime": "3:00",
+          "workHours": "6:20",
+          "nightHours": "5:00",
+          "morningRoute": "8У",
+          "lunch": "3:00-4:00 **",
+          "lunchPlace": "МК"
+        },
+        {
+          "date": "27-12-2026",
           "route": "Н7",
           "startPlace": "МК",
           "endPlace": "МК",
@@ -12120,6 +12807,20 @@
           "lunchPlace": "МЦ"
         },
         {
+          "date": "27-12-2026",
+          "route": "Н8",
+          "startPlace": "АП",
+          "endPlace": "МЦ",
+          "startTime": "20:30",
+          "trains": "7793",
+          "endTime": "2:40",
+          "workHours": "6:10",
+          "nightHours": "4:40",
+          "morningRoute": "9У",
+          "lunch": "2:40-4:30 **",
+          "lunchPlace": "МЦ"
+        },
+        {
           "route": "Н9",
           "startPlace": "МК",
           "endPlace": "НА",
@@ -12218,6 +12919,20 @@
           "lunchPlace": "НА"
         },
         {
+          "date": "27-12-2026",
+          "route": "Н9",
+          "startPlace": "МК",
+          "endPlace": "НА",
+          "startTime": "22:00",
+          "trains": "из парка 6459",
+          "endTime": "3:20",
+          "workHours": "5:20",
+          "nightHours": "5:20",
+          "morningRoute": "10У",
+          "lunch": "3:20-3:20 *",
+          "lunchPlace": "НА"
+        },
+        {
           "route": "Н11",
           "startPlace": "МК",
           "endPlace": "К1",
@@ -12233,6 +12948,20 @@
         },
         {
           "date": "20-12-2026",
+          "route": "Н11",
+          "startPlace": "МК",
+          "endPlace": "К1",
+          "startTime": "20:00",
+          "trains": "6163/6164",
+          "endTime": "2:00",
+          "workHours": "6:00",
+          "nightHours": "4:00",
+          "morningRoute": "12У",
+          "lunch": "2:00-4:00 **",
+          "lunchPlace": "К1"
+        },
+        {
+          "date": "27-12-2026",
           "route": "Н11",
           "startPlace": "МК",
           "endPlace": "К1",
@@ -12344,6 +13073,20 @@
           "lunchPlace": "МК"
         },
         {
+          "date": "27-12-2026",
+          "route": "Н12",
+          "startPlace": "МК",
+          "endPlace": "МК",
+          "startTime": "19:40",
+          "trains": "6451-6464",
+          "endTime": "2:00",
+          "workHours": "6:20",
+          "nightHours": "4:00",
+          "morningRoute": "13У",
+          "lunch": "2:00-4:00 **",
+          "lunchPlace": "МК"
+        },
+        {
           "route": "Н13",
           "startPlace": "МК",
           "endPlace": "НА",
@@ -12442,6 +13185,20 @@
           "lunchPlace": "НА"
         },
         {
+          "date": "27-12-2026",
+          "route": "Н13",
+          "startPlace": "МК",
+          "endPlace": "НА",
+          "startTime": "17:50",
+          "trains": "6487-6456-6455",
+          "endTime": "3:30",
+          "workHours": "9:40",
+          "nightHours": "5:30",
+          "morningRoute": "14У",
+          "lunch": "3:30-5:30 **",
+          "lunchPlace": "НА"
+        },
+        {
           "route": "Н14",
           "startPlace": "МК",
           "endPlace": "НП",
@@ -12527,6 +13284,20 @@
         },
         {
           "date": "19-12-2026",
+          "route": "Н14",
+          "startPlace": "МК",
+          "endPlace": "НП",
+          "startTime": "18:10",
+          "trains": "6443-6454-6453 7740-7638",
+          "endTime": "3:15",
+          "workHours": "9:05",
+          "nightHours": "5:15",
+          "morningRoute": "15У",
+          "lunch": "3:15-3:15 *",
+          "lunchPlace": "НП"
+        },
+        {
+          "date": "27-12-2026",
           "route": "Н14",
           "startPlace": "МК",
           "endPlace": "НП",
@@ -12625,6 +13396,20 @@
         },
         {
           "date": "19-12-2026",
+          "route": "Н15",
+          "startPlace": "МК",
+          "endPlace": "МК",
+          "startTime": "17:25",
+          "trains": "Резерв",
+          "endTime": "0:55",
+          "workHours": "7:30",
+          "nightHours": "2:55",
+          "morningRoute": "1У",
+          "lunch": "0:55-2:00 **",
+          "lunchPlace": "МК"
+        },
+        {
+          "date": "27-12-2026",
           "route": "Н15",
           "startPlace": "МК",
           "endPlace": "МК",
@@ -12723,6 +13508,20 @@
         },
         {
           "date": "19-12-2026",
+          "route": "Н17",
+          "startPlace": "МК",
+          "endPlace": "БК",
+          "startTime": "18:35",
+          "trains": "6209",
+          "endTime": "23:00",
+          "workHours": "4:25",
+          "nightHours": "1:00",
+          "morningRoute": "18У",
+          "lunch": "23:00-1:00 **",
+          "lunchPlace": "БК"
+        },
+        {
+          "date": "27-12-2026",
           "route": "Н17",
           "startPlace": "МК",
           "endPlace": "БК",
@@ -12834,6 +13633,20 @@
           "lunchPlace": "МК"
         },
         {
+          "date": "27-12-2026",
+          "route": "Н18",
+          "startPlace": "МК",
+          "endPlace": "МК",
+          "startTime": "19:10",
+          "trains": "6211-6212",
+          "endTime": "1:00",
+          "workHours": "5:50",
+          "nightHours": "3:00",
+          "morningRoute": "17У",
+          "lunch": "1:00-3:00 **",
+          "lunchPlace": "МК"
+        },
+        {
           "route": "Н19",
           "startPlace": "МК",
           "endPlace": "К1",
@@ -12919,6 +13732,20 @@
         },
         {
           "date": "19-12-2026",
+          "route": "Н19",
+          "startPlace": "МК",
+          "endPlace": "К1",
+          "startTime": "18:40",
+          "trains": "7009/7010",
+          "endTime": "0:40",
+          "workHours": "6:00",
+          "nightHours": "2:40",
+          "morningRoute": "20У",
+          "lunch": "0:40-2:40 **",
+          "lunchPlace": "К1"
+        },
+        {
+          "date": "27-12-2026",
           "route": "Н19",
           "startPlace": "МК",
           "endPlace": "К1",
@@ -13030,6 +13857,20 @@
           "lunchPlace": "К1"
         },
         {
+          "date": "27-12-2026",
+          "route": "Н20",
+          "startPlace": "МК",
+          "endPlace": "К1",
+          "startTime": "17:30",
+          "trains": "7007/7008",
+          "endTime": "23:30",
+          "workHours": "6:00",
+          "nightHours": "1:30",
+          "morningRoute": "21У",
+          "lunch": "23:30-1:30 **",
+          "lunchPlace": "К1"
+        },
+        {
           "route": "Н21",
           "startPlace": "МК",
           "endPlace": "АП",
@@ -13126,6 +13967,20 @@
           "morningRoute": "19У",
           "lunch": "2:00-4:00 **",
           "lunchPlace": "К1"
+        },
+        {
+          "date": "27-12-2026",
+          "route": "Н21",
+          "startPlace": "МК",
+          "endPlace": "АП",
+          "startTime": "15:30",
+          "trains": "7005/7006-7023/7024 7655",
+          "endTime": "1:00",
+          "workHours": "9:30",
+          "nightHours": "3:00",
+          "morningRoute": "19У",
+          "lunch": "1:00-1:00 *",
+          "lunchPlace": "АП"
         },
         {
           "route": "Н22",
@@ -13226,6 +14081,20 @@
           "lunchPlace": "АП"
         },
         {
+          "date": "27-12-2026",
+          "route": "Н22",
+          "startPlace": "МК",
+          "endPlace": "МЦ",
+          "startTime": "19:35",
+          "trains": "7191",
+          "endTime": "1:50",
+          "workHours": "6:15",
+          "nightHours": "3:50",
+          "morningRoute": "22У",
+          "lunch": "1:50-2:50 **",
+          "lunchPlace": "МЦ"
+        },
+        {
           "route": "Н23",
           "startPlace": "МК",
           "endPlace": "АЭ",
@@ -13311,6 +14180,20 @@
         },
         {
           "date": "19-12-2026",
+          "route": "Н23",
+          "startPlace": "МК",
+          "endPlace": "АЭ",
+          "startTime": "18:20",
+          "trains": "7153-7158-7161-7166-7169",
+          "endTime": "3:00",
+          "workHours": "8:40",
+          "nightHours": "5:00",
+          "morningRoute": "24У",
+          "lunch": "3:00-5:00 **",
+          "lunchPlace": "АЭ"
+        },
+        {
+          "date": "27-12-2026",
           "route": "Н23",
           "startPlace": "МК",
           "endPlace": "АЭ",
@@ -13422,6 +14305,20 @@
           "lunchPlace": "АП"
         },
         {
+          "date": "27-12-2026",
+          "route": "Н24",
+          "startPlace": "МК",
+          "endPlace": "АП",
+          "startTime": "19:20",
+          "trains": "7157-7162-7165-7170 7709",
+          "endTime": "3:00",
+          "workHours": "7:40",
+          "nightHours": "5:00",
+          "morningRoute": "25У",
+          "lunch": "3:00-3:00 *",
+          "lunchPlace": "АП"
+        },
+        {
           "route": "Н25",
           "startPlace": "АП",
           "endPlace": "АЭ",
@@ -13507,6 +14404,20 @@
         },
         {
           "date": "19-12-2026",
+          "route": "Н25",
+          "startPlace": "АП",
+          "endPlace": "АЭ",
+          "startTime": "19:20",
+          "trains": "7672 7707",
+          "endTime": "2:00",
+          "workHours": "6:40",
+          "nightHours": "4:00",
+          "morningRoute": "23У",
+          "lunch": "2:00-4:00 **",
+          "lunchPlace": "АЭ"
+        },
+        {
+          "date": "27-12-2026",
           "route": "Н25",
           "startPlace": "АП",
           "endPlace": "АЭ",
@@ -13618,6 +14529,20 @@
           "lunchPlace": "К1"
         },
         {
+          "date": "27-12-2026",
+          "route": "Н40",
+          "startPlace": "К1",
+          "endPlace": "К1",
+          "startTime": "21:00",
+          "trains": "Резерв",
+          "endTime": "2:00",
+          "workHours": "5:00",
+          "nightHours": "4:00",
+          "morningRoute": "40У",
+          "lunch": "2:00-2:00 *",
+          "lunchPlace": "К1"
+        },
+        {
           "route": "Н42",
           "startPlace": "Мкур",
           "endPlace": "Мкур",
@@ -13703,6 +14628,20 @@
         },
         {
           "date": "19-12-2026",
+          "route": "Н42",
+          "startPlace": "Мкур",
+          "endPlace": "Мкур",
+          "startTime": "17:30",
+          "trains": "Резерв",
+          "endTime": "1:00",
+          "workHours": "7:30",
+          "nightHours": "3:00",
+          "morningRoute": "43У",
+          "lunch": "1:00-2:00 **",
+          "lunchPlace": "Мкур"
+        },
+        {
+          "date": "27-12-2026",
           "route": "Н42",
           "startPlace": "Мкур",
           "endPlace": "Мкур",
@@ -13814,6 +14753,20 @@
           "lunchPlace": "СЛ"
         },
         {
+          "date": "27-12-2026",
+          "route": "Н43",
+          "startPlace": "Мкур",
+          "endPlace": "СЛ",
+          "startTime": "18:45",
+          "trains": "6808/6807-6864/6863/6864-6847/6848/6847/7729",
+          "endTime": "2:40",
+          "workHours": "7:55",
+          "nightHours": "4:40",
+          "morningRoute": "44У",
+          "lunch": "2:40-4:15 **",
+          "lunchPlace": "СЛ"
+        },
+        {
           "route": "Н44",
           "startPlace": "Мкур",
           "endPlace": "СЛ",
@@ -13899,6 +14852,20 @@
         },
         {
           "date": "19-12-2026",
+          "route": "Н44",
+          "startPlace": "Мкур",
+          "endPlace": "СЛ",
+          "startTime": "19:00",
+          "trains": "6860-6871/6872/6871/7779",
+          "endTime": "1:30",
+          "workHours": "6:30",
+          "nightHours": "3:30",
+          "morningRoute": "45У",
+          "lunch": "1:30-3:00 **",
+          "lunchPlace": "СЛ"
+        },
+        {
+          "date": "27-12-2026",
           "route": "Н44",
           "startPlace": "Мкур",
           "endPlace": "СЛ",
@@ -14010,6 +14977,20 @@
           "lunchPlace": "АП"
         },
         {
+          "date": "27-12-2026",
+          "route": "Н45",
+          "startPlace": "Мкур",
+          "endPlace": "АП",
+          "startTime": "17:45",
+          "trains": "состав 56м 6800-6827/6828/6827",
+          "endTime": "23:15",
+          "workHours": "5:30",
+          "nightHours": "1:15",
+          "morningRoute": "46У",
+          "lunch": "23:15-3:15 ***",
+          "lunchPlace": "АП"
+        },
+        {
           "route": "Н46",
           "startPlace": "Мкур",
           "endPlace": "СЛ",
@@ -14095,6 +15076,20 @@
         },
         {
           "date": "19-12-2026",
+          "route": "Н46",
+          "startPlace": "Мкур",
+          "endPlace": "СЛ",
+          "startTime": "17:50",
+          "trains": "пасс в НИ 6822-6841/6842/6841/7731",
+          "endTime": "2:00",
+          "workHours": "8:10",
+          "nightHours": "4:00",
+          "morningRoute": "47У",
+          "lunch": "2:00-3:35 **",
+          "lunchPlace": "СЛ"
+        },
+        {
+          "date": "27-12-2026",
           "route": "Н46",
           "startPlace": "Мкур",
           "endPlace": "СЛ",
@@ -14193,6 +15188,20 @@
         },
         {
           "date": "19-12-2026",
+          "route": "Н47",
+          "startPlace": "Мкур",
+          "endPlace": "НИ",
+          "startTime": "18:05",
+          "trains": "6810-6037",
+          "endTime": "0:20",
+          "workHours": "6:15",
+          "nightHours": "2:20",
+          "morningRoute": "48У",
+          "lunch": "0:20-2:05 **",
+          "lunchPlace": "НИ"
+        },
+        {
+          "date": "27-12-2026",
           "route": "Н47",
           "startPlace": "Мкур",
           "endPlace": "НИ",
@@ -14304,6 +15313,20 @@
           "lunchPlace": "АП"
         },
         {
+          "date": "27-12-2026",
+          "route": "Н48",
+          "startPlace": "Мкур",
+          "endPlace": "АП",
+          "startTime": "19:25",
+          "trains": "6828-6855/6856/6855 в депо",
+          "endTime": "2:45",
+          "workHours": "7:20",
+          "nightHours": "4:45",
+          "morningRoute": "49У",
+          "lunch": "2:45-4:45 **",
+          "lunchPlace": "АП"
+        },
+        {
           "route": "Н49",
           "startPlace": "Мкур",
           "endPlace": "СЛ",
@@ -14389,6 +15412,20 @@
         },
         {
           "date": "19-12-2026",
+          "route": "Н49",
+          "startPlace": "Мкур",
+          "endPlace": "СЛ",
+          "startTime": "17:15",
+          "trains": "6788-6835/6836/6835/7727",
+          "endTime": "0:30",
+          "workHours": "7:15",
+          "nightHours": "2:30",
+          "morningRoute": "50У",
+          "lunch": "0:30-2:00 **",
+          "lunchPlace": "СЛ"
+        },
+        {
+          "date": "27-12-2026",
           "route": "Н49",
           "startPlace": "Мкур",
           "endPlace": "СЛ",
@@ -14500,6 +15537,20 @@
           "lunchPlace": "КЛ"
         },
         {
+          "date": "27-12-2026",
+          "route": "Н50",
+          "startPlace": "Мкур",
+          "endPlace": "КЛ",
+          "startTime": "18:25",
+          "trains": "6798/6797-6852/7677",
+          "endTime": "1:00",
+          "workHours": "6:35",
+          "nightHours": "3:00",
+          "morningRoute": "51У",
+          "lunch": "1:00-2:05 **",
+          "lunchPlace": "КЛ"
+        },
+        {
           "route": "Н51",
           "startPlace": "Мкур",
           "endPlace": "НИ",
@@ -14585,6 +15636,20 @@
         },
         {
           "date": "19-12-2026",
+          "route": "Н51",
+          "startPlace": "Мкур",
+          "endPlace": "НИ",
+          "startTime": "20:45",
+          "trains": "6844-6863",
+          "endTime": "3:00",
+          "workHours": "6:15",
+          "nightHours": "5:00",
+          "morningRoute": "52У",
+          "lunch": "3:00-4:00 **",
+          "lunchPlace": "НИ"
+        },
+        {
+          "date": "27-12-2026",
           "route": "Н51",
           "startPlace": "Мкур",
           "endPlace": "НИ",
@@ -14696,6 +15761,20 @@
           "lunchPlace": "ФР"
         },
         {
+          "date": "27-12-2026",
+          "route": "Н52",
+          "startPlace": "Мкур",
+          "endPlace": "ФР",
+          "startTime": "20:50",
+          "trains": "6832/6831-6878/6877/6878",
+          "endTime": "3:30",
+          "workHours": "6:40",
+          "nightHours": "5:30",
+          "morningRoute": "53У",
+          "lunch": "3:30-4:30 **",
+          "lunchPlace": "ФР"
+        },
+        {
           "route": "Н53",
           "startPlace": "АП",
           "endPlace": "СЛ",
@@ -14794,6 +15873,20 @@
           "lunchPlace": "СЛ"
         },
         {
+          "date": "27-12-2026",
+          "route": "Н53",
+          "startPlace": "АП",
+          "endPlace": "СЛ",
+          "startTime": "19:10",
+          "trains": "7674",
+          "endTime": "2:25",
+          "workHours": "7:15",
+          "nightHours": "4:25",
+          "morningRoute": "54У",
+          "lunch": "2:25-3:25 **",
+          "lunchPlace": "СЛ"
+        },
+        {
           "route": "Н54",
           "startPlace": "Мкур",
           "endPlace": "НИ",
@@ -14879,6 +15972,20 @@
         },
         {
           "date": "19-12-2026",
+          "route": "Н54",
+          "startPlace": "Мкур",
+          "endPlace": "НИ",
+          "startTime": "20:05",
+          "trains": "6840-6035",
+          "endTime": "1:00",
+          "workHours": "4:55",
+          "nightHours": "3:00",
+          "morningRoute": "55У",
+          "lunch": "1:00-2:00 **",
+          "lunchPlace": "НИ"
+        },
+        {
+          "date": "27-12-2026",
           "route": "Н54",
           "startPlace": "Мкур",
           "endPlace": "НИ",
@@ -14977,6 +16084,20 @@
         },
         {
           "date": "19-12-2026",
+          "route": "Н55",
+          "startPlace": "Мкур",
+          "endPlace": "ХР",
+          "startTime": "18:40",
+          "trains": "6818-7635",
+          "endTime": "0:55",
+          "workHours": "6:15",
+          "nightHours": "2:55",
+          "morningRoute": "56У",
+          "lunch": "0:55-2:55 **",
+          "lunchPlace": "ХР"
+        },
+        {
+          "date": "27-12-2026",
           "route": "Н55",
           "startPlace": "Мкур",
           "endPlace": "ХР",
@@ -15075,6 +16196,20 @@
         },
         {
           "date": "19-12-2026",
+          "route": "Н56",
+          "startPlace": "АП",
+          "endPlace": "ПО",
+          "startTime": "21:50",
+          "trains": "6890",
+          "endTime": "3:00",
+          "workHours": "5:10",
+          "nightHours": "5:00",
+          "morningRoute": "57У",
+          "lunch": "3:00-3:00 *",
+          "lunchPlace": "ПО"
+        },
+        {
+          "date": "27-12-2026",
           "route": "Н56",
           "startPlace": "АП",
           "endPlace": "ПО",
@@ -15173,6 +16308,20 @@
         },
         {
           "date": "19-12-2026",
+          "route": "Н57",
+          "startPlace": "АП",
+          "endPlace": "СЛ",
+          "startTime": "18:45",
+          "trains": "(6793 в депо)-7798",
+          "endTime": "3:10",
+          "workHours": "8:25",
+          "nightHours": "5:10",
+          "morningRoute": "42У",
+          "lunch": "3:10-5:00 **",
+          "lunchPlace": "СЛ"
+        },
+        {
+          "date": "27-12-2026",
           "route": "Н57",
           "startPlace": "АП",
           "endPlace": "СЛ",
@@ -15271,6 +16420,20 @@
         },
         {
           "date": "19-12-2026",
+          "route": "Н58",
+          "startPlace": "К1",
+          "endPlace": "К1",
+          "startTime": "20:30",
+          "trains": "Берут состав от п.6161",
+          "endTime": "0:30",
+          "workHours": "4:00",
+          "nightHours": "2:30",
+          "morningRoute": "59У",
+          "lunch": "0:30-0:30 *",
+          "lunchPlace": "К1"
+        },
+        {
+          "date": "27-12-2026",
           "route": "Н58",
           "startPlace": "К1",
           "endPlace": "К1",
@@ -15382,6 +16545,20 @@
           "lunchPlace": "МК"
         },
         {
+          "date": "27-12-2026",
+          "route": "Н59",
+          "startPlace": "К1",
+          "endPlace": "МК",
+          "startTime": "19:00",
+          "trains": "Состав 10м. 6117/6118",
+          "endTime": "1:30",
+          "workHours": "6:30",
+          "nightHours": "3:30",
+          "morningRoute": "60У",
+          "lunch": "1:30-3:30 **",
+          "lunchPlace": "МК"
+        },
+        {
           "route": "Н60",
           "startPlace": "К1",
           "endPlace": "НП",
@@ -15480,6 +16657,20 @@
           "lunchPlace": "НП"
         },
         {
+          "date": "27-12-2026",
+          "route": "Н60",
+          "startPlace": "К1",
+          "endPlace": "НП",
+          "startTime": "17:00",
+          "trains": "Состав 11м. 6113/6114 по ст.М.Киевская состав сдают по смене, пасс. До ст.Новопеределкино",
+          "endTime": "1:00",
+          "workHours": "8:00",
+          "nightHours": "3:00",
+          "morningRoute": "58У",
+          "lunch": "1:00-1:00 *",
+          "lunchPlace": "НП"
+        },
+        {
           "route": "Н62",
           "startPlace": "К1",
           "endPlace": "СХ",
@@ -15565,6 +16756,20 @@
         },
         {
           "date": "19-12-2026",
+          "route": "Н62",
+          "startPlace": "К1",
+          "endPlace": "СХ",
+          "startTime": "22:00",
+          "trains": "6139",
+          "endTime": "3:00",
+          "workHours": "5:00",
+          "nightHours": "5:00",
+          "morningRoute": "63У",
+          "lunch": "3:00-3:00 *",
+          "lunchPlace": "СХ"
+        },
+        {
+          "date": "27-12-2026",
           "route": "Н62",
           "startPlace": "К1",
           "endPlace": "СХ",
@@ -15676,6 +16881,20 @@
           "lunchPlace": "АП"
         },
         {
+          "date": "27-12-2026",
+          "route": "Н63",
+          "startPlace": "К1",
+          "endPlace": "АП",
+          "startTime": "17:05",
+          "trains": "Берут состав от п.6136 под 6115/6116 АП сдают по смене",
+          "endTime": "23:05",
+          "workHours": "6:00",
+          "nightHours": "1:05",
+          "morningRoute": "64У",
+          "lunch": "23:05-3:05 ***",
+          "lunchPlace": "АП"
+        },
+        {
           "route": "Н64",
           "startPlace": "К1",
           "endPlace": "К1",
@@ -15774,6 +16993,20 @@
           "lunchPlace": "К1"
         },
         {
+          "date": "27-12-2026",
+          "route": "Н64",
+          "startPlace": "К1",
+          "endPlace": "К1",
+          "startTime": "22:30",
+          "trains": "Берут состав от п.6277",
+          "endTime": "2:15",
+          "workHours": "3:45",
+          "nightHours": "3:45",
+          "morningRoute": "62У",
+          "lunch": "2:15-3:45 **",
+          "lunchPlace": "К1"
+        },
+        {
           "route": "Н65",
           "startPlace": "МК",
           "endPlace": "МК",
@@ -15872,6 +17105,20 @@
           "lunchPlace": "МК"
         },
         {
+          "date": "27-12-2026",
+          "route": "Н65",
+          "startPlace": "МК",
+          "endPlace": "МК",
+          "startTime": "17:00",
+          "trains": "Резерв",
+          "endTime": "2:00",
+          "workHours": "9:00",
+          "nightHours": "4:00",
+          "morningRoute": "66У",
+          "lunch": "2:00-2:00 *",
+          "lunchPlace": "МК"
+        },
+        {
           "route": "Н66",
           "startPlace": "МК",
           "endPlace": "МК",
@@ -15957,6 +17204,20 @@
         },
         {
           "date": "19-12-2026",
+          "route": "Н66",
+          "startPlace": "МК",
+          "endPlace": "МК",
+          "startTime": "18:00",
+          "trains": "Резерв",
+          "endTime": "2:00",
+          "workHours": "8:00",
+          "nightHours": "4:00",
+          "morningRoute": "67У",
+          "lunch": "2:00-2:00 *",
+          "lunchPlace": "МК"
+        },
+        {
+          "date": "27-12-2026",
           "route": "Н66",
           "startPlace": "МК",
           "endPlace": "МК",
@@ -16068,6 +17329,20 @@
           "lunchPlace": "МК"
         },
         {
+          "date": "27-12-2026",
+          "route": "Н67",
+          "startPlace": "МК",
+          "endPlace": "МК",
+          "startTime": "20:00",
+          "trains": "Резерв",
+          "endTime": "2:00",
+          "workHours": "6:00",
+          "nightHours": "4:00",
+          "morningRoute": "65У",
+          "lunch": "2:00-2:00 *",
+          "lunchPlace": "МК"
+        },
+        {
           "route": "Н98",
           "startPlace": "МК",
           "endPlace": "МК",
@@ -16166,6 +17441,20 @@
           "lunchPlace": "МК"
         },
         {
+          "date": "27-12-2026",
+          "route": "Н98",
+          "startPlace": "МК",
+          "endPlace": "МК",
+          "startTime": "19:00",
+          "trains": "Резерв",
+          "endTime": "2:00",
+          "workHours": "7:00",
+          "nightHours": "4:00",
+          "morningRoute": "98У",
+          "lunch": "2:00-2:00 *",
+          "lunchPlace": "МК"
+        },
+        {
           "route": "Н99",
           "startPlace": "МК",
           "endPlace": "МК",
@@ -16251,6 +17540,20 @@
         },
         {
           "date": "19-12-2026",
+          "route": "Н99",
+          "startPlace": "МК",
+          "endPlace": "МК",
+          "startTime": "20:05",
+          "trains": "Резерв",
+          "endTime": "2:00",
+          "workHours": "5:55",
+          "nightHours": "4:00",
+          "morningRoute": "99У",
+          "lunch": "2:00-2:00 *",
+          "lunchPlace": "МК"
+        },
+        {
+          "date": "27-12-2026",
           "route": "Н99",
           "startPlace": "МК",
           "endPlace": "МК",
@@ -16331,6 +17634,17 @@
         },
         {
           "date": "19-12-2026",
+          "route": "1У",
+          "startPlace": "МК",
+          "endPlace": "МК",
+          "startTime": "2:00",
+          "trains": "Резерв",
+          "endTime": "6:30",
+          "workHours": "4:30",
+          "nightHours": "4:00"
+        },
+        {
+          "date": "27-12-2026",
           "route": "1У",
           "startPlace": "МК",
           "endPlace": "МК",
@@ -16408,6 +17722,17 @@
         },
         {
           "date": "19-12-2026",
+          "route": "2У",
+          "startPlace": "АП",
+          "endPlace": "МК",
+          "startTime": "3:15",
+          "trains": "7743 6416",
+          "endTime": "10:15",
+          "workHours": "7:00",
+          "nightHours": "2:45"
+        },
+        {
+          "date": "27-12-2026",
           "route": "2У",
           "startPlace": "АП",
           "endPlace": "МК",
@@ -16485,6 +17810,17 @@
         },
         {
           "date": "19-12-2026",
+          "route": "3У",
+          "startPlace": "МК",
+          "endPlace": "МК",
+          "startTime": "3:30",
+          "trains": "6403-6412",
+          "endTime": "8:55",
+          "workHours": "5:25",
+          "nightHours": "2:30"
+        },
+        {
+          "date": "27-12-2026",
           "route": "3У",
           "startPlace": "МК",
           "endPlace": "МК",
@@ -16562,6 +17898,17 @@
         },
         {
           "date": "19-12-2026",
+          "route": "4У",
+          "startPlace": "НА",
+          "endPlace": "МК",
+          "startTime": "4:55",
+          "trains": "6404",
+          "endTime": "7:20",
+          "workHours": "2:25",
+          "nightHours": "1:05"
+        },
+        {
+          "date": "27-12-2026",
           "route": "4У",
           "startPlace": "НА",
           "endPlace": "МК",
@@ -16639,6 +17986,17 @@
         },
         {
           "date": "19-12-2026",
+          "route": "6У",
+          "startPlace": "МЦ",
+          "endPlace": "МК",
+          "startTime": "2:45",
+          "trains": "6304",
+          "endTime": "9:45",
+          "workHours": "7:00",
+          "nightHours": "3:15"
+        },
+        {
+          "date": "27-12-2026",
           "route": "6У",
           "startPlace": "МЦ",
           "endPlace": "МК",
@@ -16716,6 +18074,17 @@
         },
         {
           "date": "19-12-2026",
+          "route": "7У",
+          "startPlace": "МЦ",
+          "endPlace": "МК",
+          "startTime": "1:35",
+          "trains": "6302",
+          "endTime": "7:05",
+          "workHours": "5:30",
+          "nightHours": "4:25"
+        },
+        {
+          "date": "27-12-2026",
           "route": "7У",
           "startPlace": "МЦ",
           "endPlace": "МК",
@@ -16793,6 +18162,17 @@
         },
         {
           "date": "19-12-2026",
+          "route": "8У",
+          "startPlace": "МК",
+          "endPlace": "МК",
+          "startTime": "4:00",
+          "trains": "6401-6410, готовят под 6283",
+          "endTime": "9:10",
+          "workHours": "5:10",
+          "nightHours": "2:00"
+        },
+        {
+          "date": "27-12-2026",
           "route": "8У",
           "startPlace": "МК",
           "endPlace": "МК",
@@ -16880,6 +18260,17 @@
           "nightHours": "1:30"
         },
         {
+          "date": "27-12-2026",
+          "route": "9У",
+          "startPlace": "МЦ",
+          "endPlace": "АП",
+          "startTime": "4:30",
+          "trains": "6332 по ст.М.Киевская сдают по смене, берут состав 22м. 7883 в депо",
+          "endTime": "10:20",
+          "workHours": "5:50",
+          "nightHours": "1:30"
+        },
+        {
           "route": "10У",
           "startPlace": "НА",
           "endPlace": "МК",
@@ -16957,6 +18348,17 @@
           "nightHours": "2:40"
         },
         {
+          "date": "27-12-2026",
+          "route": "10У",
+          "startPlace": "НА",
+          "endPlace": "МК",
+          "startTime": "3:20",
+          "trains": "6402",
+          "endTime": "8:00",
+          "workHours": "4:40",
+          "nightHours": "2:40"
+        },
+        {
           "route": "12У",
           "startPlace": "К1",
           "endPlace": "МК",
@@ -16969,6 +18371,17 @@
         },
         {
           "date": "20-12-2026",
+          "route": "12У",
+          "startPlace": "К1",
+          "endPlace": "МК",
+          "startTime": "4:00",
+          "trains": "состав 20м. 7017/7018",
+          "endTime": "10:00",
+          "workHours": "6:00",
+          "nightHours": "2:00"
+        },
+        {
+          "date": "27-12-2026",
           "route": "12У",
           "startPlace": "К1",
           "endPlace": "МК",
@@ -17046,6 +18459,17 @@
         },
         {
           "date": "19-12-2026",
+          "route": "13У",
+          "startPlace": "МК",
+          "endPlace": "МК",
+          "startTime": "4:00",
+          "trains": "6405-6414",
+          "endTime": "9:40",
+          "workHours": "5:40",
+          "nightHours": "2:00"
+        },
+        {
+          "date": "27-12-2026",
           "route": "13У",
           "startPlace": "МК",
           "endPlace": "МК",
@@ -17123,6 +18547,17 @@
         },
         {
           "date": "19-12-2026",
+          "route": "14У",
+          "startPlace": "НА",
+          "endPlace": "МК",
+          "startTime": "5:30",
+          "trains": "6408",
+          "endTime": "7:50",
+          "workHours": "2:20",
+          "nightHours": "0:30"
+        },
+        {
+          "date": "27-12-2026",
           "route": "14У",
           "startPlace": "НА",
           "endPlace": "МК",
@@ -17200,6 +18635,17 @@
         },
         {
           "date": "19-12-2026",
+          "route": "15У",
+          "startPlace": "НП",
+          "endPlace": "МК",
+          "startTime": "3:15",
+          "trains": "По ст.Новопеределкино состав сдают по смене под п.6910, пасс. до ст.М.Киевская",
+          "endTime": "6:10",
+          "workHours": "2:55",
+          "nightHours": "2:45"
+        },
+        {
+          "date": "27-12-2026",
           "route": "15У",
           "startPlace": "НП",
           "endPlace": "МК",
@@ -17287,6 +18733,17 @@
           "nightHours": "4:00"
         },
         {
+          "date": "27-12-2026",
+          "route": "17У",
+          "startPlace": "МК",
+          "endPlace": "АП",
+          "startTime": "3:00",
+          "trains": "7671 6202-7885",
+          "endTime": "9:10",
+          "workHours": "6:10",
+          "nightHours": "3:00"
+        },
+        {
           "route": "18У",
           "startPlace": "БК",
           "endPlace": "МК",
@@ -17354,6 +18811,17 @@
         },
         {
           "date": "19-12-2026",
+          "route": "18У",
+          "startPlace": "БК",
+          "endPlace": "МК",
+          "startTime": "1:00",
+          "trains": "7801-7802 6204",
+          "endTime": "8:35",
+          "workHours": "7:35",
+          "nightHours": "5:00"
+        },
+        {
+          "date": "27-12-2026",
           "route": "18У",
           "startPlace": "БК",
           "endPlace": "МК",
@@ -17441,6 +18909,17 @@
           "nightHours": "2:00"
         },
         {
+          "date": "27-12-2026",
+          "route": "19У",
+          "startPlace": "АП",
+          "endPlace": "АП",
+          "startTime": "1:00",
+          "trains": "В распоряжении ТЧД",
+          "endTime": "3:30",
+          "workHours": "2:30",
+          "nightHours": "2:30"
+        },
+        {
           "route": "20У",
           "startPlace": "К1",
           "endPlace": "МК",
@@ -17508,6 +18987,17 @@
         },
         {
           "date": "19-12-2026",
+          "route": "20У",
+          "startPlace": "К1",
+          "endPlace": "МК",
+          "startTime": "2:40",
+          "trains": "состав 12м. 6103/6104",
+          "endTime": "8:40",
+          "workHours": "6:00",
+          "nightHours": "3:20"
+        },
+        {
+          "date": "27-12-2026",
           "route": "20У",
           "startPlace": "К1",
           "endPlace": "МК",
@@ -17595,6 +19085,17 @@
           "nightHours": "4:30"
         },
         {
+          "date": "27-12-2026",
+          "route": "21У",
+          "startPlace": "К1",
+          "endPlace": "МК",
+          "startTime": "1:30",
+          "trains": "7015/7016",
+          "endTime": "7:30",
+          "workHours": "6:00",
+          "nightHours": "4:30"
+        },
+        {
           "route": "22У",
           "startPlace": "МЦ",
           "endPlace": "МК",
@@ -17672,6 +19173,17 @@
           "nightHours": "3:10"
         },
         {
+          "date": "27-12-2026",
+          "route": "22У",
+          "startPlace": "МЦ",
+          "endPlace": "МК",
+          "startTime": "2:50",
+          "trains": "7192",
+          "endTime": "8:30",
+          "workHours": "5:40",
+          "nightHours": "3:10"
+        },
+        {
           "route": "23У",
           "startPlace": "АЭ",
           "endPlace": "МК",
@@ -17749,6 +19261,17 @@
           "nightHours": "2:00"
         },
         {
+          "date": "27-12-2026",
+          "route": "23У",
+          "startPlace": "АЭ",
+          "endPlace": "МК",
+          "startTime": "4:00",
+          "trains": "7102-7105-7110",
+          "endTime": "9:20",
+          "workHours": "5:20",
+          "nightHours": "2:00"
+        },
+        {
           "route": "24У",
           "startPlace": "АЭ",
           "endPlace": "МК",
@@ -17816,6 +19339,17 @@
         },
         {
           "date": "19-12-2026",
+          "route": "24У",
+          "startPlace": "АЭ",
+          "endPlace": "МК",
+          "startTime": "5:00",
+          "trains": "7106",
+          "endTime": "8:20",
+          "workHours": "3:20",
+          "nightHours": "1:00"
+        },
+        {
+          "date": "27-12-2026",
           "route": "24У",
           "startPlace": "АЭ",
           "endPlace": "МК",
@@ -17893,6 +19427,17 @@
         },
         {
           "date": "19-12-2026",
+          "route": "25У",
+          "startPlace": "АП",
+          "endPlace": "АП",
+          "startTime": "3:00",
+          "trains": "В распоряжении ТЧД",
+          "endTime": "7:20",
+          "workHours": "4:20",
+          "nightHours": "3:00"
+        },
+        {
+          "date": "27-12-2026",
           "route": "25У",
           "startPlace": "АП",
           "endPlace": "АП",
@@ -17970,6 +19515,17 @@
         },
         {
           "date": "19-12-2026",
+          "route": "40У",
+          "startPlace": "К1",
+          "endPlace": "К1",
+          "startTime": "2:00",
+          "trains": "Резерв",
+          "endTime": "9:00",
+          "workHours": "7:00",
+          "nightHours": "4:00"
+        },
+        {
+          "date": "27-12-2026",
           "route": "40У",
           "startPlace": "К1",
           "endPlace": "К1",
@@ -18057,6 +19613,17 @@
           "nightHours": "1:00"
         },
         {
+          "date": "27-12-2026",
+          "route": "42У",
+          "startPlace": "СЛ",
+          "endPlace": "Мкур",
+          "startTime": "5:00",
+          "trains": "состав 46м. 7794/6652/6651",
+          "endTime": "8:35",
+          "workHours": "3:35",
+          "nightHours": "1:00"
+        },
+        {
           "route": "43У",
           "startPlace": "Мкур",
           "endPlace": "Мкур",
@@ -18134,6 +19701,17 @@
           "nightHours": "4:00"
         },
         {
+          "date": "27-12-2026",
+          "route": "43У",
+          "startPlace": "Мкур",
+          "endPlace": "Мкур",
+          "startTime": "2:00",
+          "trains": "Резерв",
+          "endTime": "6:30",
+          "workHours": "4:30",
+          "nightHours": "4:00"
+        },
+        {
           "route": "44У",
           "startPlace": "СЛ",
           "endPlace": "Мкур",
@@ -18201,6 +19779,17 @@
         },
         {
           "date": "19-12-2026",
+          "route": "44У",
+          "startPlace": "СЛ",
+          "endPlace": "Мкур",
+          "startTime": "4:15",
+          "trains": "7769-6646/6645",
+          "endTime": "8:20",
+          "workHours": "4:05",
+          "nightHours": "1:45"
+        },
+        {
+          "date": "27-12-2026",
           "route": "44У",
           "startPlace": "СЛ",
           "endPlace": "Мкур",
@@ -18278,6 +19867,17 @@
         },
         {
           "date": "19-12-2026",
+          "route": "45У",
+          "startPlace": "СЛ",
+          "endPlace": "Мкур",
+          "startTime": "3:00",
+          "trains": "состав 50м. 7771-6650/6649",
+          "endTime": "8:30",
+          "workHours": "5:30",
+          "nightHours": "3:00"
+        },
+        {
+          "date": "27-12-2026",
           "route": "45У",
           "startPlace": "СЛ",
           "endPlace": "Мкур",
@@ -18355,6 +19955,17 @@
         },
         {
           "date": "19-12-2026",
+          "route": "46У",
+          "startPlace": "АП",
+          "endPlace": "Мкур",
+          "startTime": "3:15",
+          "trains": "готовит и выдает состав под п №6630, состав 45м 6644/6643/6644-6667",
+          "endTime": "9:45",
+          "workHours": "6:30",
+          "nightHours": "2:45"
+        },
+        {
+          "date": "27-12-2026",
           "route": "46У",
           "startPlace": "АП",
           "endPlace": "Мкур",
@@ -18432,6 +20043,17 @@
         },
         {
           "date": "19-12-2026",
+          "route": "47У",
+          "startPlace": "СЛ",
+          "endPlace": "АП",
+          "startTime": "3:35",
+          "trains": "7797",
+          "endTime": "7:25",
+          "workHours": "3:50",
+          "nightHours": "2:25"
+        },
+        {
+          "date": "27-12-2026",
           "route": "47У",
           "startPlace": "СЛ",
           "endPlace": "АП",
@@ -18509,6 +20131,17 @@
         },
         {
           "date": "19-12-2026",
+          "route": "48У",
+          "startPlace": "НИ",
+          "endPlace": "Мкур",
+          "startTime": "2:05",
+          "trains": "7656-6635",
+          "endTime": "7:50",
+          "workHours": "5:45",
+          "nightHours": "3:55"
+        },
+        {
+          "date": "27-12-2026",
           "route": "48У",
           "startPlace": "НИ",
           "endPlace": "Мкур",
@@ -18596,6 +20229,17 @@
           "nightHours": "2:40"
         },
         {
+          "date": "27-12-2026",
+          "route": "49У",
+          "startPlace": "АП",
+          "endPlace": "Мкур",
+          "startTime": "4:45",
+          "trains": "состав 43м 6630/6629/6630-6009-пасс в Мкур",
+          "endTime": "9:25",
+          "workHours": "4:40",
+          "nightHours": "1:15"
+        },
+        {
           "route": "50У",
           "startPlace": "СЛ",
           "endPlace": "АП",
@@ -18663,6 +20307,17 @@
         },
         {
           "date": "19-12-2026",
+          "route": "50У",
+          "startPlace": "СЛ",
+          "endPlace": "АП",
+          "startTime": "2:00",
+          "trains": "состав 45м. 7749",
+          "endTime": "6:45",
+          "workHours": "4:45",
+          "nightHours": "4:00"
+        },
+        {
+          "date": "27-12-2026",
           "route": "50У",
           "startPlace": "СЛ",
           "endPlace": "АП",
@@ -18750,6 +20405,17 @@
           "nightHours": "3:55"
         },
         {
+          "date": "27-12-2026",
+          "route": "51У",
+          "startPlace": "КЛ",
+          "endPlace": "Мкур",
+          "startTime": "2:05",
+          "trains": "6635",
+          "endTime": "7:30",
+          "workHours": "5:25",
+          "nightHours": "3:55"
+        },
+        {
           "route": "52У",
           "startPlace": "НИ",
           "endPlace": "Мкур",
@@ -18827,6 +20493,17 @@
           "nightHours": "2:00"
         },
         {
+          "date": "27-12-2026",
+          "route": "52У",
+          "startPlace": "НИ",
+          "endPlace": "Мкур",
+          "startTime": "4:00",
+          "trains": "6610-6625/6626/6625-6670/6669",
+          "endTime": "9:30",
+          "workHours": "5:30",
+          "nightHours": "2:00"
+        },
+        {
           "route": "53У",
           "startPlace": "ФР",
           "endPlace": "Мкур",
@@ -18894,6 +20571,17 @@
         },
         {
           "date": "19-12-2026",
+          "route": "53У",
+          "startPlace": "ФР",
+          "endPlace": "Мкур",
+          "startTime": "4:30",
+          "trains": "6005-6010-6659",
+          "endTime": "9:35",
+          "workHours": "5:05",
+          "nightHours": "1:30"
+        },
+        {
+          "date": "27-12-2026",
           "route": "53У",
           "startPlace": "ФР",
           "endPlace": "Мкур",
@@ -18971,6 +20659,17 @@
         },
         {
           "date": "19-12-2026",
+          "route": "54У",
+          "startPlace": "СЛ",
+          "endPlace": "Мкур",
+          "startTime": "3:25",
+          "trains": "7775-6640/6639",
+          "endTime": "7:45",
+          "workHours": "4:20",
+          "nightHours": "2:35"
+        },
+        {
+          "date": "27-12-2026",
           "route": "54У",
           "startPlace": "СЛ",
           "endPlace": "Мкур",
@@ -19048,6 +20747,17 @@
         },
         {
           "date": "19-12-2026",
+          "route": "55У",
+          "startPlace": "НИ",
+          "endPlace": "Мкур",
+          "startTime": "2:00",
+          "trains": "6006-6653",
+          "endTime": "9:05",
+          "workHours": "7:05",
+          "nightHours": "4:00"
+        },
+        {
+          "date": "27-12-2026",
           "route": "55У",
           "startPlace": "НИ",
           "endPlace": "Мкур",
@@ -19125,6 +20835,17 @@
         },
         {
           "date": "19-12-2026",
+          "route": "56У",
+          "startPlace": "ХР",
+          "endPlace": "АП",
+          "startTime": "2:55",
+          "trains": "7650-6623/6624/6623",
+          "endTime": "8:40",
+          "workHours": "5:45",
+          "nightHours": "3:05"
+        },
+        {
+          "date": "27-12-2026",
           "route": "56У",
           "startPlace": "ХР",
           "endPlace": "АП",
@@ -19202,6 +20923,17 @@
         },
         {
           "date": "19-12-2026",
+          "route": "57У",
+          "startPlace": "ПО",
+          "endPlace": "АП",
+          "startTime": "3:00",
+          "trains": "6620/6619/6620-6637/6638/6637",
+          "endTime": "9:50",
+          "workHours": "6:50",
+          "nightHours": "3:00"
+        },
+        {
+          "date": "27-12-2026",
           "route": "57У",
           "startPlace": "ПО",
           "endPlace": "АП",
@@ -19289,6 +21021,17 @@
           "nightHours": "6:00"
         },
         {
+          "date": "27-12-2026",
+          "route": "58У",
+          "startPlace": "НП",
+          "endPlace": "АП",
+          "startTime": "1:00",
+          "trains": "По ст.Новопеределкино берут состав 15м. 7631 в депо",
+          "endTime": "4:00",
+          "workHours": "3:00",
+          "nightHours": "3:00"
+        },
+        {
           "route": "59У",
           "startPlace": "К1",
           "endPlace": "К1",
@@ -19366,6 +21109,17 @@
           "nightHours": "5:30"
         },
         {
+          "date": "27-12-2026",
+          "route": "59У",
+          "startPlace": "К1",
+          "endPlace": "К1",
+          "startTime": "0:30",
+          "trains": "7645-7646 состав сдают по смене под п.6106",
+          "endTime": "7:00",
+          "workHours": "6:30",
+          "nightHours": "5:30"
+        },
+        {
           "route": "60У",
           "startPlace": "МК",
           "endPlace": "К1",
@@ -19433,6 +21187,17 @@
         },
         {
           "date": "19-12-2026",
+          "route": "60У",
+          "startPlace": "МК",
+          "endPlace": "К1",
+          "startTime": "3:30",
+          "trains": "6151/6152",
+          "endTime": "9:00",
+          "workHours": "5:30",
+          "nightHours": "2:30"
+        },
+        {
+          "date": "27-12-2026",
           "route": "60У",
           "startPlace": "МК",
           "endPlace": "К1",
@@ -19510,6 +21275,17 @@
         },
         {
           "date": "19-12-2026",
+          "route": "62У",
+          "startPlace": "К1",
+          "endPlace": "К1",
+          "startTime": "3:45",
+          "trains": "6131-6132",
+          "endTime": "12:00",
+          "workHours": "8:15",
+          "nightHours": "2:15"
+        },
+        {
+          "date": "27-12-2026",
           "route": "62У",
           "startPlace": "К1",
           "endPlace": "К1",
@@ -19597,6 +21373,17 @@
           "nightHours": "3:00"
         },
         {
+          "date": "27-12-2026",
+          "route": "63У",
+          "startPlace": "СУ",
+          "endPlace": "К1",
+          "startTime": "3:00",
+          "trains": "7695 6130",
+          "endTime": "8:00",
+          "workHours": "5:00",
+          "nightHours": "3:00"
+        },
+        {
           "route": "64У",
           "startPlace": "АП",
           "endPlace": "К1",
@@ -19664,6 +21451,17 @@
         },
         {
           "date": "19-12-2026",
+          "route": "64У",
+          "startPlace": "АП",
+          "endPlace": "К1",
+          "startTime": "3:05",
+          "trains": "берут по смене АП 6149/6150 в отстой",
+          "endTime": "8:50",
+          "workHours": "5:45",
+          "nightHours": "2:55"
+        },
+        {
+          "date": "27-12-2026",
           "route": "64У",
           "startPlace": "АП",
           "endPlace": "К1",
@@ -19751,6 +21549,17 @@
           "nightHours": "4:00"
         },
         {
+          "date": "27-12-2026",
+          "route": "65У",
+          "startPlace": "МК",
+          "endPlace": "МК",
+          "startTime": "2:00",
+          "trains": "Резерв",
+          "endTime": "8:00",
+          "workHours": "6:00",
+          "nightHours": "4:00"
+        },
+        {
           "route": "66У",
           "startPlace": "МК",
           "endPlace": "МК",
@@ -19828,6 +21637,17 @@
           "nightHours": "3:00"
         },
         {
+          "date": "27-12-2026",
+          "route": "66У",
+          "startPlace": "МК",
+          "endPlace": "МК",
+          "startTime": "2:00",
+          "trains": "Резерв",
+          "endTime": "5:00",
+          "workHours": "3:00",
+          "nightHours": "3:00"
+        },
+        {
           "route": "67У",
           "startPlace": "МК",
           "endPlace": "МК",
@@ -19895,6 +21715,17 @@
         },
         {
           "date": "19-12-2026",
+          "route": "67У",
+          "startPlace": "МК",
+          "endPlace": "МК",
+          "startTime": "2:00",
+          "trains": "Резерв",
+          "endTime": "6:00",
+          "workHours": "4:00",
+          "nightHours": "4:00"
+        },
+        {
+          "date": "27-12-2026",
           "route": "67У",
           "startPlace": "МК",
           "endPlace": "МК",
@@ -19982,6 +21813,17 @@
           "nightHours": "3:00"
         },
         {
+          "date": "27-12-2026",
+          "route": "98У",
+          "startPlace": "МК",
+          "endPlace": "МК",
+          "startTime": "2:00",
+          "trains": "Резерв",
+          "endTime": "5:00",
+          "workHours": "3:00",
+          "nightHours": "3:00"
+        },
+        {
           "route": "99У",
           "startPlace": "МК",
           "endPlace": "МК",
@@ -20049,6 +21891,17 @@
         },
         {
           "date": "19-12-2026",
+          "route": "99У",
+          "startPlace": "МК",
+          "endPlace": "МК",
+          "startTime": "2:00",
+          "trains": "Резерв",
+          "endTime": "7:05",
+          "workHours": "5:05",
+          "nightHours": "4:00"
+        },
+        {
+          "date": "27-12-2026",
           "route": "99У",
           "startPlace": "МК",
           "endPlace": "МК",
@@ -20060,7 +21913,7 @@
         }
       ],
       "stats": {
-        "rows": 1616,
+        "rows": 1765,
         "routes": 149,
         "markers": [
           "06-12-2026",
@@ -20070,6 +21923,7 @@
           "17-12-2026",
           "19-12-2026",
           "20-12-2026",
+          "27-12-2026",
           "вс",
           "пн-чт",
           "пт",
@@ -27374,6 +29228,18 @@
       "lunch": "*"
     },
     {
+      "date": "27-12-2026",
+      "route": "Д2",
+      "startPlace": "МК",
+      "endPlace": "МК",
+      "startTime": "9:05",
+      "trains": "6419-6428-6303-6308",
+      "endTime": "19:40",
+      "workHours": "10:35",
+      "nightHours": "0:00",
+      "lunch": "*"
+    },
+    {
       "route": "Д3",
       "startPlace": "МК",
       "endPlace": "МК",
@@ -27458,6 +29324,18 @@
       "lunch": "*"
     },
     {
+      "date": "27-12-2026",
+      "route": "Д3",
+      "startPlace": "МК",
+      "endPlace": "МК",
+      "startTime": "8:00",
+      "trains": "6413-6424 по ст.М.Киевская сдают по смене, берут состав 12м. 6433-6444",
+      "endTime": "20:00",
+      "workHours": "12:00",
+      "nightHours": "0:00",
+      "lunch": "*"
+    },
+    {
       "route": "Д4",
       "startPlace": "МК",
       "endPlace": "МК",
@@ -27531,6 +29409,18 @@
     },
     {
       "date": "19-12-2026",
+      "route": "Д4",
+      "startPlace": "МК",
+      "endPlace": "МК",
+      "startTime": "6:30",
+      "trains": "6301-6306-6429-6440",
+      "endTime": "18:30",
+      "workHours": "12:00",
+      "nightHours": "0:00",
+      "lunch": "*"
+    },
+    {
+      "date": "27-12-2026",
       "route": "Д4",
       "startPlace": "МК",
       "endPlace": "МК",
@@ -27615,6 +29505,18 @@
     },
     {
       "date": "19-12-2026",
+      "route": "Д5",
+      "startPlace": "МК",
+      "endPlace": "АП",
+      "startTime": "10:00",
+      "trains": "6481-6428-6435-6446-6307",
+      "endTime": "21:20",
+      "workHours": "11:20",
+      "nightHours": "0:00",
+      "lunch": "*"
+    },
+    {
+      "date": "27-12-2026",
       "route": "Д5",
       "startPlace": "МК",
       "endPlace": "АП",
@@ -27710,6 +29612,18 @@
       "lunch": "*"
     },
     {
+      "date": "27-12-2026",
+      "route": "Д6",
+      "startPlace": "МК",
+      "endPlace": "МК",
+      "startTime": "7:05",
+      "trains": "(в парк состав от п. 6480) 6417-6482-6425-6436",
+      "endTime": "17:05",
+      "workHours": "10:00",
+      "nightHours": "0:00",
+      "lunch": "*"
+    },
+    {
       "route": "Д7",
       "startPlace": "МК",
       "endPlace": "МК",
@@ -27794,6 +29708,18 @@
       "lunch": "*"
     },
     {
+      "date": "27-12-2026",
+      "route": "Д7",
+      "startPlace": "МК",
+      "endPlace": "МК",
+      "startTime": "6:10",
+      "trains": "6407-6418-6155-6112",
+      "endTime": "18:00",
+      "workHours": "11:50",
+      "nightHours": "0:00",
+      "lunch": "*"
+    },
+    {
       "route": "Д10",
       "startPlace": "МК",
       "endPlace": "МК",
@@ -27867,6 +29793,18 @@
     },
     {
       "date": "19-12-2026",
+      "route": "Д10",
+      "startPlace": "МК",
+      "endPlace": "МК",
+      "startTime": "8:55",
+      "trains": "из парка 6423-6434-(состав 3м 6437-6448)",
+      "endTime": "20:55",
+      "workHours": "12:00",
+      "nightHours": "0:00",
+      "lunch": "*"
+    },
+    {
+      "date": "27-12-2026",
       "route": "Д10",
       "startPlace": "МК",
       "endPlace": "МК",
@@ -27966,6 +29904,18 @@
       "lunch": "*"
     },
     {
+      "date": "27-12-2026",
+      "route": "Д11",
+      "startPlace": "МК",
+      "endPlace": "АП",
+      "startTime": "8:05",
+      "trains": "состав 8м. 6283",
+      "endTime": "15:05",
+      "workHours": "7:00",
+      "nightHours": "0:00",
+      "lunch": "*"
+    },
+    {
       "route": "Д12",
       "startPlace": "МК",
       "endPlace": "МК",
@@ -28039,6 +29989,18 @@
     },
     {
       "date": "19-12-2026",
+      "route": "Д12",
+      "startPlace": "МК",
+      "endPlace": "МК",
+      "startTime": "7:35",
+      "trains": "6153/6154-6109/6110",
+      "endTime": "16:40",
+      "workHours": "9:05",
+      "nightHours": "0:00",
+      "lunch": "*"
+    },
+    {
+      "date": "27-12-2026",
       "route": "Д12",
       "startPlace": "МК",
       "endPlace": "МК",
@@ -28134,6 +30096,18 @@
       "lunch": "*"
     },
     {
+      "date": "27-12-2026",
+      "route": "Д13",
+      "startPlace": "МК",
+      "endPlace": "МК",
+      "startTime": "8:35",
+      "trains": "6415-6426-6427-6438 по ст.М.Киевская сдают по смене, берут состав 12м. Готовят под п.6451",
+      "endTime": "20:35",
+      "workHours": "12:00",
+      "nightHours": "0:00",
+      "lunch": "*"
+    },
+    {
       "route": "Д14",
       "startPlace": "МК",
       "endPlace": "МК",
@@ -28218,6 +30192,18 @@
       "lunch": "*"
     },
     {
+      "date": "27-12-2026",
+      "route": "Д14",
+      "startPlace": "МК",
+      "endPlace": "МК",
+      "startTime": "7:00",
+      "trains": "6411-6422-6485-6430-6431-6442",
+      "endTime": "19:00",
+      "workHours": "12:00",
+      "nightHours": "0:00",
+      "lunch": "*"
+    },
+    {
       "route": "Д15",
       "startPlace": "МК",
       "endPlace": "МК",
@@ -28291,6 +30277,18 @@
     },
     {
       "date": "19-12-2026",
+      "route": "Д15",
+      "startPlace": "МК",
+      "endPlace": "МК",
+      "startTime": "6:05",
+      "trains": "Резерв",
+      "endTime": "16:05",
+      "workHours": "10:00",
+      "nightHours": "0:00",
+      "lunch": "*"
+    },
+    {
+      "date": "27-12-2026",
       "route": "Д15",
       "startPlace": "МК",
       "endPlace": "МК",
@@ -28386,6 +30384,18 @@
       "lunch": "*"
     },
     {
+      "date": "27-12-2026",
+      "route": "Д17",
+      "startPlace": "МК",
+      "endPlace": "МК",
+      "startTime": "7:10",
+      "trains": "6409-6420-6205 7809-7810 6292",
+      "endTime": "19:05",
+      "workHours": "11:55",
+      "nightHours": "0:00",
+      "lunch": "*"
+    },
+    {
       "route": "Д18",
       "startPlace": "МК",
       "endPlace": "МК",
@@ -28470,6 +30480,18 @@
       "lunch": "*"
     },
     {
+      "date": "27-12-2026",
+      "route": "Д18",
+      "startPlace": "МК",
+      "endPlace": "МК",
+      "startTime": "7:40",
+      "trains": "6203 7807-7808 6206-6207-6208",
+      "endTime": "19:40",
+      "workHours": "12:00",
+      "nightHours": "0:00",
+      "lunch": "*"
+    },
+    {
       "route": "Д19",
       "startPlace": "АП",
       "endPlace": "МК",
@@ -28543,6 +30565,18 @@
     },
     {
       "date": "19-12-2026",
+      "route": "Д19",
+      "startPlace": "АП",
+      "endPlace": "МК",
+      "startTime": "9:00",
+      "trains": "из депо 7182-7003/7004-7021/7022, принимают состав от 6208, готовят под 6211",
+      "endTime": "21:00",
+      "workHours": "12:00",
+      "nightHours": "0:00",
+      "lunch": "*"
+    },
+    {
+      "date": "27-12-2026",
       "route": "Д19",
       "startPlace": "АП",
       "endPlace": "МК",
@@ -28638,6 +30672,18 @@
       "lunch": "*"
     },
     {
+      "date": "27-12-2026",
+      "route": "Д20",
+      "startPlace": "МК",
+      "endPlace": "МК",
+      "startTime": "9:10",
+      "trains": "7889 7884 7871 7184 по ст.М.Киевская сдают по смене, берут состав 7м. 6439- 6452",
+      "endTime": "21:10",
+      "workHours": "12:00",
+      "nightHours": "0:00",
+      "lunch": "*"
+    },
+    {
       "route": "Д21",
       "startPlace": "МК",
       "endPlace": "МК",
@@ -28721,6 +30767,18 @@
       "nightHours": "0:00",
       "lunch": "14:00-15:00 **",
       "lunchPlace": "МК"
+    },
+    {
+      "date": "27-12-2026",
+      "route": "Д21",
+      "startPlace": "МК",
+      "endPlace": "МК",
+      "startTime": "6:25",
+      "trains": "7001/7002-7019/7020 по ст.М.Киевская сдают по смене, берут состав 20м. Готовят под п.№ 7007",
+      "endTime": "18:15",
+      "workHours": "11:50",
+      "nightHours": "0:00",
+      "lunch": "*"
     },
     {
       "route": "Д22",
@@ -28814,6 +30872,19 @@
       "lunchPlace": "К1"
     },
     {
+      "date": "27-12-2026",
+      "route": "Д22",
+      "startPlace": "МК",
+      "endPlace": "МК",
+      "startTime": "7:30",
+      "trains": "7025\\7026-7027\\7028",
+      "endTime": "20:40",
+      "workHours": "12:00",
+      "nightHours": "0:00",
+      "lunch": "15:00-16:10 **",
+      "lunchPlace": "К1"
+    },
+    {
       "route": "Д23",
       "startPlace": "МК",
       "endPlace": "МК",
@@ -28887,6 +30958,18 @@
     },
     {
       "date": "19-12-2026",
+      "route": "Д23",
+      "startPlace": "МК",
+      "endPlace": "МК",
+      "startTime": "8:20",
+      "trains": "7113-7118-7121-7126-7129-7134-7137-7142-7145-7150",
+      "endTime": "19:20",
+      "workHours": "11:00",
+      "nightHours": "0:00",
+      "lunch": "*"
+    },
+    {
+      "date": "27-12-2026",
       "route": "Д23",
       "startPlace": "МК",
       "endPlace": "МК",
@@ -28989,6 +31072,19 @@
       "lunchPlace": "МК"
     },
     {
+      "date": "27-12-2026",
+      "route": "Д24",
+      "startPlace": "МК",
+      "endPlace": "МК",
+      "startTime": "7:20",
+      "trains": "7109-7114-7117-7122 по ст.М.Киевская сдают по смене, берут состав под 7133- 7138-7141-7146-7149-7154",
+      "endTime": "20:20",
+      "workHours": "12:00",
+      "nightHours": "0:00",
+      "lunch": "12:30-13:30 **",
+      "lunchPlace": "МК"
+    },
+    {
       "route": "Д25",
       "startPlace": "МКур",
       "endPlace": "Мкур",
@@ -29062,6 +31158,18 @@
     },
     {
       "date": "19-12-2026",
+      "route": "Д25",
+      "startPlace": "МКур",
+      "endPlace": "Мкур",
+      "startTime": "8:00",
+      "trains": "состав 55м 6654/6653/7715-7795-7796/6818/6817",
+      "endTime": "19:45",
+      "workHours": "11:45",
+      "nightHours": "0:00",
+      "lunch": "*"
+    },
+    {
+      "date": "27-12-2026",
       "route": "Д25",
       "startPlace": "МКур",
       "endPlace": "Мкур",
@@ -29157,6 +31265,18 @@
       "lunch": "*"
     },
     {
+      "date": "27-12-2026",
+      "route": "Д40",
+      "startPlace": "К1",
+      "endPlace": "К1",
+      "startTime": "9:00",
+      "trains": "6774 - 6777",
+      "endTime": "21:00",
+      "workHours": "12:00",
+      "nightHours": "0:00",
+      "lunch": "*"
+    },
+    {
       "route": "Д42",
       "startPlace": "Мкур",
       "endPlace": "Мкур",
@@ -29230,6 +31350,18 @@
     },
     {
       "date": "19-12-2026",
+      "route": "Д42",
+      "startPlace": "Мкур",
+      "endPlace": "Мкур",
+      "startTime": "6:10",
+      "trains": "Резерв",
+      "endTime": "16:10",
+      "workHours": "10:00",
+      "nightHours": "0:00",
+      "lunch": "*"
+    },
+    {
+      "date": "27-12-2026",
       "route": "Д42",
       "startPlace": "Мкур",
       "endPlace": "Мкур",
@@ -29322,6 +31454,17 @@
       "nightHours": "0:00"
     },
     {
+      "date": "27-12-2026",
+      "route": "Д43",
+      "startPlace": "АП",
+      "endPlace": "Мкур",
+      "startTime": "9:50",
+      "trains": "6744/6743/6744-6807",
+      "endTime": "20:05",
+      "workHours": "10:15",
+      "nightHours": "0:00"
+    },
+    {
       "route": "Д44",
       "startPlace": "Мкур",
       "endPlace": "Мкур",
@@ -29413,6 +31556,19 @@
       "lunchPlace": "ФР"
     },
     {
+      "date": "27-12-2026",
+      "route": "Д44",
+      "startPlace": "Мкур",
+      "endPlace": "Мкур",
+      "startTime": "6:50",
+      "trains": "6646-6031-6034 ОБЕД 6019-6024-6777/6778/6777-6860/6859",
+      "endTime": "20:10",
+      "workHours": "12:00",
+      "nightHours": "0:00",
+      "lunch": "12:45-14:05 **",
+      "lunchPlace": "ФР"
+    },
+    {
       "route": "Д45",
       "startPlace": "Мкур",
       "endPlace": "АП",
@@ -29486,6 +31642,18 @@
     },
     {
       "date": "19-12-2026",
+      "route": "Д45",
+      "startPlace": "Мкур",
+      "endPlace": "АП",
+      "startTime": "8:45",
+      "trains": "6668/6667-6724/6723/6724-6759/6760/6759 в депо",
+      "endTime": "20:15",
+      "workHours": "11:30",
+      "nightHours": "0:00",
+      "lunch": "*"
+    },
+    {
+      "date": "27-12-2026",
       "route": "Д45",
       "startPlace": "Мкур",
       "endPlace": "АП",
@@ -29568,6 +31736,17 @@
     },
     {
       "date": "19-12-2026",
+      "route": "Д46",
+      "startPlace": "Мкур",
+      "endPlace": "Мкур",
+      "startTime": "7:35",
+      "trains": "пасс в КЛ 6701/6702-6017-6022-6057 -пасс в Мкур",
+      "endTime": "19:35",
+      "workHours": "12:00",
+      "nightHours": "0:00"
+    },
+    {
+      "date": "27-12-2026",
       "route": "Д46",
       "startPlace": "Мкур",
       "endPlace": "Мкур",
@@ -29651,6 +31830,18 @@
     },
     {
       "date": "19-12-2026",
+      "route": "Д47",
+      "startPlace": "Мкур",
+      "endPlace": "Мкур",
+      "startTime": "7:40",
+      "trains": "6660-6701/6702-6809",
+      "endTime": "19:20",
+      "workHours": "11:40",
+      "nightHours": "0:00",
+      "lunch": "*"
+    },
+    {
+      "date": "27-12-2026",
       "route": "Д47",
       "startPlace": "Мкур",
       "endPlace": "Мкур",
@@ -29753,6 +31944,19 @@
       "lunchPlace": "Мкур"
     },
     {
+      "date": "27-12-2026",
+      "route": "Д48",
+      "startPlace": "Мкур",
+      "endPlace": "Мкур",
+      "startTime": "6:40",
+      "trains": "6636/6635-6684/6683/6684-6719 ОБЕД 6774-6789/6790/6789-6828/6827",
+      "endTime": "20:30",
+      "workHours": "12:00",
+      "nightHours": "0:00",
+      "lunch": "14:30-16:20 **",
+      "lunchPlace": "Мкур"
+    },
+    {
       "route": "Д49",
       "startPlace": "АП",
       "endPlace": "Мкур",
@@ -29837,6 +32041,18 @@
       "lunch": "*"
     },
     {
+      "date": "27-12-2026",
+      "route": "Д49",
+      "startPlace": "АП",
+      "endPlace": "Мкур",
+      "startTime": "5:50",
+      "trains": "состав 47м 6660/6659- состав 52м 6670-6687/6688/6687-6738/6737",
+      "endTime": "14:30",
+      "workHours": "8:40",
+      "nightHours": "0:10",
+      "lunch": "*"
+    },
+    {
       "route": "Д50",
       "startPlace": "Мкур",
       "endPlace": "Мкур",
@@ -29921,6 +32137,18 @@
       "lunch": "*"
     },
     {
+      "date": "27-12-2026",
+      "route": "Д50",
+      "startPlace": "Мкур",
+      "endPlace": "Мкур",
+      "startTime": "7:25",
+      "trains": "6650-6013-6012-6699/6700/6699-6754/6753/6754-6023-6028-6797",
+      "endTime": "19:25",
+      "workHours": "12:00",
+      "nightHours": "0:00",
+      "lunch": "*"
+    },
+    {
       "route": "Д51",
       "startPlace": "Мкур",
       "endPlace": "Мкур",
@@ -30005,6 +32233,18 @@
       "lunch": "*"
     },
     {
+      "date": "27-12-2026",
+      "route": "Д51",
+      "startPlace": "Мкур",
+      "endPlace": "Мкур",
+      "startTime": "10:35",
+      "trains": "6696/6695-6748/6747/6748-6785/6786/6785-6844/6843",
+      "endTime": "21:50",
+      "workHours": "11:15",
+      "nightHours": "0:00",
+      "lunch": "*"
+    },
+    {
       "route": "Д52",
       "startPlace": "Мкур",
       "endPlace": "Мкур",
@@ -30078,6 +32318,18 @@
     },
     {
       "date": "19-12-2026",
+      "route": "Д52",
+      "startPlace": "Мкур",
+      "endPlace": "Мкур",
+      "startTime": "12:25",
+      "trains": "6738-6733/6734/6733-6784/6783/6784-6831",
+      "endTime": "21:55",
+      "workHours": "9:30",
+      "nightHours": "0:00",
+      "lunch": "*"
+    },
+    {
+      "date": "27-12-2026",
       "route": "Д52",
       "startPlace": "Мкур",
       "endPlace": "Мкур",
@@ -30180,6 +32432,19 @@
       "lunchPlace": "АП"
     },
     {
+      "date": "27-12-2026",
+      "route": "Д53",
+      "startPlace": "Мкур",
+      "endPlace": "Мкур",
+      "startTime": "8:20",
+      "trains": "6660/6659 в депо ОБЕД состав 54м. 6796/7671-7648/6787-6840/6839",
+      "endTime": "21:20",
+      "workHours": "12:00",
+      "nightHours": "0:00",
+      "lunch": "12:30-13:30 **",
+      "lunchPlace": "АП"
+    },
+    {
       "route": "Д54",
       "startPlace": "Мкур",
       "endPlace": "Мкур",
@@ -30264,6 +32529,18 @@
       "lunch": "*"
     },
     {
+      "date": "27-12-2026",
+      "route": "Д54",
+      "startPlace": "Мкур",
+      "endPlace": "Мкур",
+      "startTime": "6:35",
+      "trains": "6640-6693/6694/6693, состав 49м. 6788/6787",
+      "endTime": "18:20",
+      "workHours": "11:45",
+      "nightHours": "0:00",
+      "lunch": "*"
+    },
+    {
       "route": "Д55",
       "startPlace": "Мкур",
       "endPlace": "Мкур",
@@ -30337,6 +32614,18 @@
     },
     {
       "date": "19-12-2026",
+      "route": "Д55",
+      "startPlace": "Мкур",
+      "endPlace": "Мкур",
+      "startTime": "6:25",
+      "trains": "состав 51м 6636-6695- состав 48м 6720/6719-6774/6773",
+      "endTime": "17:25",
+      "workHours": "11:00",
+      "nightHours": "0:00",
+      "lunch": "*"
+    },
+    {
+      "date": "27-12-2026",
       "route": "Д55",
       "startPlace": "Мкур",
       "endPlace": "Мкур",
@@ -30421,6 +32710,18 @@
     },
     {
       "date": "19-12-2026",
+      "route": "Д56",
+      "startPlace": "АП",
+      "endPlace": "Мкур",
+      "startTime": "7:05",
+      "trains": "6678/6677/6678-6713/6714-6799",
+      "endTime": "18:50",
+      "workHours": "11:45",
+      "nightHours": "0:00",
+      "lunch": "*"
+    },
+    {
+      "date": "27-12-2026",
       "route": "Д56",
       "startPlace": "АП",
       "endPlace": "Мкур",
@@ -30507,6 +32808,19 @@
     },
     {
       "date": "19-12-2026",
+      "route": "Д57",
+      "startPlace": "АП",
+      "endPlace": "АП",
+      "startTime": "8:10",
+      "trains": "6732/6731/6732 ОБЕД 6793/6794/6793",
+      "endTime": "21:10",
+      "workHours": "12:00",
+      "nightHours": "0:00",
+      "lunch": "15:30-16:30 **",
+      "lunchPlace": "ФР"
+    },
+    {
+      "date": "27-12-2026",
       "route": "Д57",
       "startPlace": "АП",
       "endPlace": "АП",
@@ -30603,6 +32917,18 @@
       "lunch": "*"
     },
     {
+      "date": "27-12-2026",
+      "route": "Д58",
+      "startPlace": "МК",
+      "endPlace": "К1",
+      "startTime": "11:00",
+      "trains": "состав 3м 6421-6432 сдают по смене, берут состав 4м. 6161/6162",
+      "endTime": "22:00",
+      "workHours": "11:00",
+      "nightHours": "0:00",
+      "lunch": "*"
+    },
+    {
       "route": "Д59",
       "startPlace": "К1",
       "endPlace": "К1",
@@ -30676,6 +33002,18 @@
     },
     {
       "date": "19-12-2026",
+      "route": "Д59",
+      "startPlace": "К1",
+      "endPlace": "К1",
+      "startTime": "6:00",
+      "trains": "Состав 5м. 6105/6106 по ст.М.Киевская сдают по смене,берут состав 24м. 7125- 7130 сдают по смене, берут состав 11м. 6157/6158",
+      "endTime": "18:00",
+      "workHours": "12:00",
+      "nightHours": "0:00",
+      "lunch": "*"
+    },
+    {
+      "date": "27-12-2026",
       "route": "Д59",
       "startPlace": "К1",
       "endPlace": "К1",
@@ -30764,6 +33102,17 @@
       "nightHours": "0:00"
     },
     {
+      "date": "27-12-2026",
+      "route": "Д60",
+      "startPlace": "К1",
+      "endPlace": "К1",
+      "startTime": "8:10",
+      "trains": "Состав 11м. 6107/6108 по ст.М.Киевская сдают по смене, берут состав 10м. 6159/6160",
+      "endTime": "20:10",
+      "workHours": "12:00",
+      "nightHours": "0:00"
+    },
+    {
       "route": "Д62",
       "startPlace": "К1",
       "endPlace": "К1",
@@ -30848,6 +33197,18 @@
       "lunch": "*"
     },
     {
+      "date": "27-12-2026",
+      "route": "Д62",
+      "startPlace": "К1",
+      "endPlace": "К1",
+      "startTime": "7:00",
+      "trains": "6133-6134 по ст.Калуга-1 сдают по смене, готовят состав под п.6137",
+      "endTime": "19:00",
+      "workHours": "12:00",
+      "nightHours": "0:00",
+      "lunch": "*"
+    },
+    {
       "route": "Д63",
       "startPlace": "К1",
       "endPlace": "К1",
@@ -30932,6 +33293,18 @@
       "lunch": "*"
     },
     {
+      "date": "27-12-2026",
+      "route": "Д63",
+      "startPlace": "К1",
+      "endPlace": "К1",
+      "startTime": "11:00",
+      "trains": "6135-6136 по ст.Калуга-1 сдают по смене, берут состав под 6137-6138",
+      "endTime": "23:00",
+      "workHours": "12:00",
+      "nightHours": "1:00",
+      "lunch": "*"
+    },
+    {
       "route": "Д64",
       "startPlace": "К1",
       "endPlace": "К1",
@@ -31016,6 +33389,18 @@
       "lunch": "*"
     },
     {
+      "date": "27-12-2026",
+      "route": "Д64",
+      "startPlace": "К1",
+      "endPlace": "К1",
+      "startTime": "12:40",
+      "trains": "Берут состав от п.6134 под 6275/6276/6275-6278/6277/6278",
+      "endTime": "23:40",
+      "workHours": "11:00",
+      "nightHours": "1:40",
+      "lunch": "*"
+    },
+    {
       "route": "Д65",
       "startPlace": "МК",
       "endPlace": "МК",
@@ -31089,6 +33474,18 @@
     },
     {
       "date": "19-12-2026",
+      "route": "Д65",
+      "startPlace": "МК",
+      "endPlace": "МК",
+      "startTime": "6:00",
+      "trains": "Резерв",
+      "endTime": "16:00",
+      "workHours": "10:00",
+      "nightHours": "0:00",
+      "lunch": "*"
+    },
+    {
+      "date": "27-12-2026",
       "route": "Д65",
       "startPlace": "МК",
       "endPlace": "МК",
@@ -31184,6 +33581,18 @@
       "lunch": "*"
     },
     {
+      "date": "27-12-2026",
+      "route": "Д66",
+      "startPlace": "МК",
+      "endPlace": "МК",
+      "startTime": "8:05",
+      "trains": "Резерв",
+      "endTime": "18:05",
+      "workHours": "10:00",
+      "nightHours": "0:00",
+      "lunch": "*"
+    },
+    {
       "route": "Д67",
       "startPlace": "МК",
       "endPlace": "МК",
@@ -31268,6 +33677,18 @@
       "lunch": "*"
     },
     {
+      "date": "27-12-2026",
+      "route": "Д67",
+      "startPlace": "МК",
+      "endPlace": "МК",
+      "startTime": "9:00",
+      "trains": "Резерв",
+      "endTime": "19:00",
+      "workHours": "10:00",
+      "nightHours": "0:00",
+      "lunch": "*"
+    },
+    {
       "route": "Д98",
       "startPlace": "МК",
       "endPlace": "МК",
@@ -31348,6 +33769,18 @@
       "lunch": "*"
     },
     {
+      "date": "27-12-2026",
+      "route": "Д98",
+      "startPlace": "МК",
+      "endPlace": "МК",
+      "startTime": "10:00",
+      "trains": "Резерв",
+      "endTime": "17:00",
+      "workHours": "7:00",
+      "nightHours": "0:00",
+      "lunch": "*"
+    },
+    {
       "route": "Д99",
       "startPlace": "МК",
       "endPlace": "МК",
@@ -31417,6 +33850,18 @@
     },
     {
       "date": "19-12-2026",
+      "route": "Д99",
+      "startPlace": "МК",
+      "endPlace": "МК",
+      "startTime": "8:15",
+      "trains": "Резерв",
+      "endTime": "18:15",
+      "workHours": "10:00",
+      "nightHours": "0:00",
+      "lunch": "*"
+    },
+    {
+      "date": "27-12-2026",
       "route": "Д99",
       "startPlace": "МК",
       "endPlace": "МК",
@@ -31513,6 +33958,20 @@
     },
     {
       "date": "19-12-2026",
+      "route": "Н1",
+      "startPlace": "МК",
+      "endPlace": "АП",
+      "startTime": "19:40",
+      "trains": "состав 3м. 6447-6460 АП",
+      "endTime": "23:55",
+      "workHours": "4:15",
+      "nightHours": "1:55",
+      "morningRoute": "2У",
+      "lunch": "23:55-3:15 ***",
+      "lunchPlace": "АП"
+    },
+    {
+      "date": "27-12-2026",
       "route": "Н1",
       "startPlace": "МК",
       "endPlace": "АП",
@@ -31624,6 +34083,20 @@
       "lunchPlace": "МК"
     },
     {
+      "date": "27-12-2026",
+      "route": "Н2",
+      "startPlace": "МК",
+      "endPlace": "МК",
+      "startTime": "18:55",
+      "trains": "6445-6486",
+      "endTime": "1:30",
+      "workHours": "6:35",
+      "nightHours": "3:30",
+      "morningRoute": "3У",
+      "lunch": "1:30-3:30 **",
+      "lunchPlace": "МК"
+    },
+    {
       "route": "Н3",
       "startPlace": "АП",
       "endPlace": "НА",
@@ -31722,6 +34195,20 @@
       "lunchPlace": "НА"
     },
     {
+      "date": "27-12-2026",
+      "route": "Н3",
+      "startPlace": "АП",
+      "endPlace": "НА",
+      "startTime": "21:50",
+      "trains": "АП 6460-6457",
+      "endTime": "4:55",
+      "workHours": "7:05",
+      "nightHours": "6:55",
+      "morningRoute": "4У",
+      "lunch": "4:55-4:55 *",
+      "lunchPlace": "НА"
+    },
+    {
       "route": "Н5",
       "startPlace": "АП",
       "endPlace": "МЦ",
@@ -31820,6 +34307,20 @@
       "lunchPlace": "МЦ"
     },
     {
+      "date": "27-12-2026",
+      "route": "Н5",
+      "startPlace": "АП",
+      "endPlace": "МЦ",
+      "startTime": "19:45",
+      "trains": "6307",
+      "endTime": "0:45",
+      "workHours": "5:00",
+      "nightHours": "2:45",
+      "morningRoute": "6У",
+      "lunch": "0:45-2:45 **",
+      "lunchPlace": "МЦ"
+    },
+    {
       "route": "Н6",
       "startPlace": "МК",
       "endPlace": "МЦ",
@@ -31905,6 +34406,20 @@
     },
     {
       "date": "19-12-2026",
+      "route": "Н6",
+      "startPlace": "МК",
+      "endPlace": "МЦ",
+      "startTime": "17:05",
+      "trains": "6305",
+      "endTime": "23:35",
+      "workHours": "6:30",
+      "nightHours": "1:35",
+      "morningRoute": "7У",
+      "lunch": "23:35-1:35 **",
+      "lunchPlace": "МЦ"
+    },
+    {
+      "date": "27-12-2026",
       "route": "Н6",
       "startPlace": "МК",
       "endPlace": "МЦ",
@@ -32003,6 +34518,20 @@
     },
     {
       "date": "19-12-2026",
+      "route": "Н7",
+      "startPlace": "МК",
+      "endPlace": "МК",
+      "startTime": "20:40",
+      "trains": "6449-6462",
+      "endTime": "3:00",
+      "workHours": "6:20",
+      "nightHours": "5:00",
+      "morningRoute": "8У",
+      "lunch": "3:00-4:00 **",
+      "lunchPlace": "МК"
+    },
+    {
+      "date": "27-12-2026",
       "route": "Н7",
       "startPlace": "МК",
       "endPlace": "МК",
@@ -32114,6 +34643,20 @@
       "lunchPlace": "МЦ"
     },
     {
+      "date": "27-12-2026",
+      "route": "Н8",
+      "startPlace": "АП",
+      "endPlace": "МЦ",
+      "startTime": "20:30",
+      "trains": "7793",
+      "endTime": "2:40",
+      "workHours": "6:10",
+      "nightHours": "4:40",
+      "morningRoute": "9У",
+      "lunch": "2:40-4:30 **",
+      "lunchPlace": "МЦ"
+    },
+    {
       "route": "Н9",
       "startPlace": "МК",
       "endPlace": "НА",
@@ -32212,6 +34755,20 @@
       "lunchPlace": "НА"
     },
     {
+      "date": "27-12-2026",
+      "route": "Н9",
+      "startPlace": "МК",
+      "endPlace": "НА",
+      "startTime": "22:00",
+      "trains": "из парка 6459",
+      "endTime": "3:20",
+      "workHours": "5:20",
+      "nightHours": "5:20",
+      "morningRoute": "10У",
+      "lunch": "3:20-3:20 *",
+      "lunchPlace": "НА"
+    },
+    {
       "route": "Н11",
       "startPlace": "МК",
       "endPlace": "К1",
@@ -32227,6 +34784,20 @@
     },
     {
       "date": "20-12-2026",
+      "route": "Н11",
+      "startPlace": "МК",
+      "endPlace": "К1",
+      "startTime": "20:00",
+      "trains": "6163/6164",
+      "endTime": "2:00",
+      "workHours": "6:00",
+      "nightHours": "4:00",
+      "morningRoute": "12У",
+      "lunch": "2:00-4:00 **",
+      "lunchPlace": "К1"
+    },
+    {
+      "date": "27-12-2026",
       "route": "Н11",
       "startPlace": "МК",
       "endPlace": "К1",
@@ -32338,6 +34909,20 @@
       "lunchPlace": "МК"
     },
     {
+      "date": "27-12-2026",
+      "route": "Н12",
+      "startPlace": "МК",
+      "endPlace": "МК",
+      "startTime": "19:40",
+      "trains": "6451-6464",
+      "endTime": "2:00",
+      "workHours": "6:20",
+      "nightHours": "4:00",
+      "morningRoute": "13У",
+      "lunch": "2:00-4:00 **",
+      "lunchPlace": "МК"
+    },
+    {
       "route": "Н13",
       "startPlace": "МК",
       "endPlace": "НА",
@@ -32436,6 +35021,20 @@
       "lunchPlace": "НА"
     },
     {
+      "date": "27-12-2026",
+      "route": "Н13",
+      "startPlace": "МК",
+      "endPlace": "НА",
+      "startTime": "17:50",
+      "trains": "6487-6456-6455",
+      "endTime": "3:30",
+      "workHours": "9:40",
+      "nightHours": "5:30",
+      "morningRoute": "14У",
+      "lunch": "3:30-5:30 **",
+      "lunchPlace": "НА"
+    },
+    {
       "route": "Н14",
       "startPlace": "МК",
       "endPlace": "НП",
@@ -32521,6 +35120,20 @@
     },
     {
       "date": "19-12-2026",
+      "route": "Н14",
+      "startPlace": "МК",
+      "endPlace": "НП",
+      "startTime": "18:10",
+      "trains": "6443-6454-6453 7740-7638",
+      "endTime": "3:15",
+      "workHours": "9:05",
+      "nightHours": "5:15",
+      "morningRoute": "15У",
+      "lunch": "3:15-3:15 *",
+      "lunchPlace": "НП"
+    },
+    {
+      "date": "27-12-2026",
       "route": "Н14",
       "startPlace": "МК",
       "endPlace": "НП",
@@ -32619,6 +35232,20 @@
     },
     {
       "date": "19-12-2026",
+      "route": "Н15",
+      "startPlace": "МК",
+      "endPlace": "МК",
+      "startTime": "17:25",
+      "trains": "Резерв",
+      "endTime": "0:55",
+      "workHours": "7:30",
+      "nightHours": "2:55",
+      "morningRoute": "1У",
+      "lunch": "0:55-2:00 **",
+      "lunchPlace": "МК"
+    },
+    {
+      "date": "27-12-2026",
       "route": "Н15",
       "startPlace": "МК",
       "endPlace": "МК",
@@ -32717,6 +35344,20 @@
     },
     {
       "date": "19-12-2026",
+      "route": "Н17",
+      "startPlace": "МК",
+      "endPlace": "БК",
+      "startTime": "18:35",
+      "trains": "6209",
+      "endTime": "23:00",
+      "workHours": "4:25",
+      "nightHours": "1:00",
+      "morningRoute": "18У",
+      "lunch": "23:00-1:00 **",
+      "lunchPlace": "БК"
+    },
+    {
+      "date": "27-12-2026",
       "route": "Н17",
       "startPlace": "МК",
       "endPlace": "БК",
@@ -32828,6 +35469,20 @@
       "lunchPlace": "МК"
     },
     {
+      "date": "27-12-2026",
+      "route": "Н18",
+      "startPlace": "МК",
+      "endPlace": "МК",
+      "startTime": "19:10",
+      "trains": "6211-6212",
+      "endTime": "1:00",
+      "workHours": "5:50",
+      "nightHours": "3:00",
+      "morningRoute": "17У",
+      "lunch": "1:00-3:00 **",
+      "lunchPlace": "МК"
+    },
+    {
       "route": "Н19",
       "startPlace": "МК",
       "endPlace": "К1",
@@ -32913,6 +35568,20 @@
     },
     {
       "date": "19-12-2026",
+      "route": "Н19",
+      "startPlace": "МК",
+      "endPlace": "К1",
+      "startTime": "18:40",
+      "trains": "7009/7010",
+      "endTime": "0:40",
+      "workHours": "6:00",
+      "nightHours": "2:40",
+      "morningRoute": "20У",
+      "lunch": "0:40-2:40 **",
+      "lunchPlace": "К1"
+    },
+    {
+      "date": "27-12-2026",
       "route": "Н19",
       "startPlace": "МК",
       "endPlace": "К1",
@@ -33024,6 +35693,20 @@
       "lunchPlace": "К1"
     },
     {
+      "date": "27-12-2026",
+      "route": "Н20",
+      "startPlace": "МК",
+      "endPlace": "К1",
+      "startTime": "17:30",
+      "trains": "7007/7008",
+      "endTime": "23:30",
+      "workHours": "6:00",
+      "nightHours": "1:30",
+      "morningRoute": "21У",
+      "lunch": "23:30-1:30 **",
+      "lunchPlace": "К1"
+    },
+    {
       "route": "Н21",
       "startPlace": "МК",
       "endPlace": "АП",
@@ -33120,6 +35803,20 @@
       "morningRoute": "19У",
       "lunch": "2:00-4:00 **",
       "lunchPlace": "К1"
+    },
+    {
+      "date": "27-12-2026",
+      "route": "Н21",
+      "startPlace": "МК",
+      "endPlace": "АП",
+      "startTime": "15:30",
+      "trains": "7005/7006-7023/7024 7655",
+      "endTime": "1:00",
+      "workHours": "9:30",
+      "nightHours": "3:00",
+      "morningRoute": "19У",
+      "lunch": "1:00-1:00 *",
+      "lunchPlace": "АП"
     },
     {
       "route": "Н22",
@@ -33220,6 +35917,20 @@
       "lunchPlace": "АП"
     },
     {
+      "date": "27-12-2026",
+      "route": "Н22",
+      "startPlace": "МК",
+      "endPlace": "МЦ",
+      "startTime": "19:35",
+      "trains": "7191",
+      "endTime": "1:50",
+      "workHours": "6:15",
+      "nightHours": "3:50",
+      "morningRoute": "22У",
+      "lunch": "1:50-2:50 **",
+      "lunchPlace": "МЦ"
+    },
+    {
       "route": "Н23",
       "startPlace": "МК",
       "endPlace": "АЭ",
@@ -33305,6 +36016,20 @@
     },
     {
       "date": "19-12-2026",
+      "route": "Н23",
+      "startPlace": "МК",
+      "endPlace": "АЭ",
+      "startTime": "18:20",
+      "trains": "7153-7158-7161-7166-7169",
+      "endTime": "3:00",
+      "workHours": "8:40",
+      "nightHours": "5:00",
+      "morningRoute": "24У",
+      "lunch": "3:00-5:00 **",
+      "lunchPlace": "АЭ"
+    },
+    {
+      "date": "27-12-2026",
       "route": "Н23",
       "startPlace": "МК",
       "endPlace": "АЭ",
@@ -33416,6 +36141,20 @@
       "lunchPlace": "АП"
     },
     {
+      "date": "27-12-2026",
+      "route": "Н24",
+      "startPlace": "МК",
+      "endPlace": "АП",
+      "startTime": "19:20",
+      "trains": "7157-7162-7165-7170 7709",
+      "endTime": "3:00",
+      "workHours": "7:40",
+      "nightHours": "5:00",
+      "morningRoute": "25У",
+      "lunch": "3:00-3:00 *",
+      "lunchPlace": "АП"
+    },
+    {
       "route": "Н25",
       "startPlace": "АП",
       "endPlace": "АЭ",
@@ -33501,6 +36240,20 @@
     },
     {
       "date": "19-12-2026",
+      "route": "Н25",
+      "startPlace": "АП",
+      "endPlace": "АЭ",
+      "startTime": "19:20",
+      "trains": "7672 7707",
+      "endTime": "2:00",
+      "workHours": "6:40",
+      "nightHours": "4:00",
+      "morningRoute": "23У",
+      "lunch": "2:00-4:00 **",
+      "lunchPlace": "АЭ"
+    },
+    {
+      "date": "27-12-2026",
       "route": "Н25",
       "startPlace": "АП",
       "endPlace": "АЭ",
@@ -33612,6 +36365,20 @@
       "lunchPlace": "К1"
     },
     {
+      "date": "27-12-2026",
+      "route": "Н40",
+      "startPlace": "К1",
+      "endPlace": "К1",
+      "startTime": "21:00",
+      "trains": "Резерв",
+      "endTime": "2:00",
+      "workHours": "5:00",
+      "nightHours": "4:00",
+      "morningRoute": "40У",
+      "lunch": "2:00-2:00 *",
+      "lunchPlace": "К1"
+    },
+    {
       "route": "Н42",
       "startPlace": "Мкур",
       "endPlace": "Мкур",
@@ -33697,6 +36464,20 @@
     },
     {
       "date": "19-12-2026",
+      "route": "Н42",
+      "startPlace": "Мкур",
+      "endPlace": "Мкур",
+      "startTime": "17:30",
+      "trains": "Резерв",
+      "endTime": "1:00",
+      "workHours": "7:30",
+      "nightHours": "3:00",
+      "morningRoute": "43У",
+      "lunch": "1:00-2:00 **",
+      "lunchPlace": "Мкур"
+    },
+    {
+      "date": "27-12-2026",
       "route": "Н42",
       "startPlace": "Мкур",
       "endPlace": "Мкур",
@@ -33808,6 +36589,20 @@
       "lunchPlace": "СЛ"
     },
     {
+      "date": "27-12-2026",
+      "route": "Н43",
+      "startPlace": "Мкур",
+      "endPlace": "СЛ",
+      "startTime": "18:45",
+      "trains": "6808/6807-6864/6863/6864-6847/6848/6847/7729",
+      "endTime": "2:40",
+      "workHours": "7:55",
+      "nightHours": "4:40",
+      "morningRoute": "44У",
+      "lunch": "2:40-4:15 **",
+      "lunchPlace": "СЛ"
+    },
+    {
       "route": "Н44",
       "startPlace": "Мкур",
       "endPlace": "СЛ",
@@ -33893,6 +36688,20 @@
     },
     {
       "date": "19-12-2026",
+      "route": "Н44",
+      "startPlace": "Мкур",
+      "endPlace": "СЛ",
+      "startTime": "19:00",
+      "trains": "6860-6871/6872/6871/7779",
+      "endTime": "1:30",
+      "workHours": "6:30",
+      "nightHours": "3:30",
+      "morningRoute": "45У",
+      "lunch": "1:30-3:00 **",
+      "lunchPlace": "СЛ"
+    },
+    {
+      "date": "27-12-2026",
       "route": "Н44",
       "startPlace": "Мкур",
       "endPlace": "СЛ",
@@ -34004,6 +36813,20 @@
       "lunchPlace": "АП"
     },
     {
+      "date": "27-12-2026",
+      "route": "Н45",
+      "startPlace": "Мкур",
+      "endPlace": "АП",
+      "startTime": "17:45",
+      "trains": "состав 56м 6800-6827/6828/6827",
+      "endTime": "23:15",
+      "workHours": "5:30",
+      "nightHours": "1:15",
+      "morningRoute": "46У",
+      "lunch": "23:15-3:15 ***",
+      "lunchPlace": "АП"
+    },
+    {
       "route": "Н46",
       "startPlace": "Мкур",
       "endPlace": "СЛ",
@@ -34089,6 +36912,20 @@
     },
     {
       "date": "19-12-2026",
+      "route": "Н46",
+      "startPlace": "Мкур",
+      "endPlace": "СЛ",
+      "startTime": "17:50",
+      "trains": "пасс в НИ 6822-6841/6842/6841/7731",
+      "endTime": "2:00",
+      "workHours": "8:10",
+      "nightHours": "4:00",
+      "morningRoute": "47У",
+      "lunch": "2:00-3:35 **",
+      "lunchPlace": "СЛ"
+    },
+    {
+      "date": "27-12-2026",
       "route": "Н46",
       "startPlace": "Мкур",
       "endPlace": "СЛ",
@@ -34187,6 +37024,20 @@
     },
     {
       "date": "19-12-2026",
+      "route": "Н47",
+      "startPlace": "Мкур",
+      "endPlace": "НИ",
+      "startTime": "18:05",
+      "trains": "6810-6037",
+      "endTime": "0:20",
+      "workHours": "6:15",
+      "nightHours": "2:20",
+      "morningRoute": "48У",
+      "lunch": "0:20-2:05 **",
+      "lunchPlace": "НИ"
+    },
+    {
+      "date": "27-12-2026",
       "route": "Н47",
       "startPlace": "Мкур",
       "endPlace": "НИ",
@@ -34298,6 +37149,20 @@
       "lunchPlace": "АП"
     },
     {
+      "date": "27-12-2026",
+      "route": "Н48",
+      "startPlace": "Мкур",
+      "endPlace": "АП",
+      "startTime": "19:25",
+      "trains": "6828-6855/6856/6855 в депо",
+      "endTime": "2:45",
+      "workHours": "7:20",
+      "nightHours": "4:45",
+      "morningRoute": "49У",
+      "lunch": "2:45-4:45 **",
+      "lunchPlace": "АП"
+    },
+    {
       "route": "Н49",
       "startPlace": "Мкур",
       "endPlace": "СЛ",
@@ -34383,6 +37248,20 @@
     },
     {
       "date": "19-12-2026",
+      "route": "Н49",
+      "startPlace": "Мкур",
+      "endPlace": "СЛ",
+      "startTime": "17:15",
+      "trains": "6788-6835/6836/6835/7727",
+      "endTime": "0:30",
+      "workHours": "7:15",
+      "nightHours": "2:30",
+      "morningRoute": "50У",
+      "lunch": "0:30-2:00 **",
+      "lunchPlace": "СЛ"
+    },
+    {
+      "date": "27-12-2026",
       "route": "Н49",
       "startPlace": "Мкур",
       "endPlace": "СЛ",
@@ -34494,6 +37373,20 @@
       "lunchPlace": "КЛ"
     },
     {
+      "date": "27-12-2026",
+      "route": "Н50",
+      "startPlace": "Мкур",
+      "endPlace": "КЛ",
+      "startTime": "18:25",
+      "trains": "6798/6797-6852/7677",
+      "endTime": "1:00",
+      "workHours": "6:35",
+      "nightHours": "3:00",
+      "morningRoute": "51У",
+      "lunch": "1:00-2:05 **",
+      "lunchPlace": "КЛ"
+    },
+    {
       "route": "Н51",
       "startPlace": "Мкур",
       "endPlace": "НИ",
@@ -34579,6 +37472,20 @@
     },
     {
       "date": "19-12-2026",
+      "route": "Н51",
+      "startPlace": "Мкур",
+      "endPlace": "НИ",
+      "startTime": "20:45",
+      "trains": "6844-6863",
+      "endTime": "3:00",
+      "workHours": "6:15",
+      "nightHours": "5:00",
+      "morningRoute": "52У",
+      "lunch": "3:00-4:00 **",
+      "lunchPlace": "НИ"
+    },
+    {
+      "date": "27-12-2026",
       "route": "Н51",
       "startPlace": "Мкур",
       "endPlace": "НИ",
@@ -34690,6 +37597,20 @@
       "lunchPlace": "ФР"
     },
     {
+      "date": "27-12-2026",
+      "route": "Н52",
+      "startPlace": "Мкур",
+      "endPlace": "ФР",
+      "startTime": "20:50",
+      "trains": "6832/6831-6878/6877/6878",
+      "endTime": "3:30",
+      "workHours": "6:40",
+      "nightHours": "5:30",
+      "morningRoute": "53У",
+      "lunch": "3:30-4:30 **",
+      "lunchPlace": "ФР"
+    },
+    {
       "route": "Н53",
       "startPlace": "АП",
       "endPlace": "СЛ",
@@ -34788,6 +37709,20 @@
       "lunchPlace": "СЛ"
     },
     {
+      "date": "27-12-2026",
+      "route": "Н53",
+      "startPlace": "АП",
+      "endPlace": "СЛ",
+      "startTime": "19:10",
+      "trains": "7674",
+      "endTime": "2:25",
+      "workHours": "7:15",
+      "nightHours": "4:25",
+      "morningRoute": "54У",
+      "lunch": "2:25-3:25 **",
+      "lunchPlace": "СЛ"
+    },
+    {
       "route": "Н54",
       "startPlace": "Мкур",
       "endPlace": "НИ",
@@ -34873,6 +37808,20 @@
     },
     {
       "date": "19-12-2026",
+      "route": "Н54",
+      "startPlace": "Мкур",
+      "endPlace": "НИ",
+      "startTime": "20:05",
+      "trains": "6840-6035",
+      "endTime": "1:00",
+      "workHours": "4:55",
+      "nightHours": "3:00",
+      "morningRoute": "55У",
+      "lunch": "1:00-2:00 **",
+      "lunchPlace": "НИ"
+    },
+    {
+      "date": "27-12-2026",
       "route": "Н54",
       "startPlace": "Мкур",
       "endPlace": "НИ",
@@ -34971,6 +37920,20 @@
     },
     {
       "date": "19-12-2026",
+      "route": "Н55",
+      "startPlace": "Мкур",
+      "endPlace": "ХР",
+      "startTime": "18:40",
+      "trains": "6818-7635",
+      "endTime": "0:55",
+      "workHours": "6:15",
+      "nightHours": "2:55",
+      "morningRoute": "56У",
+      "lunch": "0:55-2:55 **",
+      "lunchPlace": "ХР"
+    },
+    {
+      "date": "27-12-2026",
       "route": "Н55",
       "startPlace": "Мкур",
       "endPlace": "ХР",
@@ -35069,6 +38032,20 @@
     },
     {
       "date": "19-12-2026",
+      "route": "Н56",
+      "startPlace": "АП",
+      "endPlace": "ПО",
+      "startTime": "21:50",
+      "trains": "6890",
+      "endTime": "3:00",
+      "workHours": "5:10",
+      "nightHours": "5:00",
+      "morningRoute": "57У",
+      "lunch": "3:00-3:00 *",
+      "lunchPlace": "ПО"
+    },
+    {
+      "date": "27-12-2026",
       "route": "Н56",
       "startPlace": "АП",
       "endPlace": "ПО",
@@ -35167,6 +38144,20 @@
     },
     {
       "date": "19-12-2026",
+      "route": "Н57",
+      "startPlace": "АП",
+      "endPlace": "СЛ",
+      "startTime": "18:45",
+      "trains": "(6793 в депо)-7798",
+      "endTime": "3:10",
+      "workHours": "8:25",
+      "nightHours": "5:10",
+      "morningRoute": "42У",
+      "lunch": "3:10-5:00 **",
+      "lunchPlace": "СЛ"
+    },
+    {
+      "date": "27-12-2026",
       "route": "Н57",
       "startPlace": "АП",
       "endPlace": "СЛ",
@@ -35265,6 +38256,20 @@
     },
     {
       "date": "19-12-2026",
+      "route": "Н58",
+      "startPlace": "К1",
+      "endPlace": "К1",
+      "startTime": "20:30",
+      "trains": "Берут состав от п.6161",
+      "endTime": "0:30",
+      "workHours": "4:00",
+      "nightHours": "2:30",
+      "morningRoute": "59У",
+      "lunch": "0:30-0:30 *",
+      "lunchPlace": "К1"
+    },
+    {
+      "date": "27-12-2026",
       "route": "Н58",
       "startPlace": "К1",
       "endPlace": "К1",
@@ -35376,6 +38381,20 @@
       "lunchPlace": "МК"
     },
     {
+      "date": "27-12-2026",
+      "route": "Н59",
+      "startPlace": "К1",
+      "endPlace": "МК",
+      "startTime": "19:00",
+      "trains": "Состав 10м. 6117/6118",
+      "endTime": "1:30",
+      "workHours": "6:30",
+      "nightHours": "3:30",
+      "morningRoute": "60У",
+      "lunch": "1:30-3:30 **",
+      "lunchPlace": "МК"
+    },
+    {
       "route": "Н60",
       "startPlace": "К1",
       "endPlace": "НП",
@@ -35474,6 +38493,20 @@
       "lunchPlace": "НП"
     },
     {
+      "date": "27-12-2026",
+      "route": "Н60",
+      "startPlace": "К1",
+      "endPlace": "НП",
+      "startTime": "17:00",
+      "trains": "Состав 11м. 6113/6114 по ст.М.Киевская состав сдают по смене, пасс. До ст.Новопеределкино",
+      "endTime": "1:00",
+      "workHours": "8:00",
+      "nightHours": "3:00",
+      "morningRoute": "58У",
+      "lunch": "1:00-1:00 *",
+      "lunchPlace": "НП"
+    },
+    {
       "route": "Н62",
       "startPlace": "К1",
       "endPlace": "СХ",
@@ -35559,6 +38592,20 @@
     },
     {
       "date": "19-12-2026",
+      "route": "Н62",
+      "startPlace": "К1",
+      "endPlace": "СХ",
+      "startTime": "22:00",
+      "trains": "6139",
+      "endTime": "3:00",
+      "workHours": "5:00",
+      "nightHours": "5:00",
+      "morningRoute": "63У",
+      "lunch": "3:00-3:00 *",
+      "lunchPlace": "СХ"
+    },
+    {
+      "date": "27-12-2026",
       "route": "Н62",
       "startPlace": "К1",
       "endPlace": "СХ",
@@ -35670,6 +38717,20 @@
       "lunchPlace": "АП"
     },
     {
+      "date": "27-12-2026",
+      "route": "Н63",
+      "startPlace": "К1",
+      "endPlace": "АП",
+      "startTime": "17:05",
+      "trains": "Берут состав от п.6136 под 6115/6116 АП сдают по смене",
+      "endTime": "23:05",
+      "workHours": "6:00",
+      "nightHours": "1:05",
+      "morningRoute": "64У",
+      "lunch": "23:05-3:05 ***",
+      "lunchPlace": "АП"
+    },
+    {
       "route": "Н64",
       "startPlace": "К1",
       "endPlace": "К1",
@@ -35768,6 +38829,20 @@
       "lunchPlace": "К1"
     },
     {
+      "date": "27-12-2026",
+      "route": "Н64",
+      "startPlace": "К1",
+      "endPlace": "К1",
+      "startTime": "22:30",
+      "trains": "Берут состав от п.6277",
+      "endTime": "2:15",
+      "workHours": "3:45",
+      "nightHours": "3:45",
+      "morningRoute": "62У",
+      "lunch": "2:15-3:45 **",
+      "lunchPlace": "К1"
+    },
+    {
       "route": "Н65",
       "startPlace": "МК",
       "endPlace": "МК",
@@ -35866,6 +38941,20 @@
       "lunchPlace": "МК"
     },
     {
+      "date": "27-12-2026",
+      "route": "Н65",
+      "startPlace": "МК",
+      "endPlace": "МК",
+      "startTime": "17:00",
+      "trains": "Резерв",
+      "endTime": "2:00",
+      "workHours": "9:00",
+      "nightHours": "4:00",
+      "morningRoute": "66У",
+      "lunch": "2:00-2:00 *",
+      "lunchPlace": "МК"
+    },
+    {
       "route": "Н66",
       "startPlace": "МК",
       "endPlace": "МК",
@@ -35951,6 +39040,20 @@
     },
     {
       "date": "19-12-2026",
+      "route": "Н66",
+      "startPlace": "МК",
+      "endPlace": "МК",
+      "startTime": "18:00",
+      "trains": "Резерв",
+      "endTime": "2:00",
+      "workHours": "8:00",
+      "nightHours": "4:00",
+      "morningRoute": "67У",
+      "lunch": "2:00-2:00 *",
+      "lunchPlace": "МК"
+    },
+    {
+      "date": "27-12-2026",
       "route": "Н66",
       "startPlace": "МК",
       "endPlace": "МК",
@@ -36062,6 +39165,20 @@
       "lunchPlace": "МК"
     },
     {
+      "date": "27-12-2026",
+      "route": "Н67",
+      "startPlace": "МК",
+      "endPlace": "МК",
+      "startTime": "20:00",
+      "trains": "Резерв",
+      "endTime": "2:00",
+      "workHours": "6:00",
+      "nightHours": "4:00",
+      "morningRoute": "65У",
+      "lunch": "2:00-2:00 *",
+      "lunchPlace": "МК"
+    },
+    {
       "route": "Н98",
       "startPlace": "МК",
       "endPlace": "МК",
@@ -36160,6 +39277,20 @@
       "lunchPlace": "МК"
     },
     {
+      "date": "27-12-2026",
+      "route": "Н98",
+      "startPlace": "МК",
+      "endPlace": "МК",
+      "startTime": "19:00",
+      "trains": "Резерв",
+      "endTime": "2:00",
+      "workHours": "7:00",
+      "nightHours": "4:00",
+      "morningRoute": "98У",
+      "lunch": "2:00-2:00 *",
+      "lunchPlace": "МК"
+    },
+    {
       "route": "Н99",
       "startPlace": "МК",
       "endPlace": "МК",
@@ -36245,6 +39376,20 @@
     },
     {
       "date": "19-12-2026",
+      "route": "Н99",
+      "startPlace": "МК",
+      "endPlace": "МК",
+      "startTime": "20:05",
+      "trains": "Резерв",
+      "endTime": "2:00",
+      "workHours": "5:55",
+      "nightHours": "4:00",
+      "morningRoute": "99У",
+      "lunch": "2:00-2:00 *",
+      "lunchPlace": "МК"
+    },
+    {
+      "date": "27-12-2026",
       "route": "Н99",
       "startPlace": "МК",
       "endPlace": "МК",
@@ -36325,6 +39470,17 @@
     },
     {
       "date": "19-12-2026",
+      "route": "1У",
+      "startPlace": "МК",
+      "endPlace": "МК",
+      "startTime": "2:00",
+      "trains": "Резерв",
+      "endTime": "6:30",
+      "workHours": "4:30",
+      "nightHours": "4:00"
+    },
+    {
+      "date": "27-12-2026",
       "route": "1У",
       "startPlace": "МК",
       "endPlace": "МК",
@@ -36402,6 +39558,17 @@
     },
     {
       "date": "19-12-2026",
+      "route": "2У",
+      "startPlace": "АП",
+      "endPlace": "МК",
+      "startTime": "3:15",
+      "trains": "7743 6416",
+      "endTime": "10:15",
+      "workHours": "7:00",
+      "nightHours": "2:45"
+    },
+    {
+      "date": "27-12-2026",
       "route": "2У",
       "startPlace": "АП",
       "endPlace": "МК",
@@ -36479,6 +39646,17 @@
     },
     {
       "date": "19-12-2026",
+      "route": "3У",
+      "startPlace": "МК",
+      "endPlace": "МК",
+      "startTime": "3:30",
+      "trains": "6403-6412",
+      "endTime": "8:55",
+      "workHours": "5:25",
+      "nightHours": "2:30"
+    },
+    {
+      "date": "27-12-2026",
       "route": "3У",
       "startPlace": "МК",
       "endPlace": "МК",
@@ -36556,6 +39734,17 @@
     },
     {
       "date": "19-12-2026",
+      "route": "4У",
+      "startPlace": "НА",
+      "endPlace": "МК",
+      "startTime": "4:55",
+      "trains": "6404",
+      "endTime": "7:20",
+      "workHours": "2:25",
+      "nightHours": "1:05"
+    },
+    {
+      "date": "27-12-2026",
       "route": "4У",
       "startPlace": "НА",
       "endPlace": "МК",
@@ -36633,6 +39822,17 @@
     },
     {
       "date": "19-12-2026",
+      "route": "6У",
+      "startPlace": "МЦ",
+      "endPlace": "МК",
+      "startTime": "2:45",
+      "trains": "6304",
+      "endTime": "9:45",
+      "workHours": "7:00",
+      "nightHours": "3:15"
+    },
+    {
+      "date": "27-12-2026",
       "route": "6У",
       "startPlace": "МЦ",
       "endPlace": "МК",
@@ -36710,6 +39910,17 @@
     },
     {
       "date": "19-12-2026",
+      "route": "7У",
+      "startPlace": "МЦ",
+      "endPlace": "МК",
+      "startTime": "1:35",
+      "trains": "6302",
+      "endTime": "7:05",
+      "workHours": "5:30",
+      "nightHours": "4:25"
+    },
+    {
+      "date": "27-12-2026",
       "route": "7У",
       "startPlace": "МЦ",
       "endPlace": "МК",
@@ -36787,6 +39998,17 @@
     },
     {
       "date": "19-12-2026",
+      "route": "8У",
+      "startPlace": "МК",
+      "endPlace": "МК",
+      "startTime": "4:00",
+      "trains": "6401-6410, готовят под 6283",
+      "endTime": "9:10",
+      "workHours": "5:10",
+      "nightHours": "2:00"
+    },
+    {
+      "date": "27-12-2026",
       "route": "8У",
       "startPlace": "МК",
       "endPlace": "МК",
@@ -36874,6 +40096,17 @@
       "nightHours": "1:30"
     },
     {
+      "date": "27-12-2026",
+      "route": "9У",
+      "startPlace": "МЦ",
+      "endPlace": "АП",
+      "startTime": "4:30",
+      "trains": "6332 по ст.М.Киевская сдают по смене, берут состав 22м. 7883 в депо",
+      "endTime": "10:20",
+      "workHours": "5:50",
+      "nightHours": "1:30"
+    },
+    {
       "route": "10У",
       "startPlace": "НА",
       "endPlace": "МК",
@@ -36951,6 +40184,17 @@
       "nightHours": "2:40"
     },
     {
+      "date": "27-12-2026",
+      "route": "10У",
+      "startPlace": "НА",
+      "endPlace": "МК",
+      "startTime": "3:20",
+      "trains": "6402",
+      "endTime": "8:00",
+      "workHours": "4:40",
+      "nightHours": "2:40"
+    },
+    {
       "route": "12У",
       "startPlace": "К1",
       "endPlace": "МК",
@@ -36963,6 +40207,17 @@
     },
     {
       "date": "20-12-2026",
+      "route": "12У",
+      "startPlace": "К1",
+      "endPlace": "МК",
+      "startTime": "4:00",
+      "trains": "состав 20м. 7017/7018",
+      "endTime": "10:00",
+      "workHours": "6:00",
+      "nightHours": "2:00"
+    },
+    {
+      "date": "27-12-2026",
       "route": "12У",
       "startPlace": "К1",
       "endPlace": "МК",
@@ -37040,6 +40295,17 @@
     },
     {
       "date": "19-12-2026",
+      "route": "13У",
+      "startPlace": "МК",
+      "endPlace": "МК",
+      "startTime": "4:00",
+      "trains": "6405-6414",
+      "endTime": "9:40",
+      "workHours": "5:40",
+      "nightHours": "2:00"
+    },
+    {
+      "date": "27-12-2026",
       "route": "13У",
       "startPlace": "МК",
       "endPlace": "МК",
@@ -37117,6 +40383,17 @@
     },
     {
       "date": "19-12-2026",
+      "route": "14У",
+      "startPlace": "НА",
+      "endPlace": "МК",
+      "startTime": "5:30",
+      "trains": "6408",
+      "endTime": "7:50",
+      "workHours": "2:20",
+      "nightHours": "0:30"
+    },
+    {
+      "date": "27-12-2026",
       "route": "14У",
       "startPlace": "НА",
       "endPlace": "МК",
@@ -37194,6 +40471,17 @@
     },
     {
       "date": "19-12-2026",
+      "route": "15У",
+      "startPlace": "НП",
+      "endPlace": "МК",
+      "startTime": "3:15",
+      "trains": "По ст.Новопеределкино состав сдают по смене под п.6910, пасс. до ст.М.Киевская",
+      "endTime": "6:10",
+      "workHours": "2:55",
+      "nightHours": "2:45"
+    },
+    {
+      "date": "27-12-2026",
       "route": "15У",
       "startPlace": "НП",
       "endPlace": "МК",
@@ -37281,6 +40569,17 @@
       "nightHours": "4:00"
     },
     {
+      "date": "27-12-2026",
+      "route": "17У",
+      "startPlace": "МК",
+      "endPlace": "АП",
+      "startTime": "3:00",
+      "trains": "7671 6202-7885",
+      "endTime": "9:10",
+      "workHours": "6:10",
+      "nightHours": "3:00"
+    },
+    {
       "route": "18У",
       "startPlace": "БК",
       "endPlace": "МК",
@@ -37348,6 +40647,17 @@
     },
     {
       "date": "19-12-2026",
+      "route": "18У",
+      "startPlace": "БК",
+      "endPlace": "МК",
+      "startTime": "1:00",
+      "trains": "7801-7802 6204",
+      "endTime": "8:35",
+      "workHours": "7:35",
+      "nightHours": "5:00"
+    },
+    {
+      "date": "27-12-2026",
       "route": "18У",
       "startPlace": "БК",
       "endPlace": "МК",
@@ -37435,6 +40745,17 @@
       "nightHours": "2:00"
     },
     {
+      "date": "27-12-2026",
+      "route": "19У",
+      "startPlace": "АП",
+      "endPlace": "АП",
+      "startTime": "1:00",
+      "trains": "В распоряжении ТЧД",
+      "endTime": "3:30",
+      "workHours": "2:30",
+      "nightHours": "2:30"
+    },
+    {
       "route": "20У",
       "startPlace": "К1",
       "endPlace": "МК",
@@ -37502,6 +40823,17 @@
     },
     {
       "date": "19-12-2026",
+      "route": "20У",
+      "startPlace": "К1",
+      "endPlace": "МК",
+      "startTime": "2:40",
+      "trains": "состав 12м. 6103/6104",
+      "endTime": "8:40",
+      "workHours": "6:00",
+      "nightHours": "3:20"
+    },
+    {
+      "date": "27-12-2026",
       "route": "20У",
       "startPlace": "К1",
       "endPlace": "МК",
@@ -37589,6 +40921,17 @@
       "nightHours": "4:30"
     },
     {
+      "date": "27-12-2026",
+      "route": "21У",
+      "startPlace": "К1",
+      "endPlace": "МК",
+      "startTime": "1:30",
+      "trains": "7015/7016",
+      "endTime": "7:30",
+      "workHours": "6:00",
+      "nightHours": "4:30"
+    },
+    {
       "route": "22У",
       "startPlace": "МЦ",
       "endPlace": "МК",
@@ -37666,6 +41009,17 @@
       "nightHours": "3:10"
     },
     {
+      "date": "27-12-2026",
+      "route": "22У",
+      "startPlace": "МЦ",
+      "endPlace": "МК",
+      "startTime": "2:50",
+      "trains": "7192",
+      "endTime": "8:30",
+      "workHours": "5:40",
+      "nightHours": "3:10"
+    },
+    {
       "route": "23У",
       "startPlace": "АЭ",
       "endPlace": "МК",
@@ -37743,6 +41097,17 @@
       "nightHours": "2:00"
     },
     {
+      "date": "27-12-2026",
+      "route": "23У",
+      "startPlace": "АЭ",
+      "endPlace": "МК",
+      "startTime": "4:00",
+      "trains": "7102-7105-7110",
+      "endTime": "9:20",
+      "workHours": "5:20",
+      "nightHours": "2:00"
+    },
+    {
       "route": "24У",
       "startPlace": "АЭ",
       "endPlace": "МК",
@@ -37810,6 +41175,17 @@
     },
     {
       "date": "19-12-2026",
+      "route": "24У",
+      "startPlace": "АЭ",
+      "endPlace": "МК",
+      "startTime": "5:00",
+      "trains": "7106",
+      "endTime": "8:20",
+      "workHours": "3:20",
+      "nightHours": "1:00"
+    },
+    {
+      "date": "27-12-2026",
       "route": "24У",
       "startPlace": "АЭ",
       "endPlace": "МК",
@@ -37887,6 +41263,17 @@
     },
     {
       "date": "19-12-2026",
+      "route": "25У",
+      "startPlace": "АП",
+      "endPlace": "АП",
+      "startTime": "3:00",
+      "trains": "В распоряжении ТЧД",
+      "endTime": "7:20",
+      "workHours": "4:20",
+      "nightHours": "3:00"
+    },
+    {
+      "date": "27-12-2026",
       "route": "25У",
       "startPlace": "АП",
       "endPlace": "АП",
@@ -37964,6 +41351,17 @@
     },
     {
       "date": "19-12-2026",
+      "route": "40У",
+      "startPlace": "К1",
+      "endPlace": "К1",
+      "startTime": "2:00",
+      "trains": "Резерв",
+      "endTime": "9:00",
+      "workHours": "7:00",
+      "nightHours": "4:00"
+    },
+    {
+      "date": "27-12-2026",
       "route": "40У",
       "startPlace": "К1",
       "endPlace": "К1",
@@ -38051,6 +41449,17 @@
       "nightHours": "1:00"
     },
     {
+      "date": "27-12-2026",
+      "route": "42У",
+      "startPlace": "СЛ",
+      "endPlace": "Мкур",
+      "startTime": "5:00",
+      "trains": "состав 46м. 7794/6652/6651",
+      "endTime": "8:35",
+      "workHours": "3:35",
+      "nightHours": "1:00"
+    },
+    {
       "route": "43У",
       "startPlace": "Мкур",
       "endPlace": "Мкур",
@@ -38128,6 +41537,17 @@
       "nightHours": "4:00"
     },
     {
+      "date": "27-12-2026",
+      "route": "43У",
+      "startPlace": "Мкур",
+      "endPlace": "Мкур",
+      "startTime": "2:00",
+      "trains": "Резерв",
+      "endTime": "6:30",
+      "workHours": "4:30",
+      "nightHours": "4:00"
+    },
+    {
       "route": "44У",
       "startPlace": "СЛ",
       "endPlace": "Мкур",
@@ -38195,6 +41615,17 @@
     },
     {
       "date": "19-12-2026",
+      "route": "44У",
+      "startPlace": "СЛ",
+      "endPlace": "Мкур",
+      "startTime": "4:15",
+      "trains": "7769-6646/6645",
+      "endTime": "8:20",
+      "workHours": "4:05",
+      "nightHours": "1:45"
+    },
+    {
+      "date": "27-12-2026",
       "route": "44У",
       "startPlace": "СЛ",
       "endPlace": "Мкур",
@@ -38272,6 +41703,17 @@
     },
     {
       "date": "19-12-2026",
+      "route": "45У",
+      "startPlace": "СЛ",
+      "endPlace": "Мкур",
+      "startTime": "3:00",
+      "trains": "состав 50м. 7771-6650/6649",
+      "endTime": "8:30",
+      "workHours": "5:30",
+      "nightHours": "3:00"
+    },
+    {
+      "date": "27-12-2026",
       "route": "45У",
       "startPlace": "СЛ",
       "endPlace": "Мкур",
@@ -38349,6 +41791,17 @@
     },
     {
       "date": "19-12-2026",
+      "route": "46У",
+      "startPlace": "АП",
+      "endPlace": "Мкур",
+      "startTime": "3:15",
+      "trains": "готовит и выдает состав под п №6630, состав 45м 6644/6643/6644-6667",
+      "endTime": "9:45",
+      "workHours": "6:30",
+      "nightHours": "2:45"
+    },
+    {
+      "date": "27-12-2026",
       "route": "46У",
       "startPlace": "АП",
       "endPlace": "Мкур",
@@ -38426,6 +41879,17 @@
     },
     {
       "date": "19-12-2026",
+      "route": "47У",
+      "startPlace": "СЛ",
+      "endPlace": "АП",
+      "startTime": "3:35",
+      "trains": "7797",
+      "endTime": "7:25",
+      "workHours": "3:50",
+      "nightHours": "2:25"
+    },
+    {
+      "date": "27-12-2026",
       "route": "47У",
       "startPlace": "СЛ",
       "endPlace": "АП",
@@ -38503,6 +41967,17 @@
     },
     {
       "date": "19-12-2026",
+      "route": "48У",
+      "startPlace": "НИ",
+      "endPlace": "Мкур",
+      "startTime": "2:05",
+      "trains": "7656-6635",
+      "endTime": "7:50",
+      "workHours": "5:45",
+      "nightHours": "3:55"
+    },
+    {
+      "date": "27-12-2026",
       "route": "48У",
       "startPlace": "НИ",
       "endPlace": "Мкур",
@@ -38590,6 +42065,17 @@
       "nightHours": "2:40"
     },
     {
+      "date": "27-12-2026",
+      "route": "49У",
+      "startPlace": "АП",
+      "endPlace": "Мкур",
+      "startTime": "4:45",
+      "trains": "состав 43м 6630/6629/6630-6009-пасс в Мкур",
+      "endTime": "9:25",
+      "workHours": "4:40",
+      "nightHours": "1:15"
+    },
+    {
       "route": "50У",
       "startPlace": "СЛ",
       "endPlace": "АП",
@@ -38657,6 +42143,17 @@
     },
     {
       "date": "19-12-2026",
+      "route": "50У",
+      "startPlace": "СЛ",
+      "endPlace": "АП",
+      "startTime": "2:00",
+      "trains": "состав 45м. 7749",
+      "endTime": "6:45",
+      "workHours": "4:45",
+      "nightHours": "4:00"
+    },
+    {
+      "date": "27-12-2026",
       "route": "50У",
       "startPlace": "СЛ",
       "endPlace": "АП",
@@ -38744,6 +42241,17 @@
       "nightHours": "3:55"
     },
     {
+      "date": "27-12-2026",
+      "route": "51У",
+      "startPlace": "КЛ",
+      "endPlace": "Мкур",
+      "startTime": "2:05",
+      "trains": "6635",
+      "endTime": "7:30",
+      "workHours": "5:25",
+      "nightHours": "3:55"
+    },
+    {
       "route": "52У",
       "startPlace": "НИ",
       "endPlace": "Мкур",
@@ -38821,6 +42329,17 @@
       "nightHours": "2:00"
     },
     {
+      "date": "27-12-2026",
+      "route": "52У",
+      "startPlace": "НИ",
+      "endPlace": "Мкур",
+      "startTime": "4:00",
+      "trains": "6610-6625/6626/6625-6670/6669",
+      "endTime": "9:30",
+      "workHours": "5:30",
+      "nightHours": "2:00"
+    },
+    {
       "route": "53У",
       "startPlace": "ФР",
       "endPlace": "Мкур",
@@ -38888,6 +42407,17 @@
     },
     {
       "date": "19-12-2026",
+      "route": "53У",
+      "startPlace": "ФР",
+      "endPlace": "Мкур",
+      "startTime": "4:30",
+      "trains": "6005-6010-6659",
+      "endTime": "9:35",
+      "workHours": "5:05",
+      "nightHours": "1:30"
+    },
+    {
+      "date": "27-12-2026",
       "route": "53У",
       "startPlace": "ФР",
       "endPlace": "Мкур",
@@ -38965,6 +42495,17 @@
     },
     {
       "date": "19-12-2026",
+      "route": "54У",
+      "startPlace": "СЛ",
+      "endPlace": "Мкур",
+      "startTime": "3:25",
+      "trains": "7775-6640/6639",
+      "endTime": "7:45",
+      "workHours": "4:20",
+      "nightHours": "2:35"
+    },
+    {
+      "date": "27-12-2026",
       "route": "54У",
       "startPlace": "СЛ",
       "endPlace": "Мкур",
@@ -39042,6 +42583,17 @@
     },
     {
       "date": "19-12-2026",
+      "route": "55У",
+      "startPlace": "НИ",
+      "endPlace": "Мкур",
+      "startTime": "2:00",
+      "trains": "6006-6653",
+      "endTime": "9:05",
+      "workHours": "7:05",
+      "nightHours": "4:00"
+    },
+    {
+      "date": "27-12-2026",
       "route": "55У",
       "startPlace": "НИ",
       "endPlace": "Мкур",
@@ -39119,6 +42671,17 @@
     },
     {
       "date": "19-12-2026",
+      "route": "56У",
+      "startPlace": "ХР",
+      "endPlace": "АП",
+      "startTime": "2:55",
+      "trains": "7650-6623/6624/6623",
+      "endTime": "8:40",
+      "workHours": "5:45",
+      "nightHours": "3:05"
+    },
+    {
+      "date": "27-12-2026",
       "route": "56У",
       "startPlace": "ХР",
       "endPlace": "АП",
@@ -39196,6 +42759,17 @@
     },
     {
       "date": "19-12-2026",
+      "route": "57У",
+      "startPlace": "ПО",
+      "endPlace": "АП",
+      "startTime": "3:00",
+      "trains": "6620/6619/6620-6637/6638/6637",
+      "endTime": "9:50",
+      "workHours": "6:50",
+      "nightHours": "3:00"
+    },
+    {
+      "date": "27-12-2026",
       "route": "57У",
       "startPlace": "ПО",
       "endPlace": "АП",
@@ -39283,6 +42857,17 @@
       "nightHours": "6:00"
     },
     {
+      "date": "27-12-2026",
+      "route": "58У",
+      "startPlace": "НП",
+      "endPlace": "АП",
+      "startTime": "1:00",
+      "trains": "По ст.Новопеределкино берут состав 15м. 7631 в депо",
+      "endTime": "4:00",
+      "workHours": "3:00",
+      "nightHours": "3:00"
+    },
+    {
       "route": "59У",
       "startPlace": "К1",
       "endPlace": "К1",
@@ -39360,6 +42945,17 @@
       "nightHours": "5:30"
     },
     {
+      "date": "27-12-2026",
+      "route": "59У",
+      "startPlace": "К1",
+      "endPlace": "К1",
+      "startTime": "0:30",
+      "trains": "7645-7646 состав сдают по смене под п.6106",
+      "endTime": "7:00",
+      "workHours": "6:30",
+      "nightHours": "5:30"
+    },
+    {
       "route": "60У",
       "startPlace": "МК",
       "endPlace": "К1",
@@ -39427,6 +43023,17 @@
     },
     {
       "date": "19-12-2026",
+      "route": "60У",
+      "startPlace": "МК",
+      "endPlace": "К1",
+      "startTime": "3:30",
+      "trains": "6151/6152",
+      "endTime": "9:00",
+      "workHours": "5:30",
+      "nightHours": "2:30"
+    },
+    {
+      "date": "27-12-2026",
       "route": "60У",
       "startPlace": "МК",
       "endPlace": "К1",
@@ -39504,6 +43111,17 @@
     },
     {
       "date": "19-12-2026",
+      "route": "62У",
+      "startPlace": "К1",
+      "endPlace": "К1",
+      "startTime": "3:45",
+      "trains": "6131-6132",
+      "endTime": "12:00",
+      "workHours": "8:15",
+      "nightHours": "2:15"
+    },
+    {
+      "date": "27-12-2026",
       "route": "62У",
       "startPlace": "К1",
       "endPlace": "К1",
@@ -39591,6 +43209,17 @@
       "nightHours": "3:00"
     },
     {
+      "date": "27-12-2026",
+      "route": "63У",
+      "startPlace": "СУ",
+      "endPlace": "К1",
+      "startTime": "3:00",
+      "trains": "7695 6130",
+      "endTime": "8:00",
+      "workHours": "5:00",
+      "nightHours": "3:00"
+    },
+    {
       "route": "64У",
       "startPlace": "АП",
       "endPlace": "К1",
@@ -39658,6 +43287,17 @@
     },
     {
       "date": "19-12-2026",
+      "route": "64У",
+      "startPlace": "АП",
+      "endPlace": "К1",
+      "startTime": "3:05",
+      "trains": "берут по смене АП 6149/6150 в отстой",
+      "endTime": "8:50",
+      "workHours": "5:45",
+      "nightHours": "2:55"
+    },
+    {
+      "date": "27-12-2026",
       "route": "64У",
       "startPlace": "АП",
       "endPlace": "К1",
@@ -39745,6 +43385,17 @@
       "nightHours": "4:00"
     },
     {
+      "date": "27-12-2026",
+      "route": "65У",
+      "startPlace": "МК",
+      "endPlace": "МК",
+      "startTime": "2:00",
+      "trains": "Резерв",
+      "endTime": "8:00",
+      "workHours": "6:00",
+      "nightHours": "4:00"
+    },
+    {
       "route": "66У",
       "startPlace": "МК",
       "endPlace": "МК",
@@ -39822,6 +43473,17 @@
       "nightHours": "3:00"
     },
     {
+      "date": "27-12-2026",
+      "route": "66У",
+      "startPlace": "МК",
+      "endPlace": "МК",
+      "startTime": "2:00",
+      "trains": "Резерв",
+      "endTime": "5:00",
+      "workHours": "3:00",
+      "nightHours": "3:00"
+    },
+    {
       "route": "67У",
       "startPlace": "МК",
       "endPlace": "МК",
@@ -39889,6 +43551,17 @@
     },
     {
       "date": "19-12-2026",
+      "route": "67У",
+      "startPlace": "МК",
+      "endPlace": "МК",
+      "startTime": "2:00",
+      "trains": "Резерв",
+      "endTime": "6:00",
+      "workHours": "4:00",
+      "nightHours": "4:00"
+    },
+    {
+      "date": "27-12-2026",
       "route": "67У",
       "startPlace": "МК",
       "endPlace": "МК",
@@ -39976,6 +43649,17 @@
       "nightHours": "3:00"
     },
     {
+      "date": "27-12-2026",
+      "route": "98У",
+      "startPlace": "МК",
+      "endPlace": "МК",
+      "startTime": "2:00",
+      "trains": "Резерв",
+      "endTime": "5:00",
+      "workHours": "3:00",
+      "nightHours": "3:00"
+    },
+    {
       "route": "99У",
       "startPlace": "МК",
       "endPlace": "МК",
@@ -40043,6 +43727,17 @@
     },
     {
       "date": "19-12-2026",
+      "route": "99У",
+      "startPlace": "МК",
+      "endPlace": "МК",
+      "startTime": "2:00",
+      "trains": "Резерв",
+      "endTime": "7:05",
+      "workHours": "5:05",
+      "nightHours": "4:00"
+    },
+    {
+      "date": "27-12-2026",
       "route": "99У",
       "startPlace": "МК",
       "endPlace": "МК",
@@ -40054,7 +43749,7 @@
     }
   ],
   "stats": {
-    "rows": 1616,
+    "rows": 1765,
     "routes": 149,
     "markers": [
       "06-12-2026",
@@ -40064,6 +43759,7 @@
       "17-12-2026",
       "19-12-2026",
       "20-12-2026",
+      "27-12-2026",
       "вс",
       "пн-чт",
       "пт",
@@ -40074,32 +43770,47 @@
   "meta": {
     "exists": true,
     "version": "2026-12-01",
-    "lastWriteAt": "2026-12-19T18:41:46Z",
+    "lastWriteAt": "2026-12-26T10:05:26Z",
     "activeNormativeId": "2026-12-01",
     "activeNormativeFrom": "2026-12-01",
     "activeNormativeTo": null,
-    "loadedUntilIso": "2026-12-20",
-    "loadedUntilLabel": "20.12.2026",
-    "oneTimeUntilIso": "2026-12-20",
-    "oneTimeUntilLabel": "20.12.2026",
+    "loadedUntilIso": "2026-12-27",
+    "loadedUntilLabel": "27.12.2026",
+    "oneTimeUntilIso": "2026-12-27",
+    "oneTimeUntilLabel": "27.12.2026",
     "activeNormativeSummary": "с 2026-12-01, без срока",
-    "lastUploadId": "upload-20261219-184146Z",
-    "lastUploadLabel": "Разово · 19-12-2026, 20-12-2026",
-    "lastUploadAt": "2026-12-19T18:41:46Z",
-    "rootShiftDetailsRows": 1616,
+    "lastUploadId": "upload-20261226-100526Z",
+    "lastUploadLabel": "Разово · 27-12-2026",
+    "lastUploadAt": "2026-12-26T10:05:26Z",
+    "rootShiftDetailsRows": 1765,
     "normativesCount": 1,
     "normativePeriods": [
       {
         "id": "2026-12-01",
         "from": "2026-12-01",
         "to": null,
-        "rows": 1616,
+        "rows": 1765,
         "files": 4,
-        "uploads": 5,
+        "uploads": 6,
         "active": true
       }
     ],
     "tags": [
+      {
+        "id": "upload:upload-20261226-100526Z",
+        "kind": "upload",
+        "normativeId": "2026-12-01",
+        "uploadId": "upload-20261226-100526Z",
+        "label": "Разово · 27-12-2026",
+        "rows": 149,
+        "totalRows": 149,
+        "files": 1,
+        "active": false,
+        "uploadedAt": "2026-12-26T10:05:26Z",
+        "dates": [
+          "27-12-2026"
+        ]
+      },
       {
         "id": "upload:upload-20261219-184146Z",
         "kind": "upload",
@@ -40183,13 +43894,341 @@
         "normativeId": "2026-12-01",
         "label": "Норматив · 2026-12-01 – …",
         "rows": 583,
-        "totalRows": 1616,
+        "totalRows": 1765,
         "files": 4,
         "active": true,
         "uploadedAt": null
       }
     ],
     "sessions": [
+      {
+        "id": "session:upload:upload-20261226-100526Z",
+        "kind": "upload",
+        "tagId": "upload:upload-20261226-100526Z",
+        "headerDate": "26.12",
+        "headerTitle": "26.12 · Разово · 27-12-2026",
+        "sortAt": "2026-12-26T10:05:26Z",
+        "active": false,
+        "routeCount": 149,
+        "routes": [
+          "1У",
+          "2У",
+          "3У",
+          "4У",
+          "6У",
+          "7У",
+          "8У",
+          "9У",
+          "10У",
+          "12У",
+          "13У",
+          "14У",
+          "15У",
+          "17У",
+          "18У",
+          "19У",
+          "20У",
+          "21У",
+          "22У",
+          "23У",
+          "24У",
+          "25У",
+          "40У",
+          "42У",
+          "43У",
+          "44У",
+          "45У",
+          "46У",
+          "47У",
+          "48У",
+          "49У",
+          "50У",
+          "51У",
+          "52У",
+          "53У",
+          "54У",
+          "55У",
+          "56У",
+          "57У",
+          "58У",
+          "59У",
+          "60У",
+          "62У",
+          "63У",
+          "64У",
+          "65У",
+          "66У",
+          "67У",
+          "98У",
+          "99У",
+          "Д2",
+          "Д3",
+          "Д4",
+          "Д5",
+          "Д6",
+          "Д7",
+          "Д10",
+          "Д11",
+          "Д12",
+          "Д13",
+          "Д14",
+          "Д15",
+          "Д17",
+          "Д18",
+          "Д19",
+          "Д20",
+          "Д21",
+          "Д22",
+          "Д23",
+          "Д24",
+          "Д25",
+          "Д40",
+          "Д42",
+          "Д43",
+          "Д44",
+          "Д45",
+          "Д46",
+          "Д47",
+          "Д48",
+          "Д49",
+          "Д50",
+          "Д51",
+          "Д52",
+          "Д53",
+          "Д54",
+          "Д55",
+          "Д56",
+          "Д57",
+          "Д58",
+          "Д59",
+          "Д60",
+          "Д62",
+          "Д63",
+          "Д64",
+          "Д65",
+          "Д66",
+          "Д67",
+          "Д98",
+          "Д99",
+          "Н1",
+          "Н2",
+          "Н3",
+          "Н5",
+          "Н6",
+          "Н7",
+          "Н8",
+          "Н9",
+          "Н11",
+          "Н12",
+          "Н13",
+          "Н14",
+          "Н15",
+          "Н17",
+          "Н18",
+          "Н19",
+          "Н20",
+          "Н21",
+          "Н22",
+          "Н23",
+          "Н24",
+          "Н25",
+          "Н40",
+          "Н42",
+          "Н43",
+          "Н44",
+          "Н45",
+          "Н46",
+          "Н47",
+          "Н48",
+          "Н49",
+          "Н50",
+          "Н51",
+          "Н52",
+          "Н53",
+          "Н54",
+          "Н55",
+          "Н56",
+          "Н57",
+          "Н58",
+          "Н59",
+          "Н60",
+          "Н62",
+          "Н63",
+          "Н64",
+          "Н65",
+          "Н66",
+          "Н67",
+          "Н98",
+          "Н99"
+        ],
+        "rowCount": 149,
+        "files": 1,
+        "uploadedAt": "2026-12-26T10:05:26Z"
+      },
+      {
+        "id": "session:normative:2026-12-01",
+        "kind": "normative",
+        "tagId": "normative:2026-12-01",
+        "headerDate": "26.12",
+        "headerTitle": "26.12 · Норматив · пн-чт, пт, сб, вс",
+        "sortAt": "2026-12-26T10:05:26Z",
+        "active": true,
+        "routeCount": 149,
+        "routes": [
+          "1У",
+          "2У",
+          "3У",
+          "4У",
+          "6У",
+          "7У",
+          "8У",
+          "9У",
+          "10У",
+          "12У",
+          "13У",
+          "14У",
+          "15У",
+          "17У",
+          "18У",
+          "19У",
+          "20У",
+          "21У",
+          "22У",
+          "23У",
+          "24У",
+          "25У",
+          "40У",
+          "42У",
+          "43У",
+          "44У",
+          "45У",
+          "46У",
+          "47У",
+          "48У",
+          "49У",
+          "50У",
+          "51У",
+          "52У",
+          "53У",
+          "54У",
+          "55У",
+          "56У",
+          "57У",
+          "58У",
+          "59У",
+          "60У",
+          "62У",
+          "63У",
+          "64У",
+          "65У",
+          "66У",
+          "67У",
+          "98У",
+          "99У",
+          "Д2",
+          "Д3",
+          "Д4",
+          "Д5",
+          "Д6",
+          "Д7",
+          "Д10",
+          "Д11",
+          "Д12",
+          "Д13",
+          "Д14",
+          "Д15",
+          "Д17",
+          "Д18",
+          "Д19",
+          "Д20",
+          "Д21",
+          "Д22",
+          "Д23",
+          "Д24",
+          "Д25",
+          "Д40",
+          "Д42",
+          "Д43",
+          "Д44",
+          "Д45",
+          "Д46",
+          "Д47",
+          "Д48",
+          "Д49",
+          "Д50",
+          "Д51",
+          "Д52",
+          "Д53",
+          "Д54",
+          "Д55",
+          "Д56",
+          "Д57",
+          "Д58",
+          "Д59",
+          "Д60",
+          "Д62",
+          "Д63",
+          "Д64",
+          "Д65",
+          "Д66",
+          "Д67",
+          "Д98",
+          "Д99",
+          "Н1",
+          "Н2",
+          "Н3",
+          "Н5",
+          "Н6",
+          "Н7",
+          "Н8",
+          "Н9",
+          "Н11",
+          "Н12",
+          "Н13",
+          "Н14",
+          "Н15",
+          "Н17",
+          "Н18",
+          "Н19",
+          "Н20",
+          "Н21",
+          "Н22",
+          "Н23",
+          "Н24",
+          "Н25",
+          "Н40",
+          "Н42",
+          "Н43",
+          "Н44",
+          "Н45",
+          "Н46",
+          "Н47",
+          "Н48",
+          "Н49",
+          "Н50",
+          "Н51",
+          "Н52",
+          "Н53",
+          "Н54",
+          "Н55",
+          "Н56",
+          "Н57",
+          "Н58",
+          "Н59",
+          "Н60",
+          "Н62",
+          "Н63",
+          "Н64",
+          "Н65",
+          "Н66",
+          "Н67",
+          "Н98",
+          "Н99"
+        ],
+        "rowCount": 583,
+        "totalRows": 1765,
+        "files": 4
+      },
       {
         "id": "session:upload:upload-20261219-184146Z",
         "kind": "upload",
@@ -40353,170 +44392,6 @@
         "rowCount": 296,
         "files": 2,
         "uploadedAt": "2026-12-19T18:41:46Z"
-      },
-      {
-        "id": "session:normative:2026-12-01",
-        "kind": "normative",
-        "tagId": "normative:2026-12-01",
-        "headerDate": "19.12",
-        "headerTitle": "19.12 · Норматив · пн-чт, пт, сб, вс",
-        "sortAt": "2026-12-19T18:41:46Z",
-        "active": true,
-        "routeCount": 149,
-        "routes": [
-          "1У",
-          "2У",
-          "3У",
-          "4У",
-          "6У",
-          "7У",
-          "8У",
-          "9У",
-          "10У",
-          "12У",
-          "13У",
-          "14У",
-          "15У",
-          "17У",
-          "18У",
-          "19У",
-          "20У",
-          "21У",
-          "22У",
-          "23У",
-          "24У",
-          "25У",
-          "40У",
-          "42У",
-          "43У",
-          "44У",
-          "45У",
-          "46У",
-          "47У",
-          "48У",
-          "49У",
-          "50У",
-          "51У",
-          "52У",
-          "53У",
-          "54У",
-          "55У",
-          "56У",
-          "57У",
-          "58У",
-          "59У",
-          "60У",
-          "62У",
-          "63У",
-          "64У",
-          "65У",
-          "66У",
-          "67У",
-          "98У",
-          "99У",
-          "Д2",
-          "Д3",
-          "Д4",
-          "Д5",
-          "Д6",
-          "Д7",
-          "Д10",
-          "Д11",
-          "Д12",
-          "Д13",
-          "Д14",
-          "Д15",
-          "Д17",
-          "Д18",
-          "Д19",
-          "Д20",
-          "Д21",
-          "Д22",
-          "Д23",
-          "Д24",
-          "Д25",
-          "Д40",
-          "Д42",
-          "Д43",
-          "Д44",
-          "Д45",
-          "Д46",
-          "Д47",
-          "Д48",
-          "Д49",
-          "Д50",
-          "Д51",
-          "Д52",
-          "Д53",
-          "Д54",
-          "Д55",
-          "Д56",
-          "Д57",
-          "Д58",
-          "Д59",
-          "Д60",
-          "Д62",
-          "Д63",
-          "Д64",
-          "Д65",
-          "Д66",
-          "Д67",
-          "Д98",
-          "Д99",
-          "Н1",
-          "Н2",
-          "Н3",
-          "Н5",
-          "Н6",
-          "Н7",
-          "Н8",
-          "Н9",
-          "Н11",
-          "Н12",
-          "Н13",
-          "Н14",
-          "Н15",
-          "Н17",
-          "Н18",
-          "Н19",
-          "Н20",
-          "Н21",
-          "Н22",
-          "Н23",
-          "Н24",
-          "Н25",
-          "Н40",
-          "Н42",
-          "Н43",
-          "Н44",
-          "Н45",
-          "Н46",
-          "Н47",
-          "Н48",
-          "Н49",
-          "Н50",
-          "Н51",
-          "Н52",
-          "Н53",
-          "Н54",
-          "Н55",
-          "Н56",
-          "Н57",
-          "Н58",
-          "Н59",
-          "Н60",
-          "Н62",
-          "Н63",
-          "Н64",
-          "Н65",
-          "Н66",
-          "Н67",
-          "Н98",
-          "Н99"
-        ],
-        "rowCount": 583,
-        "totalRows": 1616,
-        "files": 4
       },
       {
         "id": "session:upload:upload-20261216-215831Z",

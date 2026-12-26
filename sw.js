@@ -1,7 +1,7 @@
-// Service Worker v6.2.6 da_v6_2_6-b1797935883696-d75802ab (network-first shell + query-aware cache)
-importScripts('./js/da-push-ledger.js?v=6.2.6-b1797935883696-d75802ab');
-const APP_RELEASE_VERSION = '6.2.6';
-const CACHE_NAME = 'da_v6_2_6-b1797935883696-d75802ab';
+// Service Worker v6.2.7 da_v6_2_7-b1798308195075-f9787a01 (network-first shell + query-aware cache)
+importScripts('./js/da-push-ledger.js?v=6.2.7-b1798308195075-f9787a01');
+const APP_RELEASE_VERSION = '6.2.7';
+const CACHE_NAME = 'da_v6_2_7-b1798308195075-f9787a01';
 const UPDATE_POLICY_PATH = new URL('data/pwa-update-policy.json', self.registration.scope).pathname;
 const CRITICAL_MODULE_NETWORK_TIMEOUT_MS = 3000;
 const APP_SHELL_NETWORK_TIMEOUT_MS = 1200;
@@ -202,7 +202,7 @@ self.addEventListener('install', (event) => {
             const html = await response.clone().text();
             const shellVersion = html.match(/const APP_RELEASE_VERSION = '([^']+)'/)?.[1];
             if (shellVersion !== APP_RELEASE_VERSION) throw new Error('app_shell_version_mismatch');
-            if (!html.includes("name=\"digipom-build\" content=\"6.2.6-b1797935883696-d75802ab\"")) throw new Error('app_shell_build_mismatch');
+            if (!html.includes("name=\"digipom-build\" content=\"6.2.7-b1798308195075-f9787a01\"")) throw new Error('app_shell_build_mismatch');
             const files = [...html.matchAll(/(?:src|href)="((?:js|styles)\/[^"]+\?v=[^"]+)"/g)]
                 .map((match) => new URL(match[1], self.registration.scope).href);
             if (!files.length) throw new Error('app_shell_manifest_empty');
